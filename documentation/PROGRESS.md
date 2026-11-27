@@ -1,5 +1,78 @@
 # PROGRESS
 
-Aktuální milník: M1 (nezahájeno)
-Blokuje: —
-Tým musí dodat: LLM klíč (brána UK), rozhraní parseru, logo.svg (labely k `dataset/` už jsou v `dataset/labels.csv`)
+**Aktuální stav (2026-11-27):** M1–M10 implementováno, `make test` prochází (parser 18, backend 59, frontend 16 testů), e2e smoke (Playwright, desktop + mobil) prochází, IRIS ověřena (FHIR REST, SQL `VECTOR`, kontraktní testy, celé demo nad IRIS).
+**Blokuje:** skutečný běh LLM – v prostředí agenta není klíč a brána `litellm.hpc.cuni.cz` není dosažitelná. Kvalita klasifikace (accuracy, macro-F1 vs. baseline) proto zatím **není změřena**.
+**Tým musí dodat / udělat:** `LLM_API_KEY` → `make index-train`, `make baseline`, `make eval`, `make ablation` (postup v `documentation/llm_modul.md`); ručně zkontrolovat výstupy na pár případech; `frontend/public/logo.svg`; rozhodnout, zda se smí na bránu UK posílat data FN Brno.
+
+---
+
+## Nalezené chyby a problémy (zapsáno průběžně)
+
+| # | Co | Stav |
+|---|---|---|
+| 1 | **Data:** dokumenty dne operace mají čas před `op_start` (např. epikríza D+0 05:56 popisuje stav po operaci, která začala v 08:00; `OPE.Protokol` začíná 07:00, `op_start` 08:00). | obejito – fáze dokumentu podle dne (DECISIONS) |
+| 2 | **Data/parser:** kotva parseru je `D+0 = 2020-01-06`, tech. zadání uvádí `2000-01-01`. | obejito – harness i UI pracují s relativními časy `D±N` |
+| 3 | **Data:** 537 `OPE.Protokol` na 500 případů – u reoperací je druhý protokol (např. SYN-0010, D+6). Název operace se bere z prvního. | zobrazuje se správně jako dokument dne reoperace |
+| 4 | **IRIS:** FHIR R4 nemá vyhledávací parametr `encounter` u `AllergyIntolerance`; IRIS vrací `OperationOutcome` místo výsledků. | opraveno – hledání podle pacienta + filtr, `IrisFhirRepository.search` ignoruje `OperationOutcome` |
+| 5 | **Můj kód:** FHIR výstup obsahoval prázdná pole (`hasMember: []`, `coding: []`, `dosage: []`), IRIS je odmítala (`EmptyObjectOrArray`). | opraveno (`fhir_out.prune`) + test |
+| 6 | **Můj kód:** souběžné analýzy v in-memory úložišti → `dictionary changed size during iteration` (občasně padající testy). | opraveno – zámky |
+| 7 | **Můj kód:** když selžou všechny běhy LLM, uložil by se prázdný výsledek → UI by ukázalo „Bez komplikací“. | opraveno – `AnalysisError`, job `failed`, test |
+| 8 | **IRIS testy:** kontraktní testy a `iris_check.py` zapisují do IRIS testovací zdroje (`Patient/contract-1`, `Patient/iris-check`, záznamy v `cdc.FewShotCase`), které se pak objeví v aplikaci nad IRIS. Mazat se nesmí (pravidlo 3). | otevřené – pro testy použít samostatný namespace |
+| 9 | **Prostředí:** v kontejneru byl nainstalován `httpx2` místo `httpx`; IRIS klient potřebuje `httpx` (je v `backend/requirements.txt`). | vyřešeno instalací |
+| 10 | **Zadání:** odkaz `documentation/agents` v zadání = soubor `documentation/AGENTS.md`. | — |
+| 12 | **Prostředí agenta:** build Docker image aplikace selhal na TLS proxy (pip uvnitř kontejneru). | neověřeno – ověřit `make up` u týmu |
+| 11 | **Few-shot nad IRIS:** pokud index obsahuje záznamy a není nainstalováno `sentence-transformers`, retriever se vypne s chybou v logu a analýza běží bez few-shot. | chování záměrné; pro few-shot `pip install sentence-transformers` |
+
+---
+
+## M1 – Kostra repozitáře — HOTOVO (2026-11-27)
+- Hotovo: struktura `backend/` (cdc_harness, app, storage, prompts, rules, tests), `frontend/`, `scripts/`; `Makefile` (zachované cíle parseru + test, test-iris, test-e2e, up, seed, eval…), rozhraní `FhirRepository`, `AppRepository`, `VectorIndex` + in-memory implementace (volitelná JSON perzistence `data/store/`), `.env.example`, CI `.github/workflows/test.yml`.
+- Jak ověřit: `make install && make test`
+
+## M2 – Fixture SYN-0001 + čtecí API — HOTOVO (2026-11-27)
+- Hotovo: `backend/tests/fixtures/SYN-0001.bundle.json` (výstup parseru kolegy), adaptér `case_from_bundle` (texty z `DocumentReference`, `DiagnosticReport`, `AllergyIntolerance` – na 500 případech 1:1 shodné s XML), čtecí API (pacient, hospitalizace, dny, dokumenty, operace, farmakoterapie).
+- Syntetické náhrady: žádné (fixture je ze skutečného parseru).
+- Jak ověřit: `cd backend && python -m pytest tests/integration tests/api`
+
+## M2b – IRIS — HOTOVO (2026-11-27)
+- Hotovo: `docker/iris-fhir` (setup kolegy podle FHIR AI Hackathon Kit) spuštěn v prostředí agenta; `storage/iris/` (`IrisFhirRepository` přes FHIR REST, `IrisVectorIndex` přes SQL `VECTOR(DOUBLE, n)` + `VECTOR_COSINE`, `IrisAppRepository`); `scripts/iris_check.py`; docker compose profil `iris`.
+- Výsledek `iris_check.py`: `FHIR REST write/read: OK`, `SQL VECTOR + VECTOR_COSINE: OK`.
+- Kontraktní testy proti IRIS (`make test-iris`): 4/4 prošly. Seed + API nad IRIS (`STORAGE_BACKEND=iris`) funguje, výsledky analýz jsou v IRIS jako `Observation`/`Condition`/`Provenance`…
+- Nefunguje / obejito: viz chyby 4, 5, 8. `IrisAppRepository` je zjednodušené (JSON dokumenty v `app.Store`, DECISIONS).
+- Jak ověřit: `make docker-up && STORAGE_BACKEND=iris make iris-check && make test-iris`
+
+## M3 – Labely, splity, evaluace, baseline — HOTOVO (bez skutečného běhu) (2026-11-27)
+- Hotovo: `cdc_harness/labels.py` (izolovaný loader, normalizace zápisů stupňů, kontroly), `dataset/splits.csv` (train 349 / test 151, stratifikovaně, seed 42, V v obou splitech), `cdc labels-stats`, `cdc eval` (všechny výstupy kap. 12.3: metrics.json, predictions.csv, confusion_matrix.csv/.png, report.md se srovnáním baseline vs. běh, kalibrace, přesnost podle jistoty komplikací, validita citací, tokeny), `cdc baseline` (zero-shot), `cdc predict` (bez labelů).
+- Ověřeno s `FakeLLMClient` na celém test splitu (151 případů).
+- Otázky pro tým: labely k datasetu FN Brno / unseen – stejný formát?
+- Jak ověřit: `make labels-stats`; `cd backend && python -m cdc_harness eval --split test --fake-llm tests/fixtures/llm --fake-embedder`
+
+## M4 – LLM pipeline — HOTOVO (bez skutečného modelu) (2026-11-27)
+- Hotovo: segmentace s mapou offsetů, zkrácení kontextu, prompt `extract_v1` (česky, pravidla „co není komplikace“ odvozená z kritérií CDC a vzorců v datech), validace Pydantic + retry s chybou, N běhů paralelně, ověření citací (exact/normalized/fuzzy, ±1 řádek), pravidla `cdc_v1.yaml`, párování komplikací mezi běhy, `support`, `certain/suspected`, `low_support`, hlasování, jistota, všechna varování z kap. 9.3, perioperační události, výsledek kap. 10.1 + 6.7, FHIR mapování, P2 souhrn dne (vypnutý).
+- Akceptace: výsledek SYN-0001 s ručními fixtures = stupeň I, komplikace D+5 jistá (support 5/6), run 5 bez komplikace, run 6 s vymyšlenou citací (`CITATION_NOT_FOUND`), run 7 nevalidní JSON (`INVALID_LLM_OUTPUT`); test `content[start:end] == quote` pro každou citaci.
+- Syntetické náhrady: `backend/tests/fixtures/llm/SYN-0001/*.json` (`_synthetic: true`).
+- Otázky pro tým / ke kontrole se skutečným modelem: dodržuje model „co není komplikace“? Chování anestezie u endoskopie (`anesthesia_unknown_overrides`)? Počty orgánů u JIP?
+- Jak ověřit: `cd backend && python -m pytest tests/integration/test_pipeline_syn1.py -v`; s klíčem `python -m cdc_harness classify --case SYN-0001`
+
+## M5 – Few-shot přes Vector Search — HOTOVO (2026-11-27)
+- Hotovo: `FakeEmbedder` (testy), `SentenceTransformerEmbedder` (e5, chunky + mean pooling, lokálně), `cdc index-train` (jen train, zdůvodnění z popisu v labelu), výběr 1 na třídu (IIIa, IIIb, IVa, IVb) + 2 nejpodobnější, vyloučení aktuálního případu; in-memory i IRIS `VectorIndex`; `cdc ablation` (full / bez few-shot / N = 1 → report.md).
+- Jak ověřit: `cd backend && python -m cdc_harness index-train --fake-embedder && python -m cdc_harness ablation --fake-llm tests/fixtures/llm --fake-embedder --limit 10`
+
+## M6 – Backend — HOTOVO (2026-11-27)
+- Hotovo: všechny endpointy kap. 8.2, JWT, role kontrolované na backendu, Moji pacienti, review (confirm/reject/regrade/undo do 10 min) jako nové záznamy + nová verze FHIR `Observation` + `Provenance`, joby v procesu (ThreadPoolExecutor), import XML (originál beze změny v `data/imports/`), `/complications` < 500 ms (čte uložený výsledek).
+- Jak ověřit: `cd backend && python -m pytest tests/api -v`
+
+## M7 + M8 – Frontend — HOTOVO (2026-11-27)
+- Hotovo: React + TS + Vite + Tailwind, layout podle návrhu (horní lišta, levá lišta s hledáním a Moji pacienti, hlavička, důvod hospitalizace, tabulka komplikací červená/žlutá/zelená s přesnými citacemi, Potvrdit/Zamítnout/Změnit stupeň/Historie, toast „Vrátit“, zamítnuté návrhy, svislá časová osa se sbalováním, sousedními dny, bloky před přijetím/po propuštění, rozkliknutí dne s plnými texty a zvýrazněním citací, den operace s protokolem a perioperačními komplikacemi, předchozí hospitalizace, souhlasy), stavy načítání/chyba/prázdno/analýza probíhá, mobilní zobrazení (hamburger, karty), optimistické aktualizace s rollbackem, typy z OpenAPI.
+- Mobilní aplikace: sdílitelné jádro `src/core` (bez DOM/React, hlídá test), hooky použitelné v React Native, Bearer token, `TokenStore` rozhraní.
+- Jak ověřit: `make test-frontend`, `make test-e2e`
+
+## M9 – Farmakoterapie — HOTOVO (2026-11-27)
+- Hotovo: deterministicky eRecept (`MedicationRequest` → propouštěcí), LLM z textu (prompt `medication_v1`, ověřené citace, neověřené se zahodí), kategorie podle ATC mají přednost před odhadem LLM, alergie a nežádoucí účinky; stránka s panely alergií/NÚ, fázemi, skupinami, „nezaznamenáno“, filtrem sledovaných kategorií, citacemi.
+- Akceptace: SYN-0001 – cefazolin perioperačně (ATB), Controloc předoperačně, alergie PNC – exantém.
+- Jak ověřit: `cd backend && python -m pytest tests/integration/test_pipeline_syn1.py::test_medication tests/api/test_api.py::test_operation_and_medication`
+
+## M10 – Seed, README, responzivita — HOTOVO (2026-11-27)
+- Hotovo: `scripts/seed_demo.py` (5 uživatelů, 7 smyšlených pacientů s RČ `99…`, červený/žlutý/zelený/bez analýzy/předchozí hospitalizace/alergie, souhlasy, výsledky ze syntetických fixtures), `scripts/make_demo_fixtures.py`, docker compose (backend + frontend za nginx, volitelně IRIS), README.
+- Nefunguje / neověřeno: `docker compose build` image backendu/frontendu v prostředí agenta selhal na TLS proxy sandboxu (`pip` uvnitř buildu nevěří certifikátu proxy) – chyba prostředí, ne projektu; Dockerfiles je potřeba ověřit na běžném stroji. Ověřena IRIS image a běh aplikace bez Dockeru (nad in-memory i nad IRIS).
+- Jak ověřit: `make seed && make dev-backend` + `make dev-frontend`, nebo `make up` → http://localhost:8080 (lekar / demo)
