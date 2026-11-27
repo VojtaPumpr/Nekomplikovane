@@ -162,6 +162,35 @@ def cmd_predict(args):
     print(f"Výstupy: {out}")
 
 
+def cmd_ablation(args):
+    """Ablation (tech. spec 12.4): full vs. without few-shot vs. N = 1 (+ baseline if given)."""
+    from .eval.runner import run_pipeline_batch, write_outputs
+
+    base_out = _out_dir(args, f"ablation_{args.split}")
+    variants = [
+        ("full", {}, "full"),
+        ("bez_few_shot", {"few_shot": {"enabled": False}}, "full"),
+        ("n1", {}, "fast"),
+    ]
+    summary = {}
+    for name, overrides, mode in variants:
+        cfg = load_config(args.config, {**overrides, **({"embedding": {"provider": "fake", "dim": 64}} if args.fake_embedder else {})})
+        cases = _labelled_cases(cfg, args.split, args.limit, None)
+        out = base_out / name
+        retriever = None if not cfg.section("few_shot").get("enabled") else _retriever(argparse.Namespace(no_few_shot=False), cfg)
+        rows = run_pipeline_batch(cfg, _client(args, cfg), cases, out, retriever, mode, args.workers)
+        summary[name] = write_outputs(rows, out, cfg, f"ablation {name}")
+    if args.baseline:
+        p = Path(args.baseline) / "metrics.json"
+        if p.exists():
+            summary["baseline"] = json.loads(p.read_text(encoding="utf-8"))
+    lines = ["# Ablace", "", "| varianta | accuracy | macro-F1 | coverage |", "|---|---|---|---|"]
+    for name, m in summary.items():
+        lines.append(f"| {name} | {m.get('accuracy', 0):.3f} | {m.get('macro_f1', 0):.3f} | {m.get('coverage', 1):.3f} |")
+    (base_out / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
+
+
 def cmd_index_train(args):
     cfg = _cfg(args)
     from storage.factory import make_vector_index
@@ -251,6 +280,14 @@ def main(argv=None):
         if name == "predict":
             sp.add_argument("--dataset-dir")
         sp.set_defaults(func=func)
+
+    sp = common(sub.add_parser("ablation"))
+    sp.add_argument("--split", default="test")
+    sp.add_argument("--out")
+    sp.add_argument("--limit", type=int)
+    sp.add_argument("--workers", type=int, default=2)
+    sp.add_argument("--baseline")
+    sp.set_defaults(func=cmd_ablation)
 
     sp = sub.add_parser("index-train")
     sp.add_argument("--split", default="train")
