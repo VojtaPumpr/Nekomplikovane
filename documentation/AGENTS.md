@@ -10,6 +10,18 @@ Projekt: webová aplikace pro lékaře, která z hospitalizační dokumentace (F
 4. `documentation/UI_predbezny_navrh.png` – předběžný návrh UI.
 5. `dataset/` – 500 vstupních XML (`dataset/synthetic/`) a labely (`dataset/labels.csv`), formát v hlavním zadání kap. 3.1.
 6. `documentation/PROGRESS.md` a `documentation/DECISIONS.md` – aktuální stav a už přijatá rozhodnutí.
+7. `documentation/llm_modul.md` – jak funguje a jak se ladí LLM modul `backend/cdc_harness`.
+
+## Kde co je
+
+| Co | Kde |
+|---|---|
+| Parser XML → FHIR (kolega) | `src/xml_parser/`, testy `tests/` |
+| LLM modul | `backend/cdc_harness/`, prompty `backend/prompts/`, pravidla `backend/rules/`, konfigurace `backend/config.yaml` |
+| Backend API | `backend/app/` (FastAPI), úložiště `backend/storage/` (`memory`, `iris`) |
+| Testy backendu | `backend/tests/` (unit, integration, api), fixtures `backend/tests/fixtures/` (syntetické LLM odpovědi `llm/`, `llm_demo/`) |
+| Frontend | `frontend/src/` – `core/` (platformně nezávislé, sdílené s budoucí mobilní aplikací), `hooks/`, `components/`, `pages/`, `theme/`; testy `frontend/tests/`, e2e `frontend/e2e/` |
+| Skripty | `scripts/` (seed demo dat, demo fixtures, export OpenAPI, IRIS check) |
 
 ## Postup
 
@@ -27,6 +39,7 @@ make test        # výchozí testy – bez IRIS, sítě a stahování modelů
 make test-iris   # testy proti IRIS (jen když běží)
 make test-e2e    # Playwright
 make eval        # evaluace (vyžaduje LLM klíč – spouští člověk)
+make openapi     # po změně API: přegenerovat TS typy frontendu
 ```
 
 ## Nepřekročitelná pravidla
@@ -39,9 +52,9 @@ make eval        # evaluace (vyžaduje LLM klíč – spouští člověk)
 6. **Další syntetická data** (testovací XML `SYN-DEMO-*`, ruční LLM fixtures) jsou vždy označená (`_synthetic: true`, prefix, název souboru) a nikdy se nevydávají za skutečná.
 7. **Osobní údaje v demo datech jsou smyšlené**, rodná čísla s prefixem `99`.
 8. **Logo FN Brno nekresli ani nestahuj** – soubor `frontend/public/logo.svg` dodá tým, do té doby textový placeholder.
-9. **UI je předběžné:** data a API volání jen v `src/hooks/`, komponenty čistě prezentační, barvy jen v `src/theme/`.
+9. **UI je předběžné:** data a API volání jen v `src/hooks/`, komponenty čistě prezentační, barvy jen v `src/theme/`. `src/core/` nesmí používat DOM ani React (mobilní aplikace).
 10. Jazyk UI čeština, kód a komentáře anglicky.
 
 ## Mimo rozsah
 
-Parser XML → FHIR (dělá kolega – použij rozhraní a ruční fixture), real-time alerty, SSO, více modelů současně.
+Parser XML → FHIR (dělá kolega – je v `src/xml_parser`, harness ho volá přes `cdc_harness.case.parse_xml`), real-time alerty, SSO, více modelů současně.

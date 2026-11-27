@@ -108,3 +108,22 @@ def test_fhir_output(result):
                and e["resource"]["id"].endswith("-grade"))
     assert obs["status"] == "preliminary"
     assert obs["valueCodeableConcept"]["coding"][0]["code"] == "I"
+
+
+def test_fhir_output_has_no_empty_elements(result):
+    """FHIR forbids empty arrays/objects (IRIS rejects them with EmptyObjectOrArray)."""
+
+    def walk(v, path):
+        if isinstance(v, dict):
+            assert v, path
+            for k, x in v.items():
+                walk(x, f"{path}.{k}")
+        elif isinstance(v, list):
+            assert v, path
+            for i, x in enumerate(v):
+                walk(x, f"{path}[{i}]")
+        else:
+            assert v not in (None, ""), path
+
+    for e in result_to_fhir(result)["entry"]:
+        walk(e["resource"], e["resource"]["resourceType"])

@@ -9,7 +9,7 @@ from datetime import date
 from cdc_harness.case import PSEUDONYM_SYSTEM, CaseInput, case_from_bundle
 
 RC_SYSTEM = "https://mezi-radky.cz/fhir/sid/rodne-cislo"
-CLINICAL_TYPES = ("DocumentReference", "DiagnosticReport", "AllergyIntolerance", "MedicationRequest", "Procedure", "Condition")
+CLINICAL_TYPES = ("DocumentReference", "DiagnosticReport", "MedicationRequest", "Procedure", "Condition")
 SNOMED_NO_ALLERGY = "716186003"
 
 DOC_TYPE_LABELS = {
@@ -146,6 +146,12 @@ class ClinicalService:
         resources = [r for r in ([patient] if patient else []) + [enc]]
         for rt in CLINICAL_TYPES:
             resources += self.fhir.search(rt, encounter=f"Encounter/{eid}")
+        # FHIR R4 has no "encounter" search parameter on AllergyIntolerance -> by patient, filter here
+        if pid:
+            resources += [
+                a for a in self.fhir.search("AllergyIntolerance", patient=f"Patient/{pid}")
+                if (a.get("encounter") or {}).get("reference") == f"Encounter/{eid}"
+            ]
         case = case_from_bundle({"entry": [{"resource": r} for r in resources]})
         with self._lock:
             self._case_cache[eid] = case

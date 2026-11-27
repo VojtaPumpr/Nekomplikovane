@@ -49,7 +49,12 @@ class IrisFhirRepository:
             r = self._http.get(url, params=query)
             r.raise_for_status()
             data = r.json()
-            out += [e["resource"] for e in data.get("entry", []) if "resource" in e]
+            # skip OperationOutcome entries (search.mode = outcome), keep only matches
+            out += [
+                e["resource"]
+                for e in data.get("entry", [])
+                if e.get("resource", {}).get("resourceType") == resource_type
+            ]
             url = next((link["url"] for link in data.get("link", []) if link.get("relation") == "next"), None)
             query = None
         return out

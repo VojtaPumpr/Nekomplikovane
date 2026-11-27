@@ -1,21 +1,89 @@
-# mezi_radky_hledej_drozdi
+# Komplikace mezi řádky – #HACKJAKBRNO 2026, výzva 04
 
-#HACKJAKBRNO, výzva 04
+Webová aplikace pro lékaře: z hospitalizační dokumentace (XML → HL7 FHIR R4 v InterSystems IRIS) pomocí LLM najde **pooperační komplikace**, ohodnotí je na škále **Clavien–Dindo**, doloží je **doslovnými citacemi** s přesnou pozicí v originálním textu a nechá lékaře návrh **potvrdit, zamítnout nebo změnit**. Každá změna je nová verze (FHIR `Observation` + `Provenance`), původní výstup AI se nikdy nepřepisuje.
 
-Bezztrátový parser XML datasetu do HL7 FHIR R4. Kód je v `src/xml_parser/`,
-specifikace formátu a mapování v `src/xml_parser/spec/`.
+| Část | Kde | Popis |
+|---|---|---|
+| Parser XML → FHIR | `src/xml_parser/` | bezztrátový převod datasetu do FHIR R4 (kolega), viz `documentation/xml-format.md` |
+| LLM modul `cdc_harness` | `backend/cdc_harness/` | segmentace, extrakce × N běhů, ověření citací, pravidla CDC, agregace a jistota, farmakoterapie, few-shot, evaluace – viz **`documentation/llm_modul.md`** |
+| Backend API | `backend/app/` | FastAPI `/api/v1`, JWT, role (lékař, personál, pacient, admin), review, časová osa, importy, analýzy na pozadí |
+| Úložiště | `backend/storage/` | rozhraní + `memory` (testy, demo, JSON perzistence) a `iris` (FHIR REST + SQL `VECTOR`) |
+| Frontend | `frontend/` | React + TypeScript, responzivní (desktop i mobil), PWA; platformně nezávislé jádro `src/core` pro budoucí mobilní aplikaci |
+| Dokumentace | `documentation/` | zadání, `AGENTS.md`, `PROGRESS.md`, `DECISIONS.md`, `llm_modul.md` |
 
-## Co parser dělá
+## Rychlý start (bez Dockeru, bez LLM klíče)
 
-- Načte **všechny** atributy a všechny `Metadata/Item` včetně prázdných hodnot.
-- Nic nenahrazuje fallbackem a nic klinického nedopočítává.
-- `labels.csv` se vůbec nenačítá; výsledky (Clavien–Dindo) se doplní později.
-- `PAC.Alergie` ukládá `Content` přesně jak je. Hodnota `neguje` se navíc
-  namapuje na SNOMED CT `716186003` (No known allergy); text zůstává `neguje`.
-- Neznámý `TypDokumentu` nebo `Item@Key` se zapíše do spec souboru jako
-  `unmapped`. Parser pro něj nevytvoří náhradní resource.
+Potřeba: Python 3.11+, Node 20+.
 
-## Příkazy
+```bash
+make install          # pip install -r backend/requirements.txt && npm ci ve frontend/
+cp .env.example .env  # volitelně: LLM_API_KEY, JWT_SECRET
+make seed             # demo data (7 smyšlených pacientů, výsledky analýz ze syntetických fixtures)
+make dev-backend      # http://localhost:8000  (OpenAPI: /docs)
+make dev-frontend     # http://localhost:5173
+```
+
+Demo uživatelé (heslo `demo`, lze změnit v `.env`): `lekar`, `lekar2` (lékaři), `sestra` (personál – jen čtení), `pacient` (vidí jen sebe a jen potvrzené komplikace), `admin`.
+
+Demo pacienti (všechny osobní údaje jsou **smyšlené**, rodná čísla začínají `99`), napojení na případy datasetu:
+
+| Pacient | Případ | Co ukazuje |
+|---|---|---|
+| Jana Nováková | SYN-0001 | komplikace I potvrzená lékařem, alergie PNC, souhlasy |
+| Petr Dvořák | SYN-0004 + SYN-0006 | IIIa (absces, CT drenáž v LA) + předchozí hospitalizace bez komplikací |
+| Marie Svobodová | SYN-0003 | bez komplikací (zelené pole) |
+| Josef Černý | SYN-0010 | jistá II + **suspektní IIIb** (žlutá, „II, suspektně IIIb“) |
+| Eva Procházková | SYN-0002 | IVa (renální selhání, ORIM, CVVHDF) |
+| Karel Veselý | SYN-0005 | analýza neproběhla („Analýza nedostupná“, „Spustit analýzu“) |
+| Alena Horáková | SYN-0009 | I (paralytický ileus) |
+
+## Celé demo v Dockeru
+
+```bash
+make up                                  # backend + frontend → http://localhost:8080
+docker compose --profile iris up -d      # navíc IRIS for Health (FHIR server)
+```
+
+IRIS samostatně (setup kolegy podle FHIR AI Hackathon Kitu): `make docker-up`, nahrání dat parseru `make build && make load`, ověření `STORAGE_BACKEND=iris make iris-check`, kontraktní testy `make test-iris`. Aplikace přepne úložiště na IRIS přes `STORAGE_BACKEND=iris` v `.env`.
+
+## Klíč k LLM bráně
+
+Do `.env` (nikdy do repozitáře):
+
+```
+LLM_API_KEY=<klíč>
+LLM_BASE_URL=https://litellm.hpc.cuni.cz/v1
+LLM_MODEL=gpt-oss-120b-local
+LLM_MODE=auto
+```
+
+S klíčem backend analyzuje skutečným modelem (tlačítko „Spustit analýzu“ / import XML). Bez klíče (`LLM_MODE=auto|fake`) se použijí uložené syntetické odpovědi – funguje jen pro demo případy. Lokální model: nastav `server_type` v `backend/config.yaml` (`vllm`, `ollama`, `llamacpp`) a `LLM_BASE_URL`.
+
+## Import XML
+
+Lékař nebo admin: menu uživatele → **Importovat XML** (nebo `POST /api/v1/imports`). Originál se uloží beze změny do `data/imports/`, převede parserem do FHIR, uloží a na pozadí se spustí analýza. Název souboru musí začínat pseudonymem (`SYN-0001_…xml`).
+
+## Evaluace (spouští člověk s klíčem)
+
+```bash
+make labels-stats     # rozložení tříd v train/test (dataset/splits.csv)
+make index-train      # few-shot index z train splitu (stáhne embedding model e5)
+make baseline         # zero-shot baseline → runs/baseline_test
+make eval             # pipeline na test splitu → runs/eval_test/report.md (srovnání s baseline)
+make ablation         # full vs. bez few-shot vs. N = 1
+```
+
+Bez klíče lze ověřit, že vše běží: `cd backend && python -m cdc_harness eval --split test --fake-llm tests/fixtures/llm --fake-embedder`.
+
+## Testy
+
+```bash
+make test        # parser (unittest) + backend (pytest) + frontend (tsc + vitest) – bez IRIS, sítě a stahování modelů
+make test-e2e    # Playwright (desktop + mobil): login → hledání → hvězdička → detail → citace → zvýraznění → potvrzení
+make test-iris   # kontraktní testy úložiště proti běžící IRIS
+```
+
+## Parser XML → FHIR (kolega)
 
 ```bash
 make parse     # XML -> out/canonical.jsonl
@@ -23,69 +91,18 @@ make build     # XML -> out/fhir/*.json, out/report.json, out/report.md
 make validate  # strukturální validace out/fhir
 make stats     # počty dokumentů a Itemů
 make spec      # kontrola/aktualizace spec souborů
-make test
-
-make docker-up # IRIS for Health + FHIR server
-make load      # nahrání out/fhir do http://localhost:52773/fhir/r4
-make docker-down
 ```
 
-Bez Makefile:
+Parser načte všechny atributy a `Metadata/Item`, nic nedoplňuje fallbackem, `Content` ukládá přesně (podrobně `documentation/xml-format.md`). Bundle používají `PUT`, opakované nahrání nevytváří duplicity.
 
-```bash
-PYTHONPATH=src python3 -m xml_parser build --dataset dataset --out out
-PYTHONPATH=src python3 -m xml_parser load --input out/fhir \
-  --base-url http://localhost:52773/fhir/r4
-```
+## Mobilní aplikace (plán)
 
-## Výstup
+Webová aplikace je responzivní (pod 768 px: vysouvací seznam pacientů, karty místo tabulky, jednosloupcová časová osa) a má PWA manifest. Pro nativní aplikaci (např. React Native / Expo) je připraveno:
 
-```text
-out/
-├── canonical.jsonl       # raw model, bezztrátový
-├── fhir/
-│   ├── SYN-0001.json     # transaction Bundle na pacienta
-│   ├── all.ndjson
-│   └── index.json
-├── report.json
-└── report.md
-```
+- `frontend/src/core/` – čistý TypeScript bez DOM/Reactu: typy generované z OpenAPI (`make openapi`), `ApiClient` nad `fetch`, doménová logika (texty stupňů, časová osa, seskupení léků, zvýraznění citací). Test `core-purity` hlídá, že sem nepronikne web-only kód.
+- `frontend/src/hooks/` – React Query hooky, použitelné i v React Native.
+- API je bezstavové s Bearer tokenem (žádné cookies), token se ukládá přes rozhraní `TokenStore`.
 
-Bundle používají `PUT`, takže opakované nahrání do FHIR serveru nevytvoří
-duplicity.
+## Nepřekročitelná pravidla
 
-## Docker
-
-Konfigurace vychází z hackathon kitu a je v `docker/iris-fhir/`:
-
-- `intersystems/irishealth-community:latest-cd`
-- porty `1972` a `52773`
-- namespace `FHIRSERVER`, endpoint `/fhir/r4`
-- uživatel `SuperUser` / heslo `SYS`
-- `merge.cpf` povoluje `%Service_CallIn`
-- `out/fhir` je mountované do kontejneru pro nahrání
-
-`start.sh` počká na IRIS a přes `irispython` vytvoří FHIR server. Data se
-nahrávají až příkazem `make load`.
-
-## Bez fallbacků
-
-Výslovně se nedoplňuje:
-
-- `DateTimeofDocument` se nenahrazuje `DateStart`,
-- chybějící `MimeType` se nenahrazuje `text/plain`,
-- žádné výchozí texty typu „Operace“, „Neuvedený lék“,
-- žádné dopočítané BMI,
-- žádná Dindo data z `labels.csv`,
-- žádné LOINC/SNOMED kódy kromě explicitního `neguje`,
-- text se nedělí na odstavce ani segmenty,
-- obrácené `Period` se neprohazuje; do FHIR se neuloží a raw hodnoty zůstanou
-  v extension.
-
-Povinné strukturální minimum FHIR (`status`, `class`, `intent`) je explicitně
-v `src/xml_parser/spec/fhir_defaults.json`.
-
-Metadata-only dokumenty mají v `attachment.title` zdrojový `TypDokumentu`.
-IRIS for Health odmítá zcela prázdný `Attachment`, a title je jediná
-source-derived hodnota, která objekt zvalidní bez vymyšleného MIME typu nebo
-dat.
+Testy nevolají skutečné LLM ani síť · originální text dokumentů se nemění · klinická data se nemažou · žádné klíče v repozitáři · dataset se nemění · syntetická data jsou označená · osobní údaje v demu jsou smyšlené · logo FN Brno dodá tým (`frontend/public/logo.svg`, do té doby textový placeholder). Podrobně `documentation/AGENTS.md`.

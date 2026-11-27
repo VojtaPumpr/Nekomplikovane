@@ -129,8 +129,9 @@ def main() -> None:
     from app.container import Container
 
     c = Container()
+    before = {j["id"] for j in c.app.list_jobs()}
     seed(c)
-    jobs = [j for j in c.app.list_jobs()]
+    jobs = [j for j in c.app.list_jobs() if j["id"] not in before]
     failed = [j for j in jobs if j["status"] == "failed"]
     print(f"Seed hotov: {len(PATIENTS)} pacientů, {len(USERS)} uživatelů, {len(jobs)} analýz ({len(failed)} selhalo).")
     for j in failed:

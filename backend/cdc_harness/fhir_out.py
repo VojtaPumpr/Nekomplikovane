@@ -41,7 +41,19 @@ def _grade_cc(grade: str) -> dict:
     return {"coding": [{"system": CS_GRADE, "code": code}], "text": code}
 
 
+def prune(value):
+    """Remove empty lists/dicts/strings and None recursively (FHIR forbids empty elements)."""
+    if isinstance(value, dict):
+        out = {k: prune(v) for k, v in value.items()}
+        return {k: v for k, v in out.items() if v not in (None, "", [], {})}
+    if isinstance(value, list):
+        out = [prune(v) for v in value]
+        return [v for v in out if v not in (None, "", [], {})]
+    return value
+
+
 def _entry(resource: dict) -> dict:
+    resource = prune(resource)
     return {
         "fullUrl": f"{BASE}/{resource['resourceType']}/{resource['id']}",
         "resource": resource,
@@ -210,13 +222,13 @@ def annotate_procedure(procedure: dict, result: AnalysisResult) -> dict:
             {"url": SD + "no-intraoperative-complications",
              "extension": [citation_extension(cit_by_id[intra.no_complications_stated.citation_id])]}
         )
-    return proc
+    return prune(proc)
 
 
 def review_provenance(observation_ref: str, practitioner: str, activity: str, reason_code: str | None,
                       reason_text: str | None, pid: str) -> dict:
     """Provenance of a physician's review action (confirm / reject / regrade / undo)."""
-    return {
+    return prune({
         "resourceType": "Provenance",
         "id": pid,
         "target": [{"reference": observation_ref}],
@@ -224,4 +236,4 @@ def review_provenance(observation_ref: str, practitioner: str, activity: str, re
         "activity": {"text": activity},
         "reason": [{"coding": [{"system": CS_TEAM, "code": reason_code}], "text": reason_text or ""}] if reason_code else [],
         "agent": [{"type": {"text": "author"}, "who": {"display": practitioner}}],
-    }
+    })
