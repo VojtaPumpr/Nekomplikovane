@@ -1,0 +1,185 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { Complication, ComplicationsResponse, Grade, PatientSummary, ReasonCode } from "@/core/api/types";
+import { useApi } from "./api";
+
+export const keys = {
+  search: (q: string) => ["patients", "search", q] as const,
+  favorites: ["favorites"] as const,
+  patient: (id: string) => ["patient", id] as const,
+  consents: (id: string) => ["consents", id] as const,
+  encounters: (id: string) => ["encounters", id] as const,
+  complications: (eid: string) => ["complications", eid] as const,
+  timeline: (eid: string) => ["timeline", eid] as const,
+  day: (eid: string, day: number) => ["day", eid, day] as const,
+  operation: (eid: string) => ["operation", eid] as const,
+  medication: (eid: string) => ["medication", eid] as const,
+};
+
+export function usePatientSearch(q: string) {
+  const api = useApi();
+  const term = q.trim();
+  return useQuery({ queryKey: keys.search(term), queryFn: () => api.searchPatients(term), enabled: term.length >= 2 });
+}
+
+export function useFavorites(enabled: boolean) {
+  const api = useApi();
+  return useQuery({ queryKey: keys.favorites, queryFn: api.favorites, enabled });
+}
+
+/** Star toggle with optimistic update and rollback. */
+export function useToggleFavorite() {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ patient, add }: { patient: PatientSummary; add: boolean }) =>
+      add ? api.addFavorite(patient.id) : api.removeFavorite(patient.id),
+    onMutate: async ({ patient, add }) => {
+      await qc.cancelQueries({ queryKey: keys.favorites });
+      const prev = qc.getQueryData<PatientSummary[]>(keys.favorites);
+      qc.setQueryData<PatientSummary[]>(keys.favorites, (old = []) =>
+        add ? [...old.filter((p) => p.id !== patient.id), { ...patient, is_favorite: true }] : old.filter((p) => p.id !== patient.id),
+      );
+      return { prev };
+    },
+    onError: (_e, _v, ctx) => ctx?.prev && qc.setQueryData(keys.favorites, ctx.prev),
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: keys.favorites });
+      qc.invalidateQueries({ queryKey: ["patients"] });
+      qc.invalidateQueries({ queryKey: ["patient"] });
+    },
+  });
+}
+
+export function usePatient(id: string | undefined) {
+  const api = useApi();
+  return useQuery({ queryKey: keys.patient(id ?? ""), queryFn: () => api.patient(id!), enabled: !!id });
+}
+
+export function useConsents(id: string, enabled: boolean) {
+  const api = useApi();
+  return useQuery({ queryKey: keys.consents(id), queryFn: () => api.consents(id), enabled });
+}
+
+export function useEncounters(id: string | undefined) {
+  const api = useApi();
+  return useQuery({ queryKey: keys.encounters(id ?? ""), queryFn: () => api.encounters(id!), enabled: !!id });
+}
+
+/** Complication table; polls while the analysis is queued/running. */
+export function useComplications(eid: string | undefined) {
+  const api = useApi();
+  return useQuery({
+    queryKey: keys.complications(eid ?? ""),
+    queryFn: () => api.complications(eid!),
+    enabled: !!eid,
+    refetchInterval: (q) => {
+      const st = q.state.data?.analysis.state;
+      return st === "queued" || st === "running" ? 2000 : false;
+    },
+  });
+}
+
+export function useTimeline(eid: string | undefined) {
+  const api = useApi();
+  return useQuery({ queryKey: keys.timeline(eid ?? ""), queryFn: () => api.timeline(eid!), enabled: !!eid });
+}
+
+export function useDay(eid: string, day: number | null) {
+  const api = useApi();
+  return useQuery({ queryKey: keys.day(eid, day ?? 0), queryFn: () => api.day(eid, day!), enabled: day !== null });
+}
+
+export function useOperation(eid: string, enabled: boolean) {
+  const api = useApi();
+  return useQuery({ queryKey: keys.operation(eid), queryFn: () => api.operation(eid), enabled });
+}
+
+export function useMedication(eid: string | undefined) {
+  const api = useApi();
+  return useQuery({ queryKey: keys.medication(eid ?? ""), queryFn: () => api.medication(eid!), enabled: !!eid });
+}
+
+export type ReviewAction =
+  | { kind: "confirm"; grade?: Grade }
+  | { kind: "reject"; reason: ReasonCode; text?: string }
+  | { kind: "regrade"; grade: Grade; reason: ReasonCode; text?: string }
+  | { kind: "undo" };
+
+function optimistic(c: Complication, a: ReviewAction): Complication {
+  switch (a.kind) {
+    case "confirm": {
+      const g = a.grade ?? c.grade_candidates[c.grade_candidates.length - 1];
+      return { ...c, status: "confirmed", grade: g, grade_candidates: [g], certainty: "certain" };
+    }
+    case "regrade":
+      return { ...c, status: "regraded", grade: a.grade, grade_candidates: [a.grade], certainty: "certain" };
+    case "reject":
+      return { ...c, status: "rejected" };
+    default:
+      return c;
+  }
+}
+
+/** Physician review with optimistic update of the table and rollback on error. */
+export function useReviewAction(eid: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, action }: { id: string; action: ReviewAction }) => {
+      switch (action.kind) {
+        case "confirm":
+          return api.confirm(id, action.grade);
+        case "reject":
+          return api.reject(id, action.reason, action.text);
+        case "regrade":
+          return api.regrade(id, action.grade, action.reason, action.text);
+        default:
+          return api.undo(id);
+      }
+    },
+    onMutate: async ({ id, action }) => {
+      await qc.cancelQueries({ queryKey: keys.complications(eid) });
+      const prev = qc.getQueryData<ComplicationsResponse>(keys.complications(eid));
+      if (prev && action.kind !== "undo") {
+        const all = [...prev.complications, ...prev.rejected].map((c) => (c.id === id ? optimistic(c, action) : c));
+        qc.setQueryData<ComplicationsResponse>(keys.complications(eid), {
+          ...prev,
+          complications: all.filter((c) => c.status !== "rejected"),
+          rejected: all.filter((c) => c.status === "rejected"),
+        });
+      }
+      return { prev };
+    },
+    onError: (_e, _v, ctx) => ctx?.prev && qc.setQueryData(keys.complications(eid), ctx.prev),
+    onSettled: () => {
+      for (const k of [keys.complications(eid), keys.timeline(eid), ["day", eid], ["patient"], ["encounters"]]) {
+        qc.invalidateQueries({ queryKey: k });
+      }
+    },
+  });
+}
+
+export function useStartAnalysis(eid: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.startAnalysis(eid),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: keys.complications(eid) });
+      qc.invalidateQueries({ queryKey: ["patient"] });
+    },
+  });
+}
+
+export function useImportFiles() {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (files: File[]) => {
+      const form = new FormData();
+      for (const f of files) form.append("files", f, f.name);
+      return api.importFiles(form);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["patients"] }),
+  });
+}

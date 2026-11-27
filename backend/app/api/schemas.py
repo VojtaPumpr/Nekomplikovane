@@ -4,7 +4,14 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel as _PydanticBase
+from pydantic import ConfigDict, Field
+
+
+class BaseModel(_PydanticBase):
+    """Fields with defaults are still REQUIRED in response schemas (precise TS types)."""
+
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
 
 Role = Literal["doctor", "staff", "patient", "admin"]
 Tone = Literal["certain", "suspected", "none", "unavailable", "running", "pending_review"]

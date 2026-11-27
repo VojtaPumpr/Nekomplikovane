@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+body { @apply bg-surface-muted text-ink; }
+.doc-text { white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem; line-height: 1.45; }
+mark.hl-complication-certain { @apply bg-complication-certain-bg text-ink rounded-sm; outline: 1px solid theme("colors.complication-certain.border"); }
+mark.hl-complication-suspected { @apply bg-complication-suspected-bg text-ink rounded-sm; outline: 1px solid theme("colors.complication-suspected.border"); }
+mark.hl-intervention-certain { @apply bg-transparent text-ink underline decoration-2 decoration-complication-certain underline-offset-2; }
+mark.hl-intervention-suspected { @apply bg-transparent text-ink underline decoration-2 decoration-complication-suspected underline-offset-2; }
+mark.hl-intraoperative-info { @apply bg-info-bg text-ink rounded-sm; }
+mark.hl-focus { box-shadow: 0 0 0 3px theme("colors.primary.light"); }

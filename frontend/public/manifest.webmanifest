@@ -1,0 +1,9 @@
+{
+  "name": "Komplikace mezi řádky",
+  "short_name": "Komplikace",
+  "lang": "cs",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3f5fa",
+  "theme_color": "#13235b"
+}

@@ -1,0 +1,83 @@
+import { dayLabel } from "@/core/domain/days";
+import { complicationTone, gradeCellText, maxGrade, overallGradeLabel } from "@/core/domain/grades";
+import { splitByHighlights } from "@/core/domain/highlight";
+import { groupMedication } from "@/core/domain/medication";
+import { buildTimelineRows } from "@/core/domain/timeline";
+import { formatDate } from "@/core/domain/format";
+import { comp, day } from "./fixtures";
+
+describe("grades", () => {
+  it("formats the CDC cell", () => {
+    expect(gradeCellText(comp())).toBe("I");
+    expect(gradeCellText(comp({ status: "ai_suspected", certainty: "suspected", grade: null, grade_candidates: ["II"] }))).toBe("Suspektní komplikace (II)");
+    expect(gradeCellText(comp({ status: "ai_suspected", certainty: "suspected", grade: null, grade_candidates: ["IIIa", "IIIb"] }))).toBe("Suspektní komplikace (IIIa/IIIb)");
+    expect(gradeCellText(comp({ status: "regraded", grade: "IIIb", grade_candidates: ["IIIb"] }))).toBe("IIIb");
+  });
+  it("tones and labels", () => {
+    expect(complicationTone(comp({ status: "confirmed" }))).toBe("certain");
+    expect(complicationTone(comp({ status: "ai_suspected", certainty: "suspected" }))).toBe("suspected");
+    expect(overallGradeLabel({ tone: "suspected", grade: "IIIa", suspected_grade: "IIIb" })).toBe("Clavien–Dindo: IIIa, suspektně IIIb");
+    expect(overallGradeLabel({ tone: "none", grade: null, suspected_grade: null })).toBe("Bez komplikací");
+    expect(overallGradeLabel({ tone: "unavailable", grade: null, suspected_grade: null })).toBe("Analýza nedostupná");
+    expect(maxGrade(["II", "IVa", "IIIb"])).toBe("IVa");
+  });
+  it("labels days and dates", () => {
+    expect([dayLabel(-3), dayLabel(0), dayLabel(5)]).toEqual(["D-3", "D0", "D+5"]);
+    expect(formatDate("1985-06-11")).toBe("11. 6. 1985");
+  });
+});
+
+describe("timeline", () => {
+  const hospital = Array.from({ length: 15 }, (_, i) => day(i - 2));
+  hospital[0] = day(-2, { is_admission: true });
+  hospital[2] = day(0, { is_operation: true });
+  hospital[7] = day(5, { complication_tone: "suspected", complication_quote: "nauzea" });
+  hospital[14] = day(12, { is_discharge: true });
+
+  it("keeps events and neighbours, collapses the rest, newest on top", () => {
+    const rows = buildTimelineRows([...hospital, day(21, { section: "after_discharge" }), day(-24, { section: "before_admission" })], new Set());
+    const labels = rows.map((r) => (r.kind === "day" ? `d${r.day.day}` : r.kind === "gap" ? `gap${r.from}..${r.to}` : r.label));
+    expect(labels).toEqual(["Po propuštění", "d12", "gap7..11", "d6", "d5", "d4", "gap1..3", "d0", "gap-1..-1", "d-2", "Před přijetím"]);
+    const gap = rows.find((r) => r.kind === "gap" && r.from === 7);
+    expect(gap && gap.kind === "gap" && gap.label).toBe("… 5 dní bez komplikací (D+7 až D+11)");
+  });
+
+  it("expands a gap in place", () => {
+    const rows = buildTimelineRows(hospital, new Set(["gap:7:11"]));
+    const labels = rows.map((r) => (r.kind === "day" ? `d${r.day.day}` : r.key));
+    expect(labels.slice(0, 7)).toEqual(["d12", "gap:7:11", "d11", "d10", "d9", "d8", "d7"]);
+  });
+
+  it("does not collapse short stays", () => {
+    const rows = buildTimelineRows(hospital.slice(0, 8), new Set());
+    expect(rows.every((r) => r.kind === "day")).toBe(true);
+  });
+});
+
+describe("highlights", () => {
+  it("splits text without altering it, overlapping marks", () => {
+    const text = "Od noci nauzea, 2x zvracela, opětovně zavedena NGS.";
+    const pieces = splitByHighlights(text, [
+      { start: 0, end: 27, kind: "complication", tone: "certain", citation_id: "a", complication_id: null },
+      { start: 16, end: 50, kind: "intervention", tone: "certain", citation_id: "b", complication_id: null },
+    ]);
+    expect(pieces.map((p) => p.text).join("")).toBe(text);
+    expect(pieces.find((p) => p.start === 16)?.highlights.map((h) => h.citation_id)).toEqual(["a", "b"]);
+  });
+});
+
+describe("medication grouping", () => {
+  it("orders phases/categories and marks monitored empty groups", () => {
+    const phases = groupMedication([
+      { id: "1", name: "cefazolin", dose: "", phase: "perioperative", category: "antibiotic", atc: "J01DB04", atc_is_guess: true, source: "text", day: 0, quote: null },
+      { id: "2", name: "Controloc", dose: "", phase: "preoperative", category: "other", atc: null, atc_is_guess: false, source: "text", day: -3, quote: null },
+    ], true);
+    expect(phases.map((p) => p.phase)).toEqual(["preoperative", "perioperative", "postoperative", "discharge"]);
+    const peri = phases[1].groups;
+    expect(peri[1].label).toBe("Antibiotika");
+    expect(peri[1].items).toHaveLength(1);
+    expect(peri[0].notRecorded).toBe(true); // chemotherapy -> "nezaznamenáno"
+    expect(phases[0].groups.some((g) => g.category === "other")).toBe(false); // monitored only
+    expect(groupMedication([], false)[0].groups.some((g) => g.category === "other")).toBe(false); // empty "other" hidden
+  });
+});
