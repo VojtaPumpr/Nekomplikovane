@@ -1,0 +1,41 @@
+import json
+
+from cdc_harness.extract.llm_call import call_validated
+from cdc_harness.llm_client import CallContext, FakeLLMClient, extract_json_text, structured_output_kwargs
+from cdc_harness.models import ExtractionOutput
+
+
+def test_retry_then_success(tmp_path):
+    d = tmp_path / "X"
+    d.mkdir()
+    (d / "extract_1.json").write_text(
+        json.dumps({"_synthetic": True, "attempts": [{"raw": "oops"}, {"response": {"complications": []}}]}),
+        encoding="utf-8",
+    )
+    client = FakeLLMClient(tmp_path)
+    out = call_validated(client, [{"role": "user", "content": "x"}], ExtractionOutput, CallContext("X", "extract"), 0.0, 2)
+    assert out.output is not None and out.attempts == 2
+    # the retry message carries the validation error
+    assert "není validní JSON" in client.calls[-1][1][-1]["content"]
+
+
+def test_invalid_after_retries(fake_llm):
+    out = call_validated(fake_llm, [{"role": "user", "content": "x"}], ExtractionOutput, CallContext("SYN-0001", "extract", 7), 0.0, 2)
+    assert out.output is None and out.error.startswith("INVALID_LLM_OUTPUT") and out.attempts == 3
+
+
+def test_json_extraction_and_adapter():
+    assert extract_json_text('```json\n{"a": 1}\n```') == '{"a": 1}'
+    assert extract_json_text('Tady: {"a": 1} hotovo') == '{"a": 1}'
+    schema = {"type": "object"}
+    assert structured_output_kwargs("vllm", schema)["response_format"]["type"] == "json_schema"
+    assert "extra_body" in structured_output_kwargs("ollama", schema)
+    assert structured_output_kwargs("llamacpp", schema)["response_format"]["schema"] == schema
+    assert structured_output_kwargs("json_mode", schema) == {"response_format": {"type": "json_object"}}
+
+
+def test_lenient_day_parsing():
+    out = ExtractionOutput.model_validate(
+        {"complications": [{"description": "x", "onset_day": "D+5", "evidence": [{"segment_id": "D1:L1", "quote": "q"}]}]}
+    )
+    assert out.complications[0].onset_day == 5

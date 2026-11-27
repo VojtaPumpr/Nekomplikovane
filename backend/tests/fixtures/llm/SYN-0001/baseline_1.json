@@ -1,0 +1,8 @@
+{
+  "_synthetic": true,
+  "_description": "Ručně vytvořený (syntetický) výstup LLM pro testy – NEJDE o skutečnou odpověď modelu.",
+  "response": {
+    "grade": "none",
+    "rationale": "Průběh bez chirurgických komplikací dle závěrečné zprávy."
+  }
+}

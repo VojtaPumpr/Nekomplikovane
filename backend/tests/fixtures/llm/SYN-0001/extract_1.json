@@ -1,0 +1,67 @@
+{
+  "_synthetic": true,
+  "_description": "Ručně vytvořený (syntetický) výstup LLM pro testy – NEJDE o skutečnou odpověď modelu.",
+  "_note": "run 1: komplikace D+5, přesné citace",
+  "response": {
+    "complications": [
+      {
+        "id": "C1",
+        "description": "pooperační nauzea a zvracení, stagnace v žaludku",
+        "onset_day": 5,
+        "evidence": [
+          {
+            "segment_id": "D13:L10",
+            "quote": "Od noci nauzea, 2x zvracela"
+          },
+          {
+            "segment_id": "D13:L10",
+            "quote": "odvedeno 300 ml stagnační sekrece"
+          },
+          {
+            "segment_id": "D14:L10",
+            "quote": "nauzea ustupuje, antiemetika dle potřeby"
+          }
+        ],
+        "treatments": [
+          {
+            "type": "bedside_procedure",
+            "detail": "znovuzavedení NGS",
+            "anesthesia": "not_applicable",
+            "segment_id": "D13:L10",
+            "quote": "opětovně zavedena NGS"
+          },
+          {
+            "type": "grade1_drug",
+            "detail": "antiemetika",
+            "anesthesia": "not_applicable",
+            "segment_id": "D13:L10",
+            "quote": "antiemetika (Degan, Torecan)"
+          }
+        ],
+        "icu": {
+          "admitted": false,
+          "planned": false
+        },
+        "organ_dysfunction": {
+          "count": 0,
+          "organs": [],
+          "evidence": []
+        },
+        "death": false
+      }
+    ],
+    "intraoperative": {
+      "no_complications_stated": {
+        "segment_id": "D07:L8",
+        "quote": "peroperačně bez komplikací"
+      },
+      "events": [
+        {
+          "description": "peroperační transfuze",
+          "segment_id": "D17:L11",
+          "quote": "Peroperačně podána 1 TU erymasy"
+        }
+      ]
+    }
+  }
+}

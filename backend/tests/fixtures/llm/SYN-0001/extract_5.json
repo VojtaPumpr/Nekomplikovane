@@ -1,0 +1,21 @@
+{
+  "_synthetic": true,
+  "_description": "Ručně vytvořený (syntetický) výstup LLM pro testy – NEJDE o skutečnou odpověď modelu.",
+  "_note": "run 5: komplikaci nenašel",
+  "response": {
+    "complications": [],
+    "intraoperative": {
+      "no_complications_stated": {
+        "segment_id": "D07:L8",
+        "quote": "peroperačně bez komplikací"
+      },
+      "events": [
+        {
+          "description": "peroperační transfuze",
+          "segment_id": "D17:L11",
+          "quote": "Peroperačně podána 1 TU erymasy"
+        }
+      ]
+    }
+  }
+}

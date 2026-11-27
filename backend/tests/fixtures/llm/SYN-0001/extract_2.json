@@ -1,0 +1,89 @@
+{
+  "_synthetic": true,
+  "_description": "Ručně vytvořený (syntetický) výstup LLM pro testy – NEJDE o skutečnou odpověď modelu.",
+  "_note": "run 2: normalizovaná citace (bílé znaky/velikost písmen) + jednorázová komplikace (low_support)",
+  "response": {
+    "complications": [
+      {
+        "id": "C1",
+        "description": "pooperační nauzea a zvracení, stagnace v žaludku",
+        "onset_day": 5,
+        "evidence": [
+          {
+            "segment_id": "D13:L10",
+            "quote": "od noci nauzea,  2x ZVRACELA"
+          }
+        ],
+        "treatments": [
+          {
+            "type": "bedside_procedure",
+            "detail": "znovuzavedení NGS",
+            "anesthesia": "not_applicable",
+            "segment_id": "D13:L10",
+            "quote": "opětovně zavedena NGS"
+          },
+          {
+            "type": "grade1_drug",
+            "detail": "antiemetika",
+            "anesthesia": "not_applicable",
+            "segment_id": "D13:L10",
+            "quote": "antiemetika (Degan, Torecan)"
+          }
+        ],
+        "icu": {
+          "admitted": false,
+          "planned": false
+        },
+        "organ_dysfunction": {
+          "count": 0,
+          "organs": [],
+          "evidence": []
+        },
+        "death": false
+      },
+      {
+        "id": "C2",
+        "description": "febrilie",
+        "onset_day": 7,
+        "evidence": [
+          {
+            "segment_id": "D15:L8",
+            "quote": "Obj.: febrilní, oběhově stabilní"
+          }
+        ],
+        "treatments": [
+          {
+            "type": "observation_only",
+            "detail": "sledování",
+            "anesthesia": "not_applicable",
+            "segment_id": "D15:L8",
+            "quote": "febrilní"
+          }
+        ],
+        "icu": {
+          "admitted": false,
+          "planned": false
+        },
+        "organ_dysfunction": {
+          "count": 0,
+          "organs": [],
+          "evidence": []
+        },
+        "death": false
+      }
+    ],
+    "intraoperative": {
+      "no_complications_stated": {
+        "segment_id": "D07:L8",
+        "quote": "peroperačně bez komplikací"
+      },
+      "events": [
+        {
+          "description": "peroperační transfuze",
+          "segment_id": "D17:L11",
+          "quote": "Peroperačně podána 1 TU erymasy"
+        }
+      ]
+    }
+  }
+}

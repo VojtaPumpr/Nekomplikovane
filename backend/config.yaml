@@ -1,0 +1,53 @@
+# cdc_harness configuration. Paths are relative to this file.
+llm:
+  server_type: "litellm"            # openai | vllm | ollama | llamacpp | litellm (json_schema passthrough) | json_mode
+  base_url: "https://litellm.hpc.cuni.cz/v1"
+  base_url_env: "LLM_BASE_URL"      # overrides base_url when set
+  api_key_env: "LLM_API_KEY"
+  model: "gpt-oss-120b-local"
+  model_env: "LLM_MODEL"            # overrides model when set
+  temperature: 0.7
+  max_retries: 2                    # re-asks after invalid output
+  network_retries: 3
+  timeout_s: 180
+  max_tokens: 8000
+  context_tokens: 32000             # prompt budget (tokens) before truncation
+  log_dir: "../runs/llm_logs"
+runs: { n: 5, fast_mode_n: 1, fast_temperature: 0.0, workers: 4 }
+prompt:
+  extract: "prompts/extract_v1.md"
+  medication: "prompts/medication_v1.md"
+  baseline: "prompts/baseline_v1.md"
+  day_summary: "prompts/day_summary_v1.md"
+rules: "rules/cdc_v1.yaml"
+few_shot:
+  enabled: true
+  per_class: [IIIa, IIIb, IVa, IVb]
+  top_k_overall: 2
+  max_examples: 6
+  excerpt_chars: 4500
+embedding:
+  provider: "sentence_transformers" # sentence_transformers | fake
+  model: "intfloat/multilingual-e5-large"
+  dim: 1024
+  chunk_tokens: 480
+citations: { fuzzy_threshold: 90, neighbor_lines: 1 }
+complications:
+  match_day_tolerance: 1
+  match_text_threshold: 80
+  certain_support: 0.8
+  min_support: 0.4
+confidence: { high: 0.85, medium: 0.6, critical_penalty: 0.8, warning_penalty: 0.9 }
+medication: { enabled: true }
+day_summary: { enabled: false }
+labels:
+  path: "../dataset/labels.csv"
+  splits_path: "../dataset/splits.csv"
+  delimiter: ";"
+  id_column: "pseudonym"
+  grade_column: "grade"
+  raw_column: "dindo_clavien_raw"
+  none_value: "0"
+splits: { train: 0.7, test: 0.3, stratify: true, seed: 42 }
+dataset_dir: "../dataset/synthetic"
+xml_glob: "{case_id}_documents_content.xml"

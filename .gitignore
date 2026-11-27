@@ -22,3 +22,14 @@ __pycache__/
 build/
 dist/
 .pytest_cache/
+
+# App data and runs (generated)
+data/
+runs/
+backend/runs/
+.env
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/

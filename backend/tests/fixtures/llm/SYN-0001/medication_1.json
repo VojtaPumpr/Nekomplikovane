@@ -1,0 +1,80 @@
+{
+  "_synthetic": true,
+  "_description": "Ručně vytvořený (syntetický) výstup LLM pro testy – NEJDE o skutečnou odpověď modelu.",
+  "response": {
+    "medications": [
+      {
+        "name": "Controloc",
+        "dose": "20 mg 1-0-0",
+        "phase": "preoperative",
+        "category": "other",
+        "atc_guess": "A02BC02",
+        "segment_id": "D02:L7",
+        "quote": "FA: Controloc 20 mg 1-0-0"
+      },
+      {
+        "name": "cefazolin",
+        "dose": "2 g i.v.",
+        "phase": "perioperative",
+        "category": "antibiotic",
+        "atc_guess": "J01DB04",
+        "segment_id": "D08:L43",
+        "quote": "ATB profylaxe: cefazolin 2 g i.v. při úvodu, opakováno po 4 h."
+      },
+      {
+        "name": "LMWH",
+        "dose": "",
+        "phase": "perioperative",
+        "category": "anticoagulant",
+        "atc_guess": null,
+        "segment_id": "D05:L12",
+        "quote": "večer před výkonem LMWH"
+      },
+      {
+        "name": "Degan",
+        "dose": "",
+        "phase": "postoperative",
+        "category": "other",
+        "atc_guess": "A03FA01",
+        "segment_id": "D13:L10",
+        "quote": "antiemetika (Degan, Torecan)"
+      },
+      {
+        "name": "Torecan",
+        "dose": "",
+        "phase": "postoperative",
+        "category": "other",
+        "atc_guess": "R06AD07",
+        "segment_id": "D13:L10",
+        "quote": "antiemetika (Degan, Torecan)"
+      },
+      {
+        "name": "Kreon",
+        "dose": "k jídlu",
+        "phase": "discharge",
+        "category": "other",
+        "atc_guess": "A09AA02",
+        "segment_id": "D21:L22",
+        "quote": "Kreon k jídlu"
+      },
+      {
+        "name": "Metoclopramid",
+        "dose": "10 mg i.v.",
+        "phase": "postoperative",
+        "category": "other",
+        "atc_guess": "A03FA01",
+        "segment_id": "D13:L10",
+        "quote": "Metoclopramid 10 mg i.v."
+      }
+    ],
+    "allergies": [
+      {
+        "substance": "PNC",
+        "reaction": "exantém",
+        "segment_id": "D05:L5",
+        "quote": "Alergie: PNC - exantém"
+      }
+    ],
+    "adverse_effects": []
+  }
+}

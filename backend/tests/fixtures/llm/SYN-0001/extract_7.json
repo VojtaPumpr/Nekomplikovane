@@ -1,0 +1,16 @@
+{
+  "_synthetic": true,
+  "_description": "Ručně vytvořený (syntetický) výstup LLM pro testy – NEJDE o skutečnou odpověď modelu.",
+  "_note": "run 7: nevalidní JSON ve všech pokusech (INVALID_LLM_OUTPUT)",
+  "attempts": [
+    {
+      "raw": "Komplikace: nauzea D+5 {nevalidní"
+    },
+    {
+      "raw": "{\"complications\": [{\"description\": 5}]"
+    },
+    {
+      "raw": "stále ne"
+    }
+  ]
+}

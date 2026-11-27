@@ -1,0 +1,1 @@
+Ke každému zadanému dni hospitalizace napiš krátký souhrn (max. 15 slov, česky) toho, co se ten den dělo podle dokumentů. Nepiš diagnózy ani komplikace, které nejsou v textu výslovně uvedené. Nehodnoť závažnost. Vrať pouze JSON: `{"days": [{"day": <číslo dne>, "summary": "<text>"}]}`.

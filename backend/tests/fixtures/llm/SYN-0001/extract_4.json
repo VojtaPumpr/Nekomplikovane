@@ -1,0 +1,54 @@
+{
+  "_synthetic": true,
+  "_description": "Ručně vytvořený (syntetický) výstup LLM pro testy – NEJDE o skutečnou odpověď modelu.",
+  "_note": "run 4: onset den D+6 (párování ±1 den přes společný segment)",
+  "response": {
+    "complications": [
+      {
+        "id": "C1",
+        "description": "nauzea se zvracením, znovuzavedení NGS",
+        "onset_day": 6,
+        "evidence": [
+          {
+            "segment_id": "D14:L10",
+            "quote": "Z NGS klesající odpady (300 ml)"
+          },
+          {
+            "segment_id": "D13:L10",
+            "quote": "2x zvracela"
+          }
+        ],
+        "treatments": [
+          {
+            "type": "bedside_procedure",
+            "detail": "znovuzavedení NGS",
+            "anesthesia": "not_applicable",
+            "segment_id": "D13:L10",
+            "quote": "opětovně zavedena NGS"
+          },
+          {
+            "type": "grade1_drug",
+            "detail": "antiemetika",
+            "anesthesia": "not_applicable",
+            "segment_id": "D13:L10",
+            "quote": "antiemetika (Degan, Torecan)"
+          }
+        ],
+        "icu": {
+          "admitted": false,
+          "planned": false
+        },
+        "organ_dysfunction": {
+          "count": 0,
+          "organs": [],
+          "evidence": []
+        },
+        "death": false
+      }
+    ],
+    "intraoperative": {
+      "no_complications_stated": null,
+      "events": []
+    }
+  }
+}
