@@ -511,11 +511,13 @@ Volitelně lze použít knihovnu **LiteLLM** jako jednotného klienta.
 
 ### 14.2 Načtení
 
-- Modul `labels.load(path) -> DataFrame[case_id, grade, split, ...]`. Formát souboru je zatím neznámý (kap. 16), proto loader izolovat v jednom místě.
+- Modul `labels.load(path) -> DataFrame[case_id, grade, split, ...]`. Labely jsou v `dataset/labels.csv` (UTF-8, oddělovač `;`, CRLF; sloupce `pseudonym;operation;dindo_clavien;grade;dindo_clavien_raw;_sex;_age_at_op`, podrobně `zadani_cely_projekt.md` kap. 3.1). Loader přesto izolovat v jednom místě, labely FN Brno mohou mít jiný formát.
+- `case_id` = `pseudonym`, stupeň ze sloupce `grade` (`0` = bez komplikací → `none`). Sloupec `dindo_clavien_raw` (stupeň + popis komplikace a léčby) uložit taky – hodí se pro few-shot zdůvodnění a analýzu chyb.
+- Soubor nemá sloupec `split`; splity se berou z `dataset/splits.csv` (kap. 14.5).
 - Napojení na případ přes ID případu (např. `SYN-0001`, ve vstupním XML jako pseudonym pacienta, ve FHIR `Patient.identifier`). Pokud má pacient víc operací, klíč = pacient + operace.
 - Normalizace hodnot stupňů na `I, II, IIIa, IIIb, IVa, IVb, V, none` (různé zápisy jako „3a“, „IIIA“ apod.).
 - Kontroly: případ bez labelu, label bez případu, neznámá hodnota → seznam v reportu, ne pád.
-- Pokud labely obsahují i jednotlivé komplikace nebo dny, uložit je taky (pro podrobnější evaluaci a few-shot).
+- Labely jsou jen na úrovni stupně pacienta (+ volný popis v `dindo_clavien_raw`), jednotlivé komplikace ani dny strukturovaně neobsahují.
 
 ### 14.3 Statistika
 
@@ -529,9 +531,11 @@ Příkaz `cdc labels-stats` vypíše počty a podíly tříd v každém splitu. 
 4. Upravit prompt (`prompts/extract_vN.md`, nová verze) nebo pravidla (`rules/cdc_vN.yaml`).
 5. Znovu `eval` na train, pak kontrola na test. Výsledky porovnat v `report.md`.
 
-Labely jsou nejspíš jen na úrovni stupně pacienta, takže jednotlivé kroky (extrakce, citace) se kontrolují čtením, ne automaticky.
+Labely jsou jen na úrovni stupně pacienta (popis v `dindo_clavien_raw` pomůže při ručním čtení), takže jednotlivé kroky (extrakce, citace) se kontrolují čtením, ne automaticky.
 
 ### 14.5 Pravidla pro splity
+
+Rozdělení `dataset/` na train/test vytvoří agent: deterministicky, stratifikovaně podle stupně, train 70 % / test 30 %, pevný seed v konfiguraci. Uloží do `dataset/splits.csv` (`pseudonym;split`), `labels.csv` se nemění. Vzácné třídy (V má jen 2 případy) musí mít zástupce v train i test, pokud to jde.
 
 - **train:** few-shot index, analýza chyb, ladění promptu a pravidel.
 - **test:** průběžná kontrola zlepšení a kalibrace prahů. **Neladit podle něj jednotlivé případy**, jinak budou čísla lepší, než ve skutečnosti jsou.
@@ -558,17 +562,18 @@ embedding:   { model: "intfloat/multilingual-e5-large", chunk_tokens: 480 }
 citations:   { fuzzy_threshold: 90, neighbor_lines: 1 }
 confidence:  { high: 0.85, medium: 0.6, critical_penalty: 0.8, warning_penalty: 0.9 }
 time_anchor: "2000-01-01"
-labels:      { path: "data/labels.<ext>", id_column: "<?>", grade_column: "<?>" }
+labels:      { path: "dataset/labels.csv", splits_path: "dataset/splits.csv", delimiter: ";", id_column: "pseudonym", grade_column: "grade", raw_column: "dindo_clavien_raw", none_value: "0" }
+splits:      { train: 0.7, test: 0.3, stratify: true, seed: 42 }
 ```
 
 ---
 
 ## 16. Otevřené body (vyjasnit před implementací)
 
-1. **Formát labelů:** soubor, sloupce, jen stupeň na případ, nebo i jednotlivé komplikace a dny? Existuje třída „bez komplikace“? Máme labely k unseen?
+1. **Labely:** formát pro `dataset/` je vyřešený (kap. 14.2). Otevřené zůstává: máme labely k unseen / datasetu FN Brno a budou ve stejném formátu?
 2. **Model a hardware:** který open-weight model (čeština + JSON)? Kde poběží během hackathonu (vlastní GPU, infrastruktura organizátorů)? Smí se během vývoje použít cloudové API, nebo už teď jen lokálně?
 3. **Délka:** kolik tokenů má nejdelší případ? Vejde se do kontextu?
-4. **Víc operací:** může mít pacient víc `<Operation>`? Pak se klasifikuje každá zvlášť.
+4. **Víc operací:** v `dataset/` má každý případ právě jednu `<Operation>` (`operation` = 1). V datech FN Brno jich může být víc – pak se klasifikuje každá zvlášť.
 5. **`bedside_procedure`:** jak ho labelují experti (I, nebo jinak)? Doladit na train.
 
 ---
