@@ -1,0 +1,9 @@
+{
+  "_meta": {
+    "description": "Konfigurace datasetu a anchoru. D+0 je pevně zvolené datum, původní relativní hodnoty zůstávají v extension."
+  },
+  "anchor": "2020-01-06",
+  "timezone": "Europe/Prague",
+  "base_url": "https://mezi-radky.cz/fhir",
+  "version": "1"
+}

@@ -1,0 +1,109 @@
+{
+  "_meta": {
+    "description": "Explicitní mapování TypDokumentu na FHIR resource. Nový typ se sem zapíše jako unmapped a musí se doplnit ručně.",
+    "status_values": [
+      "mapped",
+      "unmapped"
+    ]
+  },
+  "types": {
+    "INP.Epikriza": {
+      "resources": [
+        "DocumentReference"
+      ],
+      "status": "mapped"
+    },
+    "AMB.Karta": {
+      "resources": [
+        "DocumentReference"
+      ],
+      "status": "mapped"
+    },
+    "AMB.Zaznam": {
+      "resources": [
+        "DocumentReference"
+      ],
+      "status": "mapped"
+    },
+    "RCP.Lek": {
+      "resources": [
+        "MedicationRequest"
+      ],
+      "status": "mapped"
+    },
+    "PAC.Anamneza": {
+      "resources": [
+        "DocumentReference"
+      ],
+      "status": "mapped"
+    },
+    "RIS.Zadanka": {
+      "resources": [
+        "ServiceRequest"
+      ],
+      "status": "mapped"
+    },
+    "RIS.Vysetreni": {
+      "resources": [
+        "Procedure"
+      ],
+      "status": "mapped"
+    },
+    "RIS.Nalez": {
+      "resources": [
+        "DiagnosticReport"
+      ],
+      "status": "mapped"
+    },
+    "INP.HospZprava": {
+      "resources": [
+        "DocumentReference"
+      ],
+      "status": "mapped"
+    },
+    "INP.PrijmaciZprava": {
+      "resources": [
+        "DocumentReference",
+        "Observation"
+      ],
+      "status": "mapped"
+    },
+    "OPE.Protokol": {
+      "resources": [
+        "DocumentReference",
+        "Procedure"
+      ],
+      "status": "mapped"
+    },
+    "INP.ZaverecnaZprava": {
+      "resources": [
+        "DocumentReference"
+      ],
+      "status": "mapped"
+    },
+    "RCP.Hlavicka": {
+      "resources": [
+        "DocumentReference"
+      ],
+      "status": "mapped"
+    },
+    "PAC.Alergie": {
+      "resources": [
+        "AllergyIntolerance"
+      ],
+      "status": "mapped"
+    },
+    "LAB.Zadanka": {
+      "resources": [
+        "ServiceRequest"
+      ],
+      "status": "mapped"
+    },
+    "LAB.Metoda": {
+      "resources": [
+        "DiagnosticReport"
+      ],
+      "status": "mapped"
+    }
+  }
+}

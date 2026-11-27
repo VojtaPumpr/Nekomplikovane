@@ -1,0 +1,143 @@
+# FHIR R4 – IRIS for Health (Docker)
+#
+# Prostředí se vybírá vpravo nahoře ("Run with"): dev
+# Proměnné: http-client.env.json (veřejné) + http-client.private.env.json (heslo, negitované)
+#
+# Endpoint: {{fhirBase}}
+# Auth:     Basic {{fhirUser}} / <heslo z private env>
+# Pozn.:    /metadata je otevřené, datové endpointy vyžadují přihlášení.
+
+### Metadata (CapabilityStatement)
+GET {{fhirBase}}/metadata
+Accept: application/fhir+json
+
+> {%
+    client.test("FHIR server odpovídá", function () {
+        client.assert(response.status === 200, "HTTP " + response.status);
+        client.assert(response.body.resourceType === "CapabilityStatement", "Není CapabilityStatement");
+    });
+%}
+
+
+### IRIS Atelier (verze, kontrola, že běží web server)
+GET {{irisWeb}}/api/atelier/
+Accept: application/json
+Authorization: Basic {{fhirUser}} {{fhirPassword}}
+
+
+### Počty resource – Patient
+GET {{fhirBase}}/Patient?_summary=count
+Accept: application/fhir+json
+Authorization: Basic {{fhirUser}} {{fhirPassword}}
+
+### Počty resource – DocumentReference
+GET {{fhirBase}}/DocumentReference?_summary=count
+Accept: application/fhir+json
+Authorization: Basic {{fhirUser}} {{fhirPassword}}
+
+### Počty resource – Observation
+GET {{fhirBase}}/Observation?_summary=count
+Accept: application/fhir+json
+Authorization: Basic {{fhirUser}} {{fhirPassword}}
+
+### Počty resource – Condition
+GET {{fhirBase}}/Condition?_summary=count
+Accept: application/fhir+json
+Authorization: Basic {{fhirUser}} {{fhirPassword}}
+
+### Počty resource – Encounter
+GET {{fhirBase}}/Encounter?_summary=count
+Accept: application/fhir+json
+Authorization: Basic {{fhirUser}} {{fhirPassword}}
+
+
+### Seznam pacientů (prvních 10)
+GET {{fhirBase}}/Patient?_count=10&_elements=id,identifier,gender,birthDate
+Accept: application/fhir+json
+Authorization: Basic {{fhirUser}} {{fhirPassword}}
+
+### Jeden pacient
+GET {{fhirBase}}/Patient/{{patientId}}
+Accept: application/fhir+json
+Authorization: Basic {{fhirUser}} {{fhirPassword}}
+
+### Vše o pacientovi ($everything)
+GET {{fhirBase}}/Patient/{{patientId}}/$everything
+Accept: application/fhir+json
+Authorization: Basic {{fhirUser}} {{fhirPassword}}
+
+
+### Dokumenty pacienta
+GET {{fhirBase}}/DocumentReference?subject=Patient/{{patientId}}&_count=20&_elements=id,type,date,status
+Accept: application/fhir+json
+Authorization: Basic {{fhirUser}} {{fhirPassword}}
+
+### Dokumenty pacienta podle typu
+# typ je lokální kód z CodeSystem/typ-dokumentu, např. INP.Epikriza
+GET {{fhirBase}}/DocumentReference?subject=Patient/{{patientId}}&type=INP.Epikriza&_count=20
+Accept: application/fhir+json
+Authorization: Basic {{fhirUser}} {{fhirPassword}}
+
+### Observace pacienta (vitálky)
+GET {{fhirBase}}/Observation?patient={{patientId}}&_count=20
+Accept: application/fhir+json
+Authorization: Basic {{fhirUser}} {{fhirPassword}}
+
+### Diagnózy pacienta
+GET {{fhirBase}}/Condition?patient={{patientId}}&_count=20
+Accept: application/fhir+json
+Authorization: Basic {{fhirUser}} {{fhirPassword}}
+
+### Alergie pacienta
+GET {{fhirBase}}/AllergyIntolerance?patient={{patientId}}&_count=20
+Accept: application/fhir+json
+Authorization: Basic {{fhirUser}} {{fhirPassword}}
+
+### Hospitalizace pacienta
+GET {{fhirBase}}/Encounter?patient={{patientId}}&_count=20
+Accept: application/fhir+json
+Authorization: Basic {{fhirUser}} {{fhirPassword}}
+
+### Procedury pacienta
+GET {{fhirBase}}/Procedure?patient={{patientId}}&_count=20
+Accept: application/fhir+json
+Authorization: Basic {{fhirUser}} {{fhirPassword}}
+
+### Léky pacienta
+GET {{fhirBase}}/MedicationRequest?patient={{patientId}}&_count=20
+Accept: application/fhir+json
+Authorization: Basic {{fhirUser}} {{fhirPassword}}
+
+### Žádanky pacienta
+GET {{fhirBase}}/ServiceRequest?patient={{patientId}}&_count=20
+Accept: application/fhir+json
+Authorization: Basic {{fhirUser}} {{fhirPassword}}
+
+### Nálezy pacienta
+GET {{fhirBase}}/DiagnosticReport?patient={{patientId}}&_count=20
+Accept: application/fhir+json
+Authorization: Basic {{fhirUser}} {{fhirPassword}}
+
+
+### Validace resource ($validate)
+POST {{fhirBase}}/Patient/$validate
+Accept: application/fhir+json
+Content-Type: application/fhir+json
+Authorization: Basic {{fhirUser}} {{fhirPassword}}
+
+{
+  "resourceType": "Patient",
+  "id": "validate-test",
+  "identifier": [
+    {
+      "system": "https://mezi-radky.cz/fhir/sid/pseudonym",
+      "value": "SYN-9999"
+    }
+  ]
+}
+
+
+### Historie pacienta (_history)
+GET {{fhirBase}}/Patient/{{patientId}}/_history
+Accept: application/fhir+json
+Authorization: Basic {{fhirUser}} {{fhirPassword}}

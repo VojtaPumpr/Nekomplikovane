@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "description": "Jediné explicitní převody zdrojových hodnot na kódované systémy. Nic jiného se nedoplňuje.",
+    "note": "PAC.Alergie/Content neguje = No known allergy (SNOMED CT). Text se ukládá přesně, bez dělení."
+  },
+  "PAC.Alergie": {
+    "Content": {
+      "neguje": {
+        "system": "http://snomed.info/sct",
+        "code": "716186003",
+        "display": "No known allergy"
+      }
+    }
+  }
+}

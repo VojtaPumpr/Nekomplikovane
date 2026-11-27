@@ -1,0 +1,333 @@
+{
+  "_meta": {
+    "description": "Explicitní cíle Metadata/Item. Status 'mapped' znamená mapování do FHIR, status 'raw' znamená záměrně pouze raw metadata. Nový klíč se zapíše jako unmapped.",
+    "status_values": [
+      "mapped",
+      "raw",
+      "unmapped"
+    ]
+  },
+  "keys": {
+    "DateTimeofDocument": {
+      "targets": [
+        "DocumentReference.date",
+        "Attachment.creation",
+        "AllergyIntolerance.recordedDate",
+        "Condition.recordedDate",
+        "Observation.effectiveDateTime",
+        "MedicationRequest.authoredOn",
+        "ServiceRequest.authoredOn",
+        "Procedure.performedDateTime"
+      ],
+      "status": "mapped"
+    },
+    "MimeType": {
+      "targets": [
+        "Attachment.contentType"
+      ],
+      "status": "mapped"
+    },
+    "DG": {
+      "targets": [
+        "Condition.code",
+        "MedicationRequest.reasonCode",
+        "ServiceRequest.reasonCode",
+        "Procedure.reasonCode"
+      ],
+      "status": "mapped"
+    },
+    "DGH": {
+      "targets": [
+        "Condition.code",
+        "ServiceRequest.reasonCode",
+        "Procedure.reasonCode"
+      ],
+      "status": "mapped"
+    },
+    "DTPosledni": {
+      "targets": [],
+      "status": "raw"
+    },
+    "DTPrvni": {
+      "targets": [],
+      "status": "raw"
+    },
+    "CisloZadanky": {
+      "targets": [
+        "DocumentReference.identifier",
+        "ServiceRequest.identifier",
+        "Procedure.identifier",
+        "DiagnosticReport.identifier"
+      ],
+      "status": "mapped"
+    },
+    "DGHText": {
+      "targets": [
+        "Condition.code.text"
+      ],
+      "status": "mapped"
+    },
+    "DTOperace": {
+      "targets": [
+        "Procedure.performedPeriod.start"
+      ],
+      "status": "mapped"
+    },
+    "ATC": {
+      "targets": [
+        "MedicationRequest.medicationCodeableConcept.coding"
+      ],
+      "status": "mapped"
+    },
+    "Davkovani": {
+      "targets": [
+        "MedicationRequest.dosageInstruction.text"
+      ],
+      "status": "mapped"
+    },
+    "LekKod": {
+      "targets": [
+        "MedicationRequest.identifier"
+      ],
+      "status": "mapped"
+    },
+    "LekNazev": {
+      "targets": [
+        "MedicationRequest.medicationCodeableConcept.text"
+      ],
+      "status": "mapped"
+    },
+    "PocetBaleni": {
+      "targets": [
+        "MedicationRequest.dispenseRequest.quantity.value"
+      ],
+      "status": "mapped"
+    },
+    "Uhrada": {
+      "targets": [],
+      "status": "raw"
+    },
+    "KodVysetreni": {
+      "targets": [],
+      "status": "raw"
+    },
+    "NazevVysetreni": {
+      "targets": [
+        "ServiceRequest.code.text",
+        "Procedure.code.text"
+      ],
+      "status": "mapped"
+    },
+    "CisloNalezu": {
+      "targets": [
+        "DiagnosticReport.identifier",
+        "DocumentReference.identifier"
+      ],
+      "status": "mapped"
+    },
+    "DatumNalezu": {
+      "targets": [
+        "DiagnosticReport.issued"
+      ],
+      "status": "mapped"
+    },
+    "DatumVysetreni": {
+      "targets": [
+        "DiagnosticReport.effectiveDateTime"
+      ],
+      "status": "mapped"
+    },
+    "LekarJmeno": {
+      "targets": [
+        "DiagnosticReport.resultsInterpreter.display"
+      ],
+      "status": "mapped"
+    },
+    "MessageType": {
+      "targets": [],
+      "status": "raw"
+    },
+    "ProvadejiciPracoviste": {
+      "targets": [
+        "DiagnosticReport.performer.display"
+      ],
+      "status": "mapped"
+    },
+    "StavVysledku": {
+      "targets": [],
+      "status": "raw"
+    },
+    "Text": {
+      "targets": [
+        "DiagnosticReport.conclusion"
+      ],
+      "status": "mapped"
+    },
+    "ZadajiciPracoviste": {
+      "targets": [
+        "ServiceRequest.requester.display"
+      ],
+      "status": "mapped"
+    },
+    "DGOperace": {
+      "targets": [
+        "Condition.code",
+        "Procedure.reasonCode"
+      ],
+      "status": "mapped"
+    },
+    "DGPrijeti": {
+      "targets": [
+        "Condition.code"
+      ],
+      "status": "mapped"
+    },
+    "DGZakladni": {
+      "targets": [
+        "Condition.code"
+      ],
+      "status": "mapped"
+    },
+    "DTPrijeti": {
+      "targets": [
+        "Encounter.period.start"
+      ],
+      "status": "mapped"
+    },
+    "DTPropusteni": {
+      "targets": [
+        "Encounter.period.end"
+      ],
+      "status": "mapped"
+    },
+    "DoporuceniHospitalizace": {
+      "targets": [],
+      "status": "raw"
+    },
+    "DruhOperace": {
+      "targets": [],
+      "status": "raw"
+    },
+    "DuvodPrijeti": {
+      "targets": [],
+      "status": "raw"
+    },
+    "OpakovanaHospitalizace": {
+      "targets": [],
+      "status": "raw"
+    },
+    "PrvniHospitalizaceProDG": {
+      "targets": [],
+      "status": "raw"
+    },
+    "Diastolicky": {
+      "targets": [
+        "Observation.valueQuantity.value"
+      ],
+      "status": "mapped"
+    },
+    "Systolicky": {
+      "targets": [
+        "Observation.valueQuantity.value"
+      ],
+      "status": "mapped"
+    },
+    "Tep": {
+      "targets": [
+        "Observation.valueQuantity.value"
+      ],
+      "status": "mapped"
+    },
+    "DGOperacni": {
+      "targets": [
+        "Condition.code",
+        "Procedure.reasonCode"
+      ],
+      "status": "mapped"
+    },
+    "DTOperaceKonec": {
+      "targets": [
+        "Procedure.performedPeriod.end"
+      ],
+      "status": "mapped"
+    },
+    "NeutrEl": {
+      "targets": [],
+      "status": "raw"
+    },
+    "OperaceDruh": {
+      "targets": [],
+      "status": "raw"
+    },
+    "OperaceNazev": {
+      "targets": [
+        "Procedure.code.text"
+      ],
+      "status": "mapped"
+    },
+    "OperaceTyp": {
+      "targets": [],
+      "status": "raw"
+    },
+    "OperacniNalez": {
+      "targets": [
+        "Procedure.note.text"
+      ],
+      "status": "mapped"
+    },
+    "PolohaPacienta": {
+      "targets": [],
+      "status": "raw"
+    },
+    "ZaludecniSonda": {
+      "targets": [],
+      "status": "raw"
+    },
+    "Teplota": {
+      "targets": [
+        "Observation.valueQuantity.value"
+      ],
+      "status": "mapped"
+    },
+    "Vaha": {
+      "targets": [
+        "Observation.valueQuantity.value"
+      ],
+      "status": "mapped"
+    },
+    "Vyska": {
+      "targets": [
+        "Observation.valueQuantity.value"
+      ],
+      "status": "mapped"
+    },
+    "Stav": {
+      "targets": [],
+      "status": "raw"
+    },
+    "Typ": {
+      "targets": [],
+      "status": "raw"
+    },
+    "Dechu": {
+      "targets": [
+        "Observation.valueQuantity.value"
+      ],
+      "status": "mapped"
+    },
+    "DTOdberu": {
+      "targets": [
+        "ServiceRequest.occurrenceDateTime"
+      ],
+      "status": "mapped"
+    },
+    "MetodaKod": {
+      "targets": [],
+      "status": "raw"
+    },
+    "KrevniZtrata": {
+      "targets": [],
+      "status": "raw"
+    }
+  }
+}

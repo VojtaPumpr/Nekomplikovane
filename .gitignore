@@ -6,6 +6,14 @@
 out/
 out-*/
 
+# HTTP Client – privátní prostředí s hesly
+http/http-client.private.env.json
+
+# IRIS JDBC driver (stahuje se z kontejneru: make jdbc-driver)
+docker/iris-fhir/drivers/
+
+.idea
+.claude
 # Python
 __pycache__/
 *.pyc
