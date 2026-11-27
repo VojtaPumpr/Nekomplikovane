@@ -1,0 +1,16 @@
+
+# Lokální kopie externí dokumentace (velké, necommitovat)
+.claude/source/
+
+# Vygenerované výstupy parseru (lze regenerovat)
+out/
+out-*/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
