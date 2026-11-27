@@ -1,0 +1,52 @@
+{
+  "_synthetic": true,
+  "_description": "Ručně navržený (syntetický) výstup LLM pro demo – NEJDE o skutečnou odpověď modelu.",
+  "response": {
+    "complications": [
+      {
+        "id": "C1",
+        "description": "prolongovaný paralytický ileus",
+        "onset_day": 3,
+        "evidence": [
+          {
+            "segment_id": "D11:L13",
+            "quote": "Břicho meteoristické, peristaltika neslyšná, plyny neodchází."
+          }
+        ],
+        "treatments": [
+          {
+            "type": "grade1_drug",
+            "detail": "prokinetika",
+            "anesthesia": "not_applicable",
+            "segment_id": "D11:L13",
+            "quote": "prokinetika"
+          },
+          {
+            "type": "physiotherapy",
+            "detail": "mobilizace",
+            "anesthesia": "not_applicable",
+            "segment_id": "D11:L13",
+            "quote": "mobilizace"
+          }
+        ],
+        "icu": {
+          "admitted": false,
+          "planned": false
+        },
+        "organ_dysfunction": {
+          "count": 0,
+          "organs": [],
+          "evidence": []
+        },
+        "death": false
+      }
+    ],
+    "intraoperative": {
+      "no_complications_stated": {
+        "segment_id": "D07:L11",
+        "quote": "peroperačně bez komplikací"
+      },
+      "events": []
+    }
+  }
+}

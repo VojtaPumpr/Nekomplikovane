@@ -1,0 +1,79 @@
+{
+  "_synthetic": true,
+  "_description": "Ručně navržený (syntetický) výstup LLM pro demo – NEJDE o skutečnou odpověď modelu.",
+  "response": {
+    "complications": [
+      {
+        "id": "C1",
+        "description": "nově vzniklá fibrilace síní",
+        "onset_day": 2,
+        "evidence": [
+          {
+            "segment_id": "D11:L13",
+            "quote": "na monitoru FiS s RCHK 140/min"
+          }
+        ],
+        "treatments": [
+          {
+            "type": "other_drug",
+            "detail": "amiodaron",
+            "anesthesia": "not_applicable",
+            "segment_id": "D11:L13",
+            "quote": "Zahájen amiodaron i.v."
+          }
+        ],
+        "icu": {
+          "admitted": false,
+          "planned": false
+        },
+        "organ_dysfunction": {
+          "count": 0,
+          "organs": [],
+          "evidence": []
+        },
+        "death": false
+      },
+      {
+        "id": "C2",
+        "description": "insuficience pankreatické anastomózy s kolekcí",
+        "onset_day": 6,
+        "evidence": [
+          {
+            "segment_id": "D15:L13",
+            "quote": "CT: kolekce v okolí anastomózy s únikem kontrastu"
+          },
+          {
+            "segment_id": "D15:L13",
+            "quote": "Indikována relaparotomie."
+          }
+        ],
+        "treatments": [
+          {
+            "type": "intervention_surgical",
+            "detail": "relaparotomie, resutura",
+            "anesthesia": "general",
+            "segment_id": "D18:L13",
+            "quote": "Po relaparotomii a resutuře anastomózy"
+          }
+        ],
+        "icu": {
+          "admitted": false,
+          "planned": false
+        },
+        "organ_dysfunction": {
+          "count": 0,
+          "organs": [],
+          "evidence": []
+        },
+        "death": false
+      }
+    ],
+    "intraoperative": {
+      "no_complications_stated": {
+        "segment_id": "D08:L11",
+        "quote": "peroperačně bez komplikací"
+      },
+      "events": []
+    }
+  }
+}

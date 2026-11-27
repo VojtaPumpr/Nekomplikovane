@@ -1,0 +1,290 @@
+"""API schemas (OpenAPI -> TypeScript types for the frontend via openapi-typescript)."""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+Role = Literal["doctor", "staff", "patient", "admin"]
+Tone = Literal["certain", "suspected", "none", "unavailable", "running", "pending_review"]
+ComplicationStatus = Literal["ai_certain", "ai_suspected", "confirmed", "rejected", "regraded"]
+ReasonCode = Literal["not_a_complication", "planned_care", "wrong_day", "wrong_severity", "missed_information", "other"]
+AnalysisState = Literal["none", "queued", "running", "done", "failed"]
+
+
+class LoginRequest(BaseModel):
+    login: str
+    password: str
+
+
+class Me(BaseModel):
+    id: str
+    login: str
+    display_name: str
+    role: Role
+    patient_id: str | None = None
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"
+    user: Me
+
+
+class OverallGrade(BaseModel):
+    tone: Tone
+    grade: str | None = Field(None, description="highest grade over non-rejected complications")
+    suspected_grade: str | None = Field(None, description="higher grade that is only suspected")
+
+
+class PatientSummary(BaseModel):
+    id: str
+    name: str
+    birth_date: str | None = None
+    rc: str | None = None
+    case_ids: list[str] = Field(default_factory=list)
+    is_favorite: bool = False
+
+
+class Allergy(BaseModel):
+    text: str
+    source: Literal["record", "analysis"]
+
+
+class PatientDetail(BaseModel):
+    id: str
+    name: str
+    birth_date: str | None = None
+    age: int | None = None
+    gender: Literal["male", "female", "other", "unknown"] = "unknown"
+    rc: str | None = None
+    phone: str | None = None
+    case_ids: list[str] = Field(default_factory=list)
+    is_favorite: bool = False
+    admission_reason: str | None = None
+    current_encounter_id: str | None = None
+    overall_grade: OverallGrade
+    allergies: list[Allergy] = Field(default_factory=list)
+
+
+class ConsentItem(BaseModel):
+    id: str
+    title: str
+    date: str | None = None
+    status: str
+
+
+class EncounterSummary(BaseModel):
+    id: str
+    case_id: str
+    period_start: str | None = None
+    period_end: str | None = None
+    reason: str | None = None
+    operation_name: str | None = None
+    is_current: bool = False
+    overall_grade: OverallGrade
+    analysis_state: AnalysisState = "none"
+
+
+class Quote(BaseModel):
+    citation_id: str
+    text: str
+    document_id: str
+    document_type: str
+    day: int | None = None
+    relative_time: str | None = None
+    start: int
+    end: int
+
+
+class HistoryEntry(BaseModel):
+    at: str
+    actor: str
+    action: Literal["ai_proposal", "confirm", "reject", "regrade", "undo"]
+    grade: str | None = None
+    reason_code: str | None = None
+    reason_text: str | None = None
+    detail: str | None = None
+
+
+class Complication(BaseModel):
+    id: str
+    analysis_id: str
+    day: int
+    description: str
+    complication_quotes: list[Quote] = Field(default_factory=list)
+    intervention_quotes: list[Quote] = Field(default_factory=list)
+    ai_grade_candidates: list[str]
+    grade: str | None = Field(None, description="current single grade (confirmed/regraded/certain)")
+    grade_candidates: list[str]
+    certainty: Literal["certain", "suspected"]
+    status: ComplicationStatus
+    support: float
+    can_undo: bool = False
+    history: list[HistoryEntry] = Field(default_factory=list)
+
+
+class AnalysisInfo(BaseModel):
+    state: AnalysisState
+    analysis_id: str | None = None
+    job_id: str | None = None
+    error: str | None = None
+    created_at: str | None = None
+    model: str | None = None
+    prompt: str | None = None
+    grade: str | None = None
+    confidence_level: str | None = None
+    warnings: list[str] = Field(default_factory=list)
+
+
+class ComplicationsResponse(BaseModel):
+    encounter_id: str
+    analysis: AnalysisInfo
+    overall_grade: OverallGrade
+    complications: list[Complication]
+    rejected: list[Complication] = Field(default_factory=list)
+
+
+class TimelineDay(BaseModel):
+    day: int
+    section: Literal["before_admission", "hospital", "after_discharge"]
+    document_types: list[str]
+    is_admission: bool = False
+    is_operation: bool = False
+    is_discharge: bool = False
+    complication_tone: Literal["certain", "suspected"] | None = None
+    complication_ids: list[str] = Field(default_factory=list)
+    complication_quote: str | None = None
+    summary: str | None = None
+    summary_source: Literal["ai", "documents"] = "documents"
+
+
+class TimelineResponse(BaseModel):
+    encounter_id: str
+    admission_day: int | None
+    operation_day: int | None
+    discharge_day: int | None
+    period_start: str | None = None
+    period_end: str | None = None
+    days: list[TimelineDay]
+
+
+class Highlight(BaseModel):
+    start: int
+    end: int
+    kind: Literal["complication", "intervention", "intraoperative"]
+    tone: Literal["certain", "suspected", "info"]
+    citation_id: str
+    complication_id: str | None = None
+
+
+class DocumentView(BaseModel):
+    id: str
+    encounter_id: str
+    document_type: str
+    document_type_label: str
+    relative_time: str | None
+    day: int | None
+    text: str
+    note: str | None = None
+    highlights: list[Highlight] = Field(default_factory=list)
+
+
+class DayDetail(BaseModel):
+    encounter_id: str
+    day: int
+    documents: list[DocumentView]
+    complications: list[Complication] = Field(default_factory=list)
+
+
+class IntraoperativeEvent(BaseModel):
+    description: str
+    quote: Quote
+
+
+class OperationView(BaseModel):
+    encounter_id: str
+    operation_name: str | None
+    day: int | None
+    protocols: list[DocumentView]
+    no_complications_stated: Quote | None = None
+    events: list[IntraoperativeEvent] = Field(default_factory=list)
+    analysis_state: AnalysisState
+
+
+class MedicationEntry(BaseModel):
+    id: str
+    name: str
+    dose: str = ""
+    phase: Literal["preoperative", "perioperative", "postoperative", "discharge"]
+    category: Literal["chemotherapy", "antibiotic", "antiplatelet", "anticoagulant", "thrombolytic", "analgesic", "other"]
+    atc: str | None = None
+    atc_is_guess: bool = False
+    source: Literal["eRecept", "text"]
+    day: int | None = None
+    quote: Quote | None = None
+
+
+class AllergyEntry(BaseModel):
+    substance: str
+    reaction: str = ""
+    quote: Quote | None = None
+
+
+class AdverseEffectEntry(BaseModel):
+    drug: str
+    effect: str
+    quote: Quote | None = None
+
+
+class MedicationResponse(BaseModel):
+    encounter_id: str
+    analysis_state: AnalysisState
+    items: list[MedicationEntry]
+    allergies: list[AllergyEntry]
+    adverse_effects: list[AdverseEffectEntry]
+
+
+class ConfirmRequest(BaseModel):
+    grade: str | None = Field(None, description="required when the AI proposed several candidate grades")
+
+
+class RejectRequest(BaseModel):
+    reason_code: ReasonCode
+    reason_text: str | None = None
+
+
+class RegradeRequest(BaseModel):
+    grade: Literal["I", "II", "IIIa", "IIIb", "IVa", "IVb", "V"]
+    reason_code: ReasonCode
+    reason_text: str | None = None
+
+
+class AnalysisRequest(BaseModel):
+    mode: Literal["full", "fast"] | None = None
+
+
+class AnalysisJob(BaseModel):
+    id: str
+    encounter_id: str
+    status: Literal["queued", "running", "done", "failed"]
+    created_at: str
+    started_at: str | None = None
+    finished_at: str | None = None
+    error: str | None = None
+    result_ref: str | None = None
+
+
+class ImportRecord(BaseModel):
+    id: str
+    filename: str
+    status: Literal["queued", "running", "done", "failed"]
+    error: str | None = None
+    created_at: str
+    encounter_ids: list[str] = Field(default_factory=list)
+    job_ids: list[str] = Field(default_factory=list)
+
+
+class ImportResponse(BaseModel):
+    imports: list[ImportRecord]

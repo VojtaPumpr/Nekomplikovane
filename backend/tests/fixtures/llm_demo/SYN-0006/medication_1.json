@@ -1,0 +1,37 @@
+{
+  "_synthetic": true,
+  "_description": "Ručně navržený (syntetický) výstup LLM pro demo – NEJDE o skutečnou odpověď modelu.",
+  "response": {
+    "medications": [
+      {
+        "name": "Gliclazid",
+        "dose": "",
+        "phase": "preoperative",
+        "category": "other",
+        "atc_guess": null,
+        "segment_id": "D02:L9",
+        "quote": "FA: Gliclazid 60 mg 1-0-0, Rosuvastatin 10 mg 0-0-1, Atoris 40 mg 0-0-1"
+      },
+      {
+        "name": "cefazolin",
+        "dose": "",
+        "phase": "perioperative",
+        "category": "antibiotic",
+        "atc_guess": "J01DB04",
+        "segment_id": "D08:L43",
+        "quote": "ATB profylaxe: cefazolin 2 g i.v."
+      },
+      {
+        "name": "LMWH",
+        "dose": "",
+        "phase": "discharge",
+        "category": "anticoagulant",
+        "atc_guess": null,
+        "segment_id": "D22:L24",
+        "quote": "LMWH profylaxe do 28 dnů od operace"
+      }
+    ],
+    "allergies": [],
+    "adverse_effects": []
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "_synthetic": true,
+  "_description": "Ručně navržený (syntetický) výstup LLM pro demo – NEJDE o skutečnou odpověď modelu.",
+  "response": {
+    "medications": [
+      {
+        "name": "cefazolin",
+        "dose": "",
+        "phase": "perioperative",
+        "category": "antibiotic",
+        "atc_guess": "J01DB04",
+        "segment_id": "D08:L43",
+        "quote": "ATB profylaxe: cefazolin 2 g i.v."
+      },
+      {
+        "name": "LMWH",
+        "dose": "",
+        "phase": "discharge",
+        "category": "anticoagulant",
+        "atc_guess": null,
+        "segment_id": "D27:L21",
+        "quote": "LMWH profylaxe do 28 dnů od operace"
+      }
+    ],
+    "allergies": [],
+    "adverse_effects": []
+  }
+}

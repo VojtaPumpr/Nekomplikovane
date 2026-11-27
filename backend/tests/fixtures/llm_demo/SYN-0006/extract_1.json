@@ -1,0 +1,14 @@
+{
+  "_synthetic": true,
+  "_description": "Ručně navržený (syntetický) výstup LLM pro demo – NEJDE o skutečnou odpověď modelu.",
+  "response": {
+    "complications": [],
+    "intraoperative": {
+      "no_complications_stated": {
+        "segment_id": "D07:L10",
+        "quote": "peroperačně bez komplikací"
+      },
+      "events": []
+    }
+  }
+}

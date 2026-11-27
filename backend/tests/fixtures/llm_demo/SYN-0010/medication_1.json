@@ -1,0 +1,53 @@
+{
+  "_synthetic": true,
+  "_description": "Ručně navržený (syntetický) výstup LLM pro demo – NEJDE o skutečnou odpověď modelu.",
+  "response": {
+    "medications": [
+      {
+        "name": "Tritace",
+        "dose": "",
+        "phase": "preoperative",
+        "category": "other",
+        "atc_guess": null,
+        "segment_id": "D03:L9",
+        "quote": "FA: Tritace 2,5 mg 1-0-0, Euthyrox 75 µg 1-0-0, Controloc 20 mg 1-0-0"
+      },
+      {
+        "name": "cefazolin",
+        "dose": "",
+        "phase": "perioperative",
+        "category": "antibiotic",
+        "atc_guess": "J01DB04",
+        "segment_id": "D09:L43",
+        "quote": "ATB profylaxe: cefazolin 2 g i.v."
+      },
+      {
+        "name": "LMWH",
+        "dose": "",
+        "phase": "discharge",
+        "category": "anticoagulant",
+        "atc_guess": null,
+        "segment_id": "D35:L24",
+        "quote": "LMWH profylaxe do 28 dnů od operace"
+      },
+      {
+        "name": "amiodaron",
+        "dose": "",
+        "phase": "postoperative",
+        "category": "other",
+        "atc_guess": "C01BD01",
+        "segment_id": "D11:L13",
+        "quote": "amiodaron i.v."
+      }
+    ],
+    "allergies": [
+      {
+        "substance": "Algifen",
+        "reaction": "",
+        "segment_id": "D06:L5",
+        "quote": "Alergie: Algifen"
+      }
+    ],
+    "adverse_effects": []
+  }
+}

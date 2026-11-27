@@ -180,8 +180,10 @@ class FakeLLMClient:
     break tests. Without a fixture, ``default`` (if given) is returned, else an error.
     """
 
-    def __init__(self, fixtures_dir: str | Path, default: dict | None = None, model: str = "fake-llm"):
-        self.fixtures_dir = Path(fixtures_dir)
+    def __init__(self, fixtures_dir: str | Path | list, default: dict | None = None, model: str = "fake-llm"):
+        dirs = fixtures_dir if isinstance(fixtures_dir, (list, tuple)) else [fixtures_dir]
+        self.fixtures_dirs = [Path(d) for d in dirs]
+        self.fixtures_dir = self.fixtures_dirs[0]
         self.default = default
         self.model = model
         self.calls: list[tuple[CallContext, list[dict]]] = []
@@ -195,7 +197,11 @@ class FakeLLMClient:
         if context is None:
             raise LLMError("FakeLLMClient requires a CallContext")
         self.calls.append((context, messages))
-        path = self.fixtures_dir / context.case_id / f"{context.step}_{context.run}.json"
+        name = f"{context.step}_{context.run}.json"
+        path = next(
+            (d / context.case_id / name for d in self.fixtures_dirs if (d / context.case_id / name).exists()),
+            self.fixtures_dir / context.case_id / name,
+        )
         if not path.exists():
             # the same response for every run when only <step>_1 exists? No: be explicit.
             if self.default is not None:

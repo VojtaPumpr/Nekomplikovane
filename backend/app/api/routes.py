@@ -1,0 +1,283 @@
+"""REST API ``/api/v1`` (project spec 8.2)."""
+
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+
+from cdc_harness.timeutil import parse_day_label
+
+from ..auth.deps import container, current_user, ensure_patient_access, require_roles
+from ..auth.security import create_token, verify_password
+from ..services.clinical import (
+    age_on,
+    patient_name,
+    patient_phone,
+    patient_rc,
+)
+from ..services.review import ReviewError
+from . import schemas as s
+
+router = APIRouter(prefix="/api/v1")
+DOCTOR = ("doctor",)
+READERS = ("doctor", "staff", "admin")
+
+
+def _me(u: dict) -> s.Me:
+    return s.Me(id=u["id"], login=u["login"], display_name=u["display_name"], role=u["role"], patient_id=u.get("patient_id"))
+
+
+@router.post("/auth/login", response_model=s.TokenResponse, tags=["auth"])
+def login(body: s.LoginRequest, c=Depends(container)):
+    user = c.app.get_user_by_login(body.login)
+    if user is None or not verify_password(body.password, user["password_hash"]):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Nesprávné jméno nebo heslo.")
+    token = create_token(user["id"], user["role"], c.settings.jwt_secret, c.settings.jwt_ttl_minutes)
+    return s.TokenResponse(access_token=token, user=_me(user))
+
+
+@router.get("/me", response_model=s.Me, tags=["auth"])
+def me(user=Depends(current_user)):
+    return _me(user)
+
+
+# ---------------------------------------------------------------- patients
+
+
+def _summary(c, p: dict, favs: set[str]) -> s.PatientSummary:
+    return s.PatientSummary(
+        id=p["id"], name=patient_name(p), birth_date=p.get("birthDate"), rc=patient_rc(p),
+        case_ids=c.clinical.case_ids(p["id"]), is_favorite=p["id"] in favs,
+    )
+
+
+@router.get("/patients", response_model=list[s.PatientSummary], tags=["patients"])
+def search_patients(q: str = Query("", description="jméno, RČ nebo ID"), user=Depends(require_roles(*READERS)), c=Depends(container)):
+    favs = set(c.app.list_favorites(user["id"])) if user["role"] == "doctor" else set()
+    found = c.clinical.search(q) if q.strip() else c.clinical.patients()
+    return [_summary(c, p, favs) for p in found[:50]]
+
+
+@router.get("/me/favorites", response_model=list[s.PatientSummary], tags=["patients"])
+def favorites(user=Depends(require_roles(*DOCTOR)), c=Depends(container)):
+    ids = c.app.list_favorites(user["id"])
+    out = []
+    for pid in ids:
+        p = c.clinical.patient(pid)
+        if p:
+            out.append(_summary(c, p, set(ids)))
+    return out
+
+
+@router.put("/me/favorites/{patient_id}", status_code=204, tags=["patients"])
+def add_favorite(patient_id: str, user=Depends(require_roles(*DOCTOR)), c=Depends(container)):
+    if c.clinical.patient(patient_id) is None:
+        raise HTTPException(404, "Pacient nenalezen.")
+    c.app.add_favorite(user["id"], patient_id)
+
+
+@router.delete("/me/favorites/{patient_id}", status_code=204, tags=["patients"])
+def remove_favorite(patient_id: str, user=Depends(require_roles(*DOCTOR)), c=Depends(container)):
+    c.app.remove_favorite(user["id"], patient_id)
+
+
+@router.get("/patients/{patient_id}", response_model=s.PatientDetail, tags=["patients"])
+def patient_detail(patient_id: str, user=Depends(current_user), c=Depends(container)):
+    ensure_patient_access(user, patient_id)
+    p = c.clinical.patient(patient_id)
+    if p is None:
+        raise HTTPException(404, "Pacient nenalezen.")
+    encs = c.clinical.encounters(patient_id)
+    current = encs[0]["id"] if encs else None
+    case = c.clinical.case(current) if current else None
+    allergies = [s.Allergy(text=a, source="record") for a in c.clinical.record_allergies(patient_id)]
+    for e in encs:
+        res = c.results.result(e["id"])
+        if res and res.medication:
+            for a in res.medication.allergies:
+                text = f"{a.substance} – {a.reaction}" if a.reaction else a.substance
+                if not any(text.lower() in x.text.lower() or x.text.lower() in text.lower() for x in allergies):
+                    allergies.append(s.Allergy(text=text, source="analysis"))
+    favs = set(c.app.list_favorites(user["id"])) if user["role"] == "doctor" else set()
+    return s.PatientDetail(
+        id=p["id"], name=patient_name(p), birth_date=p.get("birthDate"), age=age_on(p.get("birthDate")),
+        gender=p.get("gender", "unknown"), rc=patient_rc(p), phone=patient_phone(p),
+        case_ids=c.clinical.case_ids(patient_id), is_favorite=patient_id in favs,
+        admission_reason=c.clinical.admission_reason(case) if case else None, current_encounter_id=current,
+        overall_grade=c.results.overall_grade(current, user["role"]) if current else s.OverallGrade(tone="unavailable"),
+        allergies=allergies,
+    )
+
+
+@router.get("/patients/{patient_id}/consents", response_model=list[s.ConsentItem], tags=["patients"])
+def consents(patient_id: str, user=Depends(current_user), c=Depends(container)):
+    ensure_patient_access(user, patient_id)
+    out = []
+    for r in c.clinical.consents(patient_id):
+        out.append(s.ConsentItem(
+            id=r["id"], title=((r.get("category") or [{}])[0]).get("text") or "Souhlas",
+            date=r.get("dateTime"), status={"active": "udělen", "inactive": "odvolán", "rejected": "odmítnut"}.get(r.get("status"), r.get("status", "")),
+        ))
+    return out
+
+
+@router.get("/patients/{patient_id}/encounters", response_model=list[s.EncounterSummary], tags=["patients"])
+def encounters(patient_id: str, user=Depends(current_user), c=Depends(container)):
+    ensure_patient_access(user, patient_id)
+    out = []
+    for i, e in enumerate(c.clinical.encounters(patient_id)):
+        case = c.clinical.case(e["id"])
+        period = e.get("period") or {}
+        out.append(s.EncounterSummary(
+            id=e["id"], case_id=case.case_id if case else e["id"], period_start=period.get("start"), period_end=period.get("end"),
+            reason=c.clinical.admission_reason(case) if case else None, operation_name=case.operation_name if case else None,
+            is_current=i == 0, overall_grade=c.results.overall_grade(e["id"], user["role"]),
+            analysis_state=c.results.analysis_info(e["id"]).state,
+        ))
+    return out
+
+
+# ---------------------------------------------------------------- encounters
+
+
+def _encounter_access(c, user, eid: str) -> None:
+    if c.clinical.encounter(eid) is None:
+        raise HTTPException(404, "Hospitalizace nenalezena.")
+    ensure_patient_access(user, c.clinical.patient_of_encounter(eid))
+
+
+@router.get("/encounters/{encounter_id}/complications", response_model=s.ComplicationsResponse, tags=["encounters"])
+def complications(encounter_id: str, user=Depends(current_user), c=Depends(container)):
+    _encounter_access(c, user, encounter_id)
+    active, rejected = c.results.complications(encounter_id, user["role"])
+    info = c.results.analysis_info(encounter_id)
+    if user["role"] == "patient":
+        info = s.AnalysisInfo(state=info.state, created_at=info.created_at)
+    return s.ComplicationsResponse(
+        encounter_id=encounter_id, analysis=info, overall_grade=c.results.overall_grade(encounter_id, user["role"]),
+        complications=active, rejected=rejected,
+    )
+
+
+@router.get("/encounters/{encounter_id}/timeline", response_model=s.TimelineResponse, tags=["encounters"])
+def timeline(encounter_id: str, user=Depends(current_user), c=Depends(container)):
+    _encounter_access(c, user, encounter_id)
+    return c.results.timeline(encounter_id, user["role"])
+
+
+@router.get("/encounters/{encounter_id}/days/{day}", response_model=s.DayDetail, tags=["encounters"])
+def day_detail(encounter_id: str, day: str, user=Depends(current_user), c=Depends(container)):
+    _encounter_access(c, user, encounter_id)
+    try:
+        d = parse_day_label(day) if day.upper().startswith("D") else int(day)
+    except ValueError:
+        raise HTTPException(422, "Den ve tvaru D+5, D0, D-2 nebo číslo.")
+    return c.results.day_detail(encounter_id, d, user["role"])
+
+
+@router.get("/encounters/{encounter_id}/operation", response_model=s.OperationView, tags=["encounters"])
+def operation(encounter_id: str, user=Depends(current_user), c=Depends(container)):
+    _encounter_access(c, user, encounter_id)
+    return c.results.operation(encounter_id, user["role"])
+
+
+@router.get("/encounters/{encounter_id}/medication", response_model=s.MedicationResponse, tags=["encounters"])
+def medication(encounter_id: str, user=Depends(current_user), c=Depends(container)):
+    _encounter_access(c, user, encounter_id)
+    return c.results.medication(encounter_id)
+
+
+@router.get("/encounters/{encounter_id}/documents/{document_id}", response_model=s.DocumentView, tags=["encounters"])
+def document(encounter_id: str, document_id: str, user=Depends(current_user), c=Depends(container)):
+    _encounter_access(c, user, encounter_id)
+    doc = c.results.document(encounter_id, document_id, user["role"])
+    if doc is None:
+        raise HTTPException(404, "Dokument nenalezen.")
+    return doc
+
+
+@router.get("/documents/{document_id}", response_model=s.DocumentView, tags=["encounters"])
+def document_by_id(document_id: str, user=Depends(current_user), c=Depends(container)):
+    for rt in ("DocumentReference", "DiagnosticReport", "AllergyIntolerance"):
+        r = c.fhir.get(rt, document_id)
+        if r:
+            ctx = r.get("context") or {}
+            enc = (ctx.get("encounter") or [{}])[0].get("reference") if ctx else (r.get("encounter") or {}).get("reference")
+            if enc:
+                return document(enc.removeprefix("Encounter/"), document_id, user, c)
+    raise HTTPException(404, "Dokument nenalezen.")
+
+
+# ---------------------------------------------------------------- review
+
+
+def _review(c, key: str, user: dict, action: str, **kw) -> s.Complication:
+    try:
+        _, view = c.review.act(key, user, action, **kw)
+    except ReviewError as exc:
+        raise HTTPException(exc.status, exc.message)
+    return view
+
+
+@router.post("/complications/{complication_id}/confirm", response_model=s.Complication, tags=["review"])
+def confirm(complication_id: str, body: s.ConfirmRequest | None = None, user=Depends(require_roles(*DOCTOR)), c=Depends(container)):
+    return _review(c, complication_id, user, "confirm", grade=body.grade if body else None)
+
+
+@router.post("/complications/{complication_id}/reject", response_model=s.Complication, tags=["review"])
+def reject(complication_id: str, body: s.RejectRequest, user=Depends(require_roles(*DOCTOR)), c=Depends(container)):
+    return _review(c, complication_id, user, "reject", reason_code=body.reason_code, reason_text=body.reason_text)
+
+
+@router.post("/complications/{complication_id}/regrade", response_model=s.Complication, tags=["review"])
+def regrade(complication_id: str, body: s.RegradeRequest, user=Depends(require_roles(*DOCTOR)), c=Depends(container)):
+    return _review(c, complication_id, user, "regrade", grade=body.grade, reason_code=body.reason_code, reason_text=body.reason_text)
+
+
+@router.post("/complications/{complication_id}/undo", response_model=s.Complication, tags=["review"])
+def undo(complication_id: str, user=Depends(require_roles(*DOCTOR)), c=Depends(container)):
+    return _review(c, complication_id, user, "undo")
+
+
+# ---------------------------------------------------------------- analyses and imports
+
+
+def _job(j: dict) -> s.AnalysisJob:
+    return s.AnalysisJob(**{k: j.get(k) for k in s.AnalysisJob.model_fields})
+
+
+@router.post("/encounters/{encounter_id}/analyses", response_model=s.AnalysisJob, status_code=202, tags=["analyses"])
+def start_analysis(encounter_id: str, body: s.AnalysisRequest | None = None, user=Depends(require_roles(*DOCTOR)), c=Depends(container)):
+    if c.clinical.encounter(encounter_id) is None:
+        raise HTTPException(404, "Hospitalizace nenalezena.")
+    return _job(c.jobs.submit_analysis(encounter_id, body.mode if body else None))
+
+
+@router.get("/analyses/{job_id}", response_model=s.AnalysisJob, tags=["analyses"])
+def analysis_job(job_id: str, user=Depends(require_roles(*READERS)), c=Depends(container)):
+    j = c.app.get_job(job_id)
+    if j is None:
+        raise HTTPException(404, "Úloha nenalezena.")
+    return _job(j)
+
+
+def _import(r: dict) -> s.ImportRecord:
+    return s.ImportRecord(**{k: r.get(k) for k in s.ImportRecord.model_fields})
+
+
+@router.post("/imports", response_model=s.ImportResponse, status_code=202, tags=["imports"])
+async def upload(files: list[UploadFile] = File(...), user=Depends(require_roles("admin", "doctor")), c=Depends(container)):
+    out = []
+    for f in files:
+        data = await f.read()
+        if not data.lstrip().startswith(b"<"):
+            raise HTTPException(422, f"{f.filename}: není XML.")
+        out.append(_import(c.jobs.submit_import(f.filename or "upload.xml", data)))
+    return s.ImportResponse(imports=out)
+
+
+@router.get("/imports/{import_id}", response_model=s.ImportRecord, tags=["imports"])
+def import_status(import_id: str, user=Depends(require_roles("admin", "doctor")), c=Depends(container)):
+    r = c.app.get_import(import_id)
+    if r is None:
+        raise HTTPException(404, "Import nenalezen.")
+    return _import(r)

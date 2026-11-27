@@ -1,0 +1,253 @@
+import time
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[3]
+API = "/api/v1"
+
+
+def enc_of(client, h, pid):
+    return client.get(f"{API}/patients/{pid}/encounters", headers=h).json()[0]["id"]
+
+
+# ---------------------------------------------------------------- auth
+
+
+def test_login_and_me(client, doctor):
+    assert client.post(f"{API}/auth/login", json={"login": "lekar", "password": "spatne"}).status_code == 401
+    me = client.get(f"{API}/me", headers=doctor).json()
+    assert me["role"] == "doctor" and me["display_name"].startswith("MUDr.")
+    assert client.get(f"{API}/me").status_code == 401
+    assert client.get(f"{API}/me", headers={"Authorization": "Bearer nonsense"}).status_code == 401
+
+
+# ---------------------------------------------------------------- search and favorites
+
+
+def test_search_diacritics_rc_and_id(client, doctor):
+    names = lambda q: [p["name"] for p in client.get(f"{API}/patients", params={"q": q}, headers=doctor).json()]  # noqa: E731
+    assert names("dvorak") == ["Petr Dvořák"]
+    assert names("Dvoř") == ["Petr Dvořák"]
+    assert names("jana nov") == ["Jana Nováková"]
+    assert names("995314") == ["Jana Nováková"]
+    assert names("995314/00") == ["Jana Nováková"]
+    assert names("SYN-0010") == ["Josef Černý"]
+    assert names("pat-07") == ["Alena Horáková"]
+    assert names("xyz") == []
+
+
+def test_favorites(client, doctor, doctor2, staff):
+    favs = [p["id"] for p in client.get(f"{API}/me/favorites", headers=doctor).json()]
+    assert favs == ["pat-01", "pat-04"]
+    assert client.put(f"{API}/me/favorites/pat-03", headers=doctor).status_code == 204
+    assert "pat-03" in [p["id"] for p in client.get(f"{API}/me/favorites", headers=doctor).json()]
+    assert client.get(f"{API}/me/favorites", headers=doctor2).json() == []  # per doctor
+    assert client.delete(f"{API}/me/favorites/pat-03", headers=doctor).status_code == 204
+    assert client.put(f"{API}/me/favorites/neexistuje", headers=doctor).status_code == 404
+    assert client.get(f"{API}/me/favorites", headers=staff).status_code == 403
+    assert client.put(f"{API}/me/favorites/pat-01", headers=staff).status_code == 403
+
+
+# ---------------------------------------------------------------- patient header
+
+
+def test_patient_header_grades(client, doctor):
+    g = {pid: client.get(f"{API}/patients/{pid}", headers=doctor).json()["overall_grade"]
+         for pid in ("pat-01", "pat-03", "pat-04", "pat-05", "pat-06")}
+    assert g["pat-01"] == {"tone": "certain", "grade": "I", "suspected_grade": None}
+    assert g["pat-03"]["tone"] == "none"  # analysis done, no complication -> green
+    assert g["pat-04"] == {"tone": "suspected", "grade": "II", "suspected_grade": "IIIb"}
+    assert g["pat-05"]["grade"] == "IVa"
+    assert g["pat-06"]["tone"] == "unavailable"  # never analysed -> never "Bez komplikací"
+    d = client.get(f"{API}/patients/pat-01", headers=doctor).json()
+    assert d["rc"].startswith("99") and d["gender"] == "female" and d["phone"]
+    assert any("PNC" in a["text"] for a in d["allergies"])
+    assert "C25.0" in d["admission_reason"]
+
+
+def test_consents_and_encounters(client, doctor):
+    cons = client.get(f"{API}/patients/pat-01/consents", headers=doctor).json()
+    assert len(cons) == 4 and {c["status"] for c in cons} == {"udělen", "odmítnut"}
+    assert client.get(f"{API}/patients/pat-03/consents", headers=doctor).json() == []
+    encs = client.get(f"{API}/patients/pat-02/encounters", headers=doctor).json()
+    assert [e["case_id"] for e in encs] == ["SYN-0004", "SYN-0006"]
+    assert encs[0]["is_current"] and not encs[1]["is_current"]
+    assert encs[1]["overall_grade"]["tone"] == "none"
+
+
+# ---------------------------------------------------------------- complications and roles
+
+
+def test_complications_table(client, doctor):
+    eid = enc_of(client, doctor, "pat-04")
+    r = client.get(f"{API}/encounters/{eid}/complications", headers=doctor).json()
+    assert r["analysis"]["state"] == "done"
+    rows = r["complications"]
+    assert [x["day"] for x in rows] == [2, 6]  # sorted by day
+    assert rows[0]["status"] == "ai_certain" and rows[0]["grade"] == "II"
+    assert rows[1]["status"] == "ai_suspected" and rows[1]["grade_candidates"] == ["IIIb"]
+    assert rows[1]["complication_quotes"][0]["text"] == "CT: kolekce v okolí anastomózy s únikem kontrastu"
+    assert rows[0]["history"][0]["action"] == "ai_proposal"
+
+
+def test_patient_sees_only_confirmed_and_only_self(client, patient, doctor):
+    d = client.get(f"{API}/patients/pat-01", headers=patient).json()
+    assert d["name"] == "Jana Nováková"
+    eid = d["current_encounter_id"]
+    r = client.get(f"{API}/encounters/{eid}/complications", headers=patient).json()
+    assert all(c["status"] in ("confirmed", "regraded") for c in r["complications"])
+    assert len(r["complications"]) == 1 and r["complications"][0]["history"] == []
+    assert client.get(f"{API}/patients/pat-02", headers=patient).status_code == 403
+    other = enc_of(client, doctor, "pat-04")
+    assert client.get(f"{API}/encounters/{other}/complications", headers=patient).status_code == 403
+    assert client.get(f"{API}/patients", headers=patient).status_code == 403
+
+
+def test_patient_does_not_see_unreviewed(client, container):
+    """pat-04 has only AI proposals: as a patient-role view, nothing is shown and the
+    header says 'pending review', never 'no complications'."""
+    eid = container.clinical.encounters("pat-04")[0]["id"]
+    active, _ = container.results.complications(eid, "patient")
+    assert active == []
+    assert container.results.overall_grade(eid, "patient").tone == "pending_review"
+
+
+def test_staff_read_only(client, staff, doctor):
+    eid = enc_of(client, staff, "pat-04")
+    r = client.get(f"{API}/encounters/{eid}/complications", headers=staff)
+    assert r.status_code == 200
+    cid = r.json()["complications"][1]["id"]
+    assert client.post(f"{API}/complications/{cid}/confirm", headers=staff).status_code == 403
+    assert client.post(f"{API}/complications/{cid}/reject", headers=staff,
+                       json={"reason_code": "other"}).status_code == 403
+    assert client.post(f"{API}/encounters/{eid}/analyses", headers=staff).status_code == 403
+
+
+# ---------------------------------------------------------------- review actions
+
+
+def test_review_flow_versions_and_audit(client, doctor, container):
+    eid = enc_of(client, doctor, "pat-04")
+    rows = client.get(f"{API}/encounters/{eid}/complications", headers=doctor).json()["complications"]
+    susp = rows[1]["id"]
+    obs_id = susp.replace(".", "-").lower().replace("-c2", "-c2") + "-grade"
+    obs_id = f"{rows[1]['analysis_id']}-c2-grade"
+    v_before = len(container.fhir.history("Observation", obs_id))
+
+    r = client.post(f"{API}/complications/{susp}/confirm", headers=doctor)
+    assert r.status_code == 200 and r.json()["status"] == "confirmed" and r.json()["grade"] == "IIIb"
+    assert r.json()["can_undo"]
+    hist = container.fhir.history("Observation", obs_id)
+    assert len(hist) == v_before + 1 and hist[-1]["status"] == "final"
+    assert hist[0]["status"] == "preliminary"  # original AI output kept
+    header = client.get(f"{API}/patients/pat-04", headers=doctor).json()["overall_grade"]
+    assert header == {"tone": "certain", "grade": "IIIb", "suspected_grade": None}
+
+    r = client.post(f"{API}/complications/{susp}/undo", headers=doctor)
+    assert r.json()["status"] == "ai_suspected"
+    assert client.post(f"{API}/complications/{susp}/undo", headers=doctor).status_code == 409
+
+    assert client.post(f"{API}/complications/{susp}/regrade", headers=doctor,
+                       json={"grade": "IIIa", "reason_code": "wrong_severity"}).json()["grade"] == "IIIa"
+    assert client.post(f"{API}/complications/{susp}/regrade", headers=doctor,
+                       json={"grade": "IIIa"}).status_code == 422  # reason required
+    r = client.post(f"{API}/complications/{susp}/reject", headers=doctor,
+                    json={"reason_code": "not_a_complication", "reason_text": "plánovaná revize"})
+    assert r.json()["status"] == "rejected"
+    table = client.get(f"{API}/encounters/{eid}/complications", headers=doctor).json()
+    assert [c["day"] for c in table["complications"]] == [2]
+    assert [c["day"] for c in table["rejected"]] == [6]
+    actions = [h["action"] for h in table["rejected"][0]["history"]]
+    assert actions == ["ai_proposal", "confirm", "undo", "regrade", "reject"]
+    provs = [r for r in container.fhir.search("Provenance") if any(obs_id in t["reference"] for t in r["target"])]
+    assert len(provs) >= 5  # AI + 4 physician actions
+    assert client.post(f"{API}/complications/neexistuje.C9/confirm", headers=doctor).status_code == 404
+
+
+def test_reject_requires_reason(client, doctor):
+    eid = enc_of(client, doctor, "pat-05")
+    cid = client.get(f"{API}/encounters/{eid}/complications", headers=doctor).json()["complications"][0]["id"]
+    assert client.post(f"{API}/complications/{cid}/reject", headers=doctor, json={}).status_code == 422
+
+
+# ---------------------------------------------------------------- timeline, days, documents
+
+
+def test_timeline_and_day_highlights(client, doctor, container):
+    eid = enc_of(client, doctor, "pat-01")
+    t = client.get(f"{API}/encounters/{eid}/timeline", headers=doctor).json()
+    days = {d["day"]: d for d in t["days"]}
+    assert t["operation_day"] == 0 and days[0]["is_operation"]
+    assert days[t["admission_day"]]["is_admission"] and days[t["discharge_day"]]["is_discharge"]
+    assert days[5]["complication_tone"] == "certain" and days[5]["complication_quote"] == "Od noci nauzea, 2x zvracela"
+    assert days[21]["section"] == "after_discharge"
+    detail = client.get(f"{API}/encounters/{eid}/days/D+5", headers=doctor).json()
+    assert detail["complications"] and detail["documents"]
+    doc = detail["documents"][0]
+    assert doc["highlights"]
+    for h in doc["highlights"]:  # critical: highlights point to the exact quote
+        assert doc["text"][h["start"]:h["end"]] in {"Od noci nauzea, 2x zvracela", "odvedeno 300 ml stagnační sekrece",
+                                                    "opětovně zavedena NGS", "antiemetika (Degan, Torecan)"}
+    assert {h["kind"] for h in doc["highlights"]} == {"complication", "intervention"}
+    assert client.get(f"{API}/encounters/{eid}/days/5", headers=doctor).json()["day"] == 5
+    assert client.get(f"{API}/encounters/{eid}/days/x5", headers=doctor).status_code == 422
+    one = client.get(f"{API}/documents/{doc['id']}", headers=doctor).json()
+    assert one["text"] == doc["text"]
+
+
+def test_operation_and_medication(client, doctor):
+    eid = enc_of(client, doctor, "pat-01")
+    op = client.get(f"{API}/encounters/{eid}/operation", headers=doctor).json()
+    assert op["protocols"] and "O P E R A Č N Í" in op["protocols"][0]["text"]
+    assert op["no_complications_stated"]["text"] == "peroperačně bez komplikací"
+    assert [e["quote"]["text"] for e in op["events"]] == ["Peroperačně podána 1 TU erymasy"]
+    med = client.get(f"{API}/encounters/{eid}/medication", headers=doctor).json()
+    by = {(m["name"], m["phase"]): m for m in med["items"]}
+    assert by[("cefazolin", "perioperative")]["category"] == "antibiotic"
+    assert ("Controloc", "preoperative") in by
+    assert by[("CLEXANE", "discharge")]["source"] == "eRecept"
+    assert med["allergies"][0]["substance"] == "PNC"
+    eid6 = enc_of(client, doctor, "pat-06")  # never analysed -> eRecept only
+    med6 = client.get(f"{API}/encounters/{eid6}/medication", headers=doctor).json()
+    assert med6["analysis_state"] == "none" and all(m["source"] == "eRecept" for m in med6["items"])
+
+
+def test_complications_endpoint_is_fast(client, doctor):
+    eid = enc_of(client, doctor, "pat-04")
+    t0 = time.perf_counter()
+    for _ in range(5):
+        client.get(f"{API}/encounters/{eid}/complications", headers=doctor)
+    assert (time.perf_counter() - t0) / 5 < 0.5
+
+
+# ---------------------------------------------------------------- analyses and imports
+
+
+def test_rerun_analysis(client, doctor, container):
+    eid = enc_of(client, doctor, "pat-06")
+    r = client.post(f"{API}/encounters/{eid}/analyses", headers=doctor)
+    assert r.status_code == 202
+    container.jobs.wait()
+    job = client.get(f"{API}/analyses/{r.json()['id']}", headers=doctor).json()
+    assert job["status"] == "failed" and "fixture" in job["error"]  # no LLM and no fixtures for SYN-0005
+    table = client.get(f"{API}/encounters/{eid}/complications", headers=doctor).json()
+    assert table["analysis"]["state"] == "failed"
+    assert client.get(f"{API}/patients/pat-06", headers=doctor).json()["overall_grade"]["tone"] == "unavailable"
+
+
+def test_import_xml(client, admin, doctor, container):
+    xml = (REPO / "dataset" / "synthetic" / "SYN-0003_documents_content.xml").read_bytes()
+    r = client.post(f"{API}/imports", headers=admin, files=[("files", ("SYN-0003_documents_content.xml", xml, "application/xml"))])
+    assert r.status_code == 202
+    iid = r.json()["imports"][0]["id"]
+    container.jobs.wait()
+    rec = client.get(f"{API}/imports/{iid}", headers=admin).json()
+    assert rec["status"] == "done" and rec["encounter_ids"] == ["enc-syn-0003"]
+    stored = list((container.settings.data_dir / "imports").glob("*/SYN-0003*"))
+    assert stored and stored[0].read_bytes() == xml  # original kept unchanged
+    assert client.post(f"{API}/imports", headers=admin, files=[("files", ("x.txt", b"hello", "text/plain"))]).status_code == 422
+
+
+def test_openapi_has_schemas(client):
+    spec = client.get("/openapi.json").json()
+    assert "Complication" in spec["components"]["schemas"]
+    assert "/api/v1/encounters/{encounter_id}/timeline" in spec["paths"]

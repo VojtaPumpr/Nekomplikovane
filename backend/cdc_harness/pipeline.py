@@ -20,6 +20,10 @@ from .models import AnalysisResult, AnalysisWarning, DaySummary, DaySummaryOutpu
 from .prep.segment import PreparedCase, prepare_case, render_documents
 from .rules.engine import CdcRules
 
+class AnalysisError(RuntimeError):
+    """The analysis produced no usable result (e.g. no valid LLM run)."""
+
+
 FORBIDDEN_IN_SUMMARY = re.compile(r"komplikac|infekc|leak|píštěl|krvácen|absces|selhán|sepse|insuficien", re.IGNORECASE)
 
 
@@ -93,6 +97,10 @@ def analyze_case(
         with ThreadPoolExecutor(max_workers=workers) as pool:
             runs = list(pool.map(one, range(1, n_runs + 1)))
 
+    if not any(r.valid for r in runs):
+        # Never store an empty result: the UI would show "no complications".
+        first = next((r.error for r in runs if r.error), "unknown error")
+        raise AnalysisError(f"Žádný běh modelu nebyl validní ({len(runs)}×): {first}")
     agg, registry = aggregate(runs, prepared, cfg)
     usage = Usage()
     for r in runs:

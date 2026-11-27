@@ -1,0 +1,56 @@
+{
+  "_synthetic": true,
+  "_description": "Ručně navržený (syntetický) výstup LLM pro demo – NEJDE o skutečnou odpověď modelu.",
+  "response": {
+    "complications": [
+      {
+        "id": "C1",
+        "description": "akutní renální selhání s oligurií",
+        "onset_day": 6,
+        "evidence": [
+          {
+            "segment_id": "D14:L1",
+            "quote": "Oligurie, kreatinin 281 µmol/l"
+          },
+          {
+            "segment_id": "D14:L1",
+            "quote": "bez odpovědi na volumoterapii a diuretika"
+          }
+        ],
+        "treatments": [
+          {
+            "type": "icu_management",
+            "detail": "překlad na ORIM, CVVHDF",
+            "anesthesia": "not_applicable",
+            "segment_id": "D14:L1",
+            "quote": "Překlad na ORIM, zahájena CVVHDF."
+          }
+        ],
+        "icu": {
+          "admitted": true,
+          "planned": false
+        },
+        "organ_dysfunction": {
+          "count": 1,
+          "organs": [
+            "ledviny"
+          ],
+          "evidence": [
+            {
+              "segment_id": "D15:L10",
+              "quote": "ORIM: CVVHDF, kreatinin 472, oběhově stabilní, spontánní ventilace."
+            }
+          ]
+        },
+        "death": false
+      }
+    ],
+    "intraoperative": {
+      "no_complications_stated": {
+        "segment_id": "D07:L8",
+        "quote": "peroperačně bez komplikací"
+      },
+      "events": []
+    }
+  }
+}

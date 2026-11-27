@@ -17,6 +17,10 @@ def data_dir() -> Path:
     return Path(os.environ.get("DATA_DIR", REPO_DIR / "data"))
 
 
+def persist_enabled() -> bool:
+    return os.environ.get("STORE_PERSIST", "1") not in ("0", "false", "no")
+
+
 def make_vector_index(persist: bool = True):
     if storage_backend() == "iris":
         from .iris.vector import IrisVectorIndex
@@ -24,4 +28,24 @@ def make_vector_index(persist: bool = True):
         return IrisVectorIndex.from_env()
     from .memory.vector import InMemoryVectorIndex
 
-    return InMemoryVectorIndex(data_dir() / "store" / "fewshot_index.json" if persist else None)
+    return InMemoryVectorIndex(data_dir() / "store" / "fewshot_index.json" if persist and persist_enabled() else None)
+
+
+def make_fhir_repository():
+    if storage_backend() == "iris":
+        from .iris.fhir import IrisFhirRepository
+
+        return IrisFhirRepository.from_env()
+    from .memory.fhir import InMemoryFhirRepository
+
+    return InMemoryFhirRepository(data_dir() / "store" / "fhir.json" if persist_enabled() else None)
+
+
+def make_app_repository():
+    if storage_backend() == "iris":
+        from .iris.app import IrisAppRepository
+
+        return IrisAppRepository()
+    from .memory.app import InMemoryAppRepository
+
+    return InMemoryAppRepository(data_dir() / "store" / "app.json" if persist_enabled() else None)

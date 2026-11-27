@@ -1,0 +1,58 @@
+{
+  "_synthetic": true,
+  "_description": "Ručně navržený (syntetický) výstup LLM pro demo – NEJDE o skutečnou odpověď modelu.",
+  "response": {
+    "complications": [
+      {
+        "id": "C1",
+        "description": "intraabdominální absces v subhepatiu",
+        "onset_day": 7,
+        "evidence": [
+          {
+            "segment_id": "D16:L11",
+            "quote": "ohraničená kolekce 4,9 cm v subhepatiu s plynovými bublinkami - absces"
+          }
+        ],
+        "treatments": [
+          {
+            "type": "intervention_radiological",
+            "detail": "CT navigovaná drenáž",
+            "anesthesia": "local",
+            "segment_id": "D18:L11",
+            "quote": "Po drenáži pod CT kontrolou v LA (pigtail 10F)"
+          },
+          {
+            "type": "other_drug",
+            "detail": "léčebná ATB",
+            "anesthesia": "not_applicable",
+            "segment_id": "D18:L11",
+            "quote": "ATB (Tazocin 4,5 g i.v. á 8 h, dle citlivosti)"
+          }
+        ],
+        "icu": {
+          "admitted": false,
+          "planned": false
+        },
+        "organ_dysfunction": {
+          "count": 0,
+          "organs": [],
+          "evidence": []
+        },
+        "death": false
+      }
+    ],
+    "intraoperative": {
+      "no_complications_stated": {
+        "segment_id": "D08:L9",
+        "quote": "peroperačně bez komplikací"
+      },
+      "events": [
+        {
+          "description": "peroperační transfuze",
+          "segment_id": "D11:L11",
+          "quote": "Peroperačně podána 1 TU erymasy"
+        }
+      ]
+    }
+  }
+}

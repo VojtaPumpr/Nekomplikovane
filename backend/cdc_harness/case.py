@@ -147,7 +147,12 @@ def case_from_bundle(bundle: dict) -> CaseInput:
     resources = [e["resource"] for e in bundle.get("entry", [])]
     patient = next(r for r in resources if r["resourceType"] == "Patient")
     encounter = next(r for r in resources if r["resourceType"] == "Encounter")
+    # case id: pseudonym on the Encounter (demo seed links several cases to one patient),
+    # otherwise the pseudonym on the Patient (parser output)
     case_id = next(
+        (i["value"] for i in encounter.get("identifier", []) if i.get("system") == PSEUDONYM_SYSTEM),
+        None,
+    ) or next(
         (i["value"] for i in patient.get("identifier", []) if i.get("system") == PSEUDONYM_SYSTEM),
         patient["id"].upper(),
     )

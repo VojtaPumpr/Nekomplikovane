@@ -1,0 +1,56 @@
+"""Wiring of repositories and services (one instance per app)."""
+
+from __future__ import annotations
+
+import logging
+
+from cdc_harness.config import load_config
+from cdc_harness.llm_client import FakeLLMClient, LLMError, make_client
+from storage.factory import make_app_repository, make_fhir_repository, make_vector_index
+
+from .jobs.queue import JobQueue
+from .services.clinical import ClinicalService
+from .services.results import ResultsService
+from .services.review import ReviewService
+from .settings import Settings
+
+log = logging.getLogger(__name__)
+
+
+class Container:
+    def __init__(self, settings: Settings | None = None, fhir=None, app_repo=None, vector=None, cfg=None):
+        self.settings = settings or Settings.from_env()
+        self.cfg = cfg or load_config()
+        self.fhir = fhir if fhir is not None else make_fhir_repository()
+        self.app = app_repo if app_repo is not None else make_app_repository()
+        self._vector = vector
+        self.clinical = ClinicalService(self.fhir)
+        self.results = ResultsService(self.app, self.clinical, self.settings.undo_window_minutes)
+        self.review = ReviewService(self.app, self.fhir, self.results)
+        self.jobs = JobQueue(self, self.settings.analysis_workers)
+
+    def llm_client(self):
+        import os
+
+        mode = self.settings.llm_mode
+        if mode == "fake" or (mode == "auto" and not os.environ.get(self.cfg.section("llm").get("api_key_env", "LLM_API_KEY"))):
+            return FakeLLMClient(self.settings.llm_fixtures, model="fixtures (bez LLM)")
+        try:
+            return make_client(self.cfg)
+        except LLMError as exc:
+            raise RuntimeError(str(exc)) from exc
+
+    def retriever(self):
+        if not self.cfg.section("few_shot").get("enabled"):
+            return None
+        try:
+            index = self._vector if self._vector is not None else make_vector_index()
+            if index.count() == 0:
+                return None
+            from cdc_harness.fewshot.embedder import make_embedder
+            from cdc_harness.fewshot.retrieval import FewShotRetriever
+
+            return FewShotRetriever(index, make_embedder(self.cfg), self.cfg)
+        except Exception:
+            log.exception("few-shot retriever unavailable, continuing without few-shot")
+            return None

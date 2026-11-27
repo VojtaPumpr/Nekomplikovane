@@ -1,0 +1,45 @@
+{
+  "_synthetic": true,
+  "_description": "Ručně navržený (syntetický) výstup LLM pro demo – NEJDE o skutečnou odpověď modelu.",
+  "response": {
+    "complications": [
+      {
+        "id": "C1",
+        "description": "nově vzniklá fibrilace síní",
+        "onset_day": 2,
+        "evidence": [
+          {
+            "segment_id": "D11:L13",
+            "quote": "na monitoru FiS s RCHK 140/min"
+          }
+        ],
+        "treatments": [
+          {
+            "type": "other_drug",
+            "detail": "amiodaron",
+            "anesthesia": "not_applicable",
+            "segment_id": "D11:L13",
+            "quote": "Zahájen amiodaron i.v."
+          }
+        ],
+        "icu": {
+          "admitted": false,
+          "planned": false
+        },
+        "organ_dysfunction": {
+          "count": 0,
+          "organs": [],
+          "evidence": []
+        },
+        "death": false
+      }
+    ],
+    "intraoperative": {
+      "no_complications_stated": {
+        "segment_id": "D08:L11",
+        "quote": "peroperačně bez komplikací"
+      },
+      "events": []
+    }
+  }
+}
