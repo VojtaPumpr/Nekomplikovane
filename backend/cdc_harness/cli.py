@@ -175,7 +175,7 @@ def cmd_ablation(args):
     summary = {}
     for name, overrides, mode in variants:
         cfg = load_config(args.config, {**overrides, **({"embedding": {"provider": "fake", "dim": 64}} if args.fake_embedder else {})})
-        cases = _labelled_cases(cfg, args.split, args.limit, None)
+        cases = _labelled_cases(cfg, args.split, args.limit, getattr(args, "cases", None))
         out = base_out / name
         retriever = None if not cfg.section("few_shot").get("enabled") else _retriever(argparse.Namespace(no_few_shot=False), cfg)
         rows = run_pipeline_batch(cfg, _client(args, cfg), cases, out, retriever, mode, args.workers)
@@ -285,6 +285,7 @@ def main(argv=None):
     sp.add_argument("--split", default="test")
     sp.add_argument("--out")
     sp.add_argument("--limit", type=int)
+    sp.add_argument("--cases", help="čárkou oddělená ID případů (např. dev sada)")
     sp.add_argument("--workers", type=int, default=2)
     sp.add_argument("--baseline")
     sp.set_defaults(func=cmd_ablation)

@@ -21,7 +21,7 @@ from ..llm_client import CallContext, LLMClient
 from ..models import PATIENT_GRADES, AnalysisResult, BaselineOutput
 from ..pipeline import analyze_case
 from ..prep.segment import prepare_case, render_case_header, render_documents
-from .metrics import confusion, full_report
+from .metrics import confusion, error_type, full_report
 
 EMPTY_DEFAULT = {
     "complications": [],
@@ -155,6 +155,7 @@ def write_outputs(
         return {}
     metrics = full_report(labelled)
     (out_dir / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_error_sheet(labelled, out_dir)
     labels = metrics["confusion_labels"]
     m = confusion([r["gold"] for r in labelled], [r["pred"] for r in labelled], labels)
     with (out_dir / "confusion_matrix.csv").open("w", encoding="utf-8", newline="") as fh:
@@ -170,6 +171,23 @@ def write_outputs(
             compare[label] = json.loads(p.read_text(encoding="utf-8"))
     (out_dir / "report.md").write_text(render_report(name, metrics, m, labels, labelled, compare), encoding="utf-8")
     return metrics
+
+
+ERROR_CAUSES = "A model | B citace | C pravidla | D agregace | E label | F data"
+
+
+def write_error_sheet(rows: list[dict], out_dir: Path) -> None:
+    """``errors.csv``: wrong cases by priority with empty columns for the manual error analysis."""
+    errs = sorted((r for r in rows if r["gold"] != r["pred"]), key=lambda r: (error_type(r["gold"], r["pred"]), r["case_id"]))
+    fields = ["priority", "case_id", "gold", "pred", "candidates", "confidence_level", "n_complications", "warnings",
+              "error", "result_json", "cause", "note", "proposed_fix"]
+    with (out_dir / "errors.csv").open("w", encoding="utf-8", newline="") as fh:
+        fh.write(f"# cause: {ERROR_CAUSES}\n")
+        w = csv.DictWriter(fh, fieldnames=fields, delimiter=";", extrasaction="ignore")
+        w.writeheader()
+        for r in errs:
+            w.writerow({**r, "priority": error_type(r["gold"], r["pred"]), "result_json": f"results/{r['case_id']}.json",
+                        "cause": "", "note": "", "proposed_fix": ""})
 
 
 def _plot_confusion(m, labels, path: Path) -> None:
@@ -202,7 +220,9 @@ def _fmt(v) -> str:
 def render_report(name: str, metrics: dict, m, labels, rows, compare: dict[str, dict]) -> str:
     out = [f"# Evaluace – {name}", "", f"Případů: {metrics['n']}", ""]
     out += ["## Souhrn", "", "| metrika | hodnota |", "|---|---|"]
-    for k in ("accuracy", "macro_f1", "coverage", "accuracy_on_covered", "strict_accuracy", "within_one_grade"):
+    for k in ("accuracy", "macro_f1", "coverage", "accuracy_on_covered", "strict_accuracy", "within_one_grade",
+              "missed_complications", "false_alarms", "detection_sensitivity", "detection_specificity",
+              "mean_abs_grade_error", "under_graded", "over_graded", "off_by_2_plus"):
         out.append(f"| {k} | {_fmt(metrics.get(k))} |")
     if compare:
         out += ["", "## Baseline vs. aktuální běh", ""]
@@ -210,7 +230,8 @@ def render_report(name: str, metrics: dict, m, labels, rows, compare: dict[str, 
         out.append("| metrika | " + " | ".join(cols) + " |")
         out.append("|---|" + "---|" * len(cols))
         all_metrics = [compare[c] for c in compare] + [metrics]
-        for k in ("accuracy", "macro_f1", "coverage", "strict_accuracy"):
+        for k in ("accuracy", "macro_f1", "coverage", "strict_accuracy", "missed_complications",
+                  "detection_sensitivity", "mean_abs_grade_error", "off_by_2_plus"):
             out.append(f"| {k} | " + " | ".join(_fmt(x.get(k)) for x in all_metrics) + " |")
         for g in PATIENT_GRADES:
             out.append(
@@ -241,9 +262,11 @@ def render_report(name: str, metrics: dict, m, labels, rows, compare: dict[str, 
             f"- latence celkem: {u.get('latency_s_total')} s"]
     errors = [r for r in rows if r["gold"] != r["pred"]]
     if errors:
-        out += ["", "## Chyby (pro analýzu chyb, kap. 14.4)", "", "| případ | gold | pred | varování |", "|---|---|---|---|"]
-        for r in sorted(errors, key=lambda r: (r["gold"], r["pred"]))[:80]:
-            out.append(f"| {r['case_id']} | {r['gold']} | {r['pred']} | {r.get('warnings', '') or r.get('error', '')} |")
+        out += ["", "## Chyby (pro analýzu chyb, kap. 14.4) – seřazeno podle priority, k vyplnění v errors.csv", "",
+                "| priorita | případ | gold | pred | varování |", "|---|---|---|---|---|"]
+        for r in sorted(errors, key=lambda r: (error_type(r["gold"], r["pred"]), r["case_id"]))[:80]:
+            out.append(f"| {error_type(r['gold'], r['pred'])} | {r['case_id']} | {r['gold']} | {r['pred']} | "
+                       f"{r.get('warnings', '') or r.get('error', '')} |")
     return "\n".join(out) + "\n"
 
 

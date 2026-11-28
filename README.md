@@ -236,19 +236,12 @@ cd ~/mezi_radky_hledej_drozdi && make dev-frontend   # http://localhost:5173
 
 ### 8. Evaluace
 
-Nejdřív malý vzorek:
+Postup je v **`documentation/testovani.md`**. Ladí se na dev sadě (50 případů z trainu), test se spouští jen jednou na konci:
 
 ```bash
-python3 -m cdc_harness eval --split test --limit 10 --no-few-shot --out runs/eval_10
-# výsledek: runs/eval_10/report.md
-```
-
-Celý test split (151 případů × 5 běhů – dlouho a hodně tokenů):
-
-```bash
-make baseline      # zero-shot baseline → runs/baseline_test
-make eval          # pipeline → runs/eval_test/report.md (srovnání s baseline)
-make ablation      # full vs. bez few-shot vs. N = 1
+make eval-dev-smoke   # 10 dev případů, rychlý režim – ověří běh, čas a tokeny
+make baseline-dev     # zero-shot baseline na dev
+make eval-dev NAME=v1 # celá pipeline na dev → runs/<datum>_dev_v1/report.md + errors.csv
 ```
 
 Few-shot navíc potřebuje lokální embedding model (stahuje se, klíč nepotřebuje):
@@ -318,12 +311,17 @@ Lékař nebo admin: menu uživatele → **Importovat XML** (nebo `POST /api/v1/i
 
 ## Evaluace (spouští člověk s klíčem)
 
+Podrobný plán a návod: **`documentation/testovani.md`**. Ladí se na dev sadě (`eval/dev_cases.txt`, 50 případů z trainu), test (151) jen jednou na konci:
+
 ```bash
-make labels-stats     # rozložení tříd v train/test (dataset/splits.csv)
-make index-train      # few-shot index z train splitu (stáhne embedding model e5)
-make baseline         # zero-shot baseline → runs/baseline_test
-make eval             # pipeline na test splitu → runs/eval_test/report.md (srovnání s baseline)
-make ablation         # full vs. bez few-shot vs. N = 1
+make labels-stats     # rozložení tříd v train/test
+make eval-dev-smoke   # 10 dev případů, rychlý režim – ověří běh, čas, tokeny
+make baseline-dev     # zero-shot baseline na dev
+make eval-dev NAME=v1 # pipeline na dev → runs/<datum>_dev_v1/report.md + errors.csv
+make index-train      # volitelně few-shot index z train splitu (stáhne embedding model e5)
+make baseline FINAL=1 # finální měření na testu (bez FINAL=1 skončí chybou)
+make eval FINAL=1
+make ablation FINAL=1
 ```
 
 Bez klíče lze ověřit, že vše běží: `cd backend && python -m cdc_harness eval --split test --fake-llm tests/fixtures/llm --fake-embedder`.
