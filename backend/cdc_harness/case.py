@@ -19,6 +19,24 @@ EXT_BASE = "https://mezi-radky.duckdns.org/fhir/StructureDefinition/"
 EXT_REL = EXT_BASE + "source-relative-datetime"
 EXT_META = EXT_BASE + "source-metadata"
 PSEUDONYM_SYSTEM = "https://mezi-radky.duckdns.org/fhir/sid/pseudonym"
+# Canonical base until 2026-11-28 (DECISIONS). Data already loaded into IRIS (and on servers)
+# still carries it, so reading accepts both: canonical_url() maps the old base to the new one.
+CANONICAL_BASE = "https://mezi-radky.duckdns.org/fhir"
+LEGACY_BASES = ("https://mezi-radky.cz/fhir",)
+
+
+def canonical_url(url: str | None) -> str:
+    """Identifier system / extension URL with a legacy base rewritten to the current one."""
+    url = url or ""
+    for base in LEGACY_BASES:
+        if url.startswith(base):
+            return CANONICAL_BASE + url[len(base):]
+    return url
+
+
+def identifier_value(resource: dict, system: str) -> str | None:
+    """Value of the identifier with ``system`` (old or new canonical base)."""
+    return next((i.get("value") for i in resource.get("identifier", []) if canonical_url(i.get("system")) == system), None)
 
 
 @dataclass(slots=True)
@@ -96,7 +114,7 @@ class CaseInput:
 
 
 def _ext(resource: dict, url: str) -> list[dict]:
-    return [e for e in resource.get("extension", []) if e.get("url") == url]
+    return [e for e in resource.get("extension", []) if canonical_url(e.get("url")) == url]
 
 
 def _sub(ext: dict, url: str) -> Any:
@@ -177,12 +195,10 @@ def case_from_bundle(bundle: dict) -> CaseInput:
     encounter = next(r for r in resources if r["resourceType"] == "Encounter")
     # case id: pseudonym on the Encounter (demo seed links several cases to one patient),
     # otherwise the pseudonym on the Patient (parser output)
-    case_id = next(
-        (i["value"] for i in encounter.get("identifier", []) if i.get("system") == PSEUDONYM_SYSTEM),
-        None,
-    ) or next(
-        (i["value"] for i in patient.get("identifier", []) if i.get("system") == PSEUDONYM_SYSTEM),
-        patient["id"].upper(),
+    case_id = (
+        identifier_value(encounter, PSEUDONYM_SYSTEM)
+        or identifier_value(patient, PSEUDONYM_SYSTEM)
+        or patient["id"].upper()
     )
     op, redcap = _operation_attrs(encounter)
 

@@ -24,6 +24,16 @@ def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+#: Observation.derivedFrom allows only these targets (FHIR R4; IRIS rejects others with
+#: InvalidReferenceTarget). Citations of other records (AllergyIntolerance, DiagnosticReport,
+#: MedicationRequest …) stay in the citation extension, which references any resource.
+DERIVED_FROM_TYPES = {"DocumentReference", "ImagingStudy", "Media", "QuestionnaireResponse", "Observation", "MolecularSequence"}
+
+
+def derived_from(refs) -> list[dict]:
+    return [{"reference": r} for r in refs if r and r.split("/", 1)[0] in DERIVED_FROM_TYPES]
+
+
 def citation_extension(c: Citation) -> dict:
     return {
         "url": SD + "citation",
@@ -122,7 +132,7 @@ def result_to_fhir(result: AnalysisResult, procedure_ref: str | None = None) -> 
                 "encounter": {"reference": result.encounter_id},
                 "focus": [{"reference": f"Condition/{cond_id}"}],
                 "valueCodeableConcept": _grade_cc(comp.grade_candidates[-1] if len(comp.grade_candidates) == 1 else "not_assigned"),
-                "derivedFrom": [{"reference": c.document_reference_id} for c in cits],
+                "derivedFrom": derived_from(dict.fromkeys(c.document_reference_id for c in cits)),
                 "device": {"reference": f"Device/{device['id']}"},
                 "extension": [citation_extension(c) for c in cits]
                 + [{"url": SD + "grade-candidates", "valueString": g} for g in comp.grade_candidates],
@@ -145,7 +155,7 @@ def result_to_fhir(result: AnalysisResult, procedure_ref: str | None = None) -> 
             {"code": {"text": "confidence-level"}, "valueCodeableConcept": {"text": result.confidence.level}},
         ],
         "hasMember": members,
-        "derivedFrom": [{"reference": r} for r in derived],
+        "derivedFrom": derived_from(derived),
         "device": {"reference": f"Device/{device['id']}"},
         "extension": [{"url": SD + "grade-candidates", "valueString": g} for g in result.candidates]
         + [
