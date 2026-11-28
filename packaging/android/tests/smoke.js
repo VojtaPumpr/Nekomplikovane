@@ -303,6 +303,18 @@ async function main() {
   doc.querySelector('.patient-row[data-id="pat-02"] .star-btn').click();
   await waitFor(() => doc.querySelectorAll(".star-btn.on").length === 3, 5000, "favorite added");
 
+  // removing a favorite shows an action toast with "Vrátit"
+  doc.querySelector('.patient-row[data-id="pat-01"] .star-btn').click();
+  await waitFor(() => {
+    var t = doc.getElementById("toast");
+    return !t.hidden && t.textContent.includes("Odebrán z Moji pacienti");
+  }, 3000, "remove toast");
+  var undoBtn = doc.querySelector("#toast .toast-action");
+  assert(!!undoBtn && undoBtn.textContent === "Vrátit", "toast has a Vrátit button");
+  assert(doc.querySelectorAll(".star-btn.on").length === 2, "favorite removed");
+  undoBtn.click();
+  await waitFor(() => doc.querySelectorAll(".star-btn.on").length === 3, 5000, "favorite restored via toast");
+
   // patient detail
   doc.querySelector('.patient-row[data-id="pat-01"] .patient-main-btn').click();
   await waitFor(() => doc.querySelector(".visit-btn"), 5000, "patient detail");
@@ -355,6 +367,9 @@ async function main() {
     5000,
     "confirmed card"
   );
+  var confirmedCardEl = doc.querySelector('.comp-mini[data-comp-id="a.C2"]');
+  assert(!confirmedCardEl.querySelector('[data-action="comp-reject"]'), "no reject after confirmation");
+  assert(!confirmedCardEl.querySelector('[data-action="comp-regrade"]'), "no regrade after confirmation");
 
   // revoke the confirmation (Odvolat potvrzení)
   const confirmedCard = doc.querySelector('.comp-mini[data-comp-id="a.C2"]');
@@ -363,13 +378,17 @@ async function main() {
   confirmedCard.querySelector('[data-action="comp-undo"]').click();
   await waitFor(() => reviewCalls.some((c) => c.id === "a.C2" && c.action === "undo"), 5000, "undo API call");
   await waitFor(() => doc.querySelector('.comp-mini[data-comp-id="a.C2"][data-status="ai_suspected"]'), 5000, "undo reflected after refresh");
+  var revertedCard = doc.querySelector('.comp-mini[data-comp-id="a.C2"]');
+  assert(!!revertedCard.querySelector('[data-action="comp-confirm"]'), "confirm back after revoke");
+  assert(!!revertedCard.querySelector('[data-action="comp-reject"]'), "reject back after revoke");
+  assert(!!revertedCard.querySelector('[data-action="comp-regrade"]'), "regrade back after revoke");
 
-  // reject with reason dialog
-  doc.querySelector('[data-action="comp-reject"][data-id="a.C1"]').click();
+  // reject with reason dialog (a.C2 is back to suspected after the revoke)
+  doc.querySelector('[data-action="comp-reject"][data-id="a.C2"]').click();
   await waitFor(() => doc.getElementById("compRejectForm"), 3000, "reject dialog");
   doc.getElementById("compRejectText").value = "Fyziologická reakce.";
   doc.getElementById("compRejectForm").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
-  await waitFor(() => reviewCalls.some((c) => c.id === "a.C1" && c.action === "reject"), 5000, "reject API call");
+  await waitFor(() => reviewCalls.some((c) => c.id === "a.C2" && c.action === "reject"), 5000, "reject API call");
   await waitFor(() => doc.querySelector(".rejected-block"), 5000, "rejected proposals");
 
   // visit mode + plan + auto-save

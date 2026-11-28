@@ -319,15 +319,27 @@
     );
   }
 
-  function showToast(text) {
+  function showToast(text, actionLabel, onAction) {
     var el = $("toast");
     if (!el) return;
-    el.textContent = text;
-    el.hidden = false;
     if (toastTimer) clearTimeout(toastTimer);
+    el.hidden = false;
+    el.innerHTML =
+      "<span>" + esc(text) + "</span>" +
+      (actionLabel ? '<button class="toast-action" type="button">' + esc(actionLabel) + "</button>" : "");
+    if (actionLabel && onAction) {
+      var btn = el.querySelector(".toast-action");
+      if (btn) {
+        btn.addEventListener("click", function () {
+          el.hidden = true;
+          if (toastTimer) clearTimeout(toastTimer);
+          onAction();
+        });
+      }
+    }
     toastTimer = setTimeout(function () {
       el.hidden = true;
-    }, 2800);
+    }, actionLabel ? 5000 : 2800);
   }
 
   // ---------------------------------------------------------------- API
@@ -773,6 +785,29 @@
     loadRooms();
   }
 
+  async function addFavoriteBack(patient) {
+    if (!patient) return;
+    try {
+      await api("/me/favorites/" + encodeURIComponent(patient.id), { method: "PUT" });
+    } catch (err) {
+      showToast("Nepodařilo se vrátit: " + err.message);
+      return;
+    }
+    state.patients.forEach(function (p) {
+      if (p.id === patient.id) p.is_favorite = true;
+    });
+    if (state.patient && state.patient.id === patient.id) state.patient.is_favorite = true;
+    if (!state.favorites.some(function (p) { return p.id === patient.id; })) {
+      state.favorites.push(Object.assign({}, patient, { is_favorite: true }));
+    }
+    if (state.listTab === "favorites" && !state.patients.some(function (p) { return p.id === patient.id; })) {
+      state.patients.push(Object.assign({}, patient, { is_favorite: true }));
+    }
+    updateFavoritesTab();
+    renderRoomsList();
+    showToast("Vrácen do Moji pacienti");
+  }
+
   async function toggleFavorite(patientId) {
     if (!isDoctor() || state.favoriteBusy[patientId]) return;
     var patient =
@@ -796,7 +831,10 @@
         if (state.listTab === "favorites") {
           state.patients = state.patients.filter(function (p) { return p.id !== patientId; });
         }
-        showToast("Odebrán z Moji pacienti");
+        var removed = patient ? Object.assign({}, patient, { is_favorite: false }) : null;
+        showToast("Odebrán z Moji pacienti", "Vrátit", function () {
+          addFavoriteBack(removed);
+        });
       }
       updateFavoritesTab();
       renderRoomsList();
@@ -1180,9 +1218,9 @@
     if (isDoctor() && c.status !== "rejected") {
       if (!confirmed) {
         actions.push('<button class="btn btn-primary btn-sm" type="button" data-action="comp-confirm" data-id="' + esc(c.id) + '">Potvrdit</button>');
+        actions.push('<button class="btn btn-danger btn-sm" type="button" data-action="comp-reject" data-id="' + esc(c.id) + '">Zamítnout</button>');
+        actions.push('<button class="btn btn-secondary btn-sm" type="button" data-action="comp-regrade" data-id="' + esc(c.id) + '">Změnit stupeň</button>');
       }
-      actions.push('<button class="btn btn-danger btn-sm" type="button" data-action="comp-reject" data-id="' + esc(c.id) + '">Zamítnout</button>');
-      actions.push('<button class="btn btn-secondary btn-sm" type="button" data-action="comp-regrade" data-id="' + esc(c.id) + '">Změnit stupeň</button>');
     }
     if (isDoctor() && c.can_undo) {
       var undoLabel = confirmed ? "Odvolat potvrzení" : "Vrátit poslední akci";

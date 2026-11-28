@@ -97,7 +97,7 @@
 - Problémy/otázky: `mobile_issues.md`.
 
 ## M11c – Mobil: komplikace, citace, Farmakoterapie, Moji pacienti — HOTOVO (2026-11-28)
-- Hotovo: proklik citace do textu (den v časové ose + zvýraznění, citace v dokumentech), úprava komplikací jako na webu (potvrdit včetně volby stupně, zamítnout s důvodem, změnit stupeň, vrátit akci, historie, odebrat/obnovit citaci), Farmakoterapie i v režimu vizity, přepínač „Všichni / Moji pacienti“, interaktivní hvězdička, souhlasy, přehled předchozích hospitalizací a sbalování dlouhé časové osy (dny bez komplikací). Časová osa je jedna, bez bloků před přijetím / po propuštění.
+- Hotovo: proklik citace do textu (den v časové ose + zvýraznění, citace v dokumentech), úprava komplikací jako na webu (potvrdit včetně volby stupně, odvolat potvrzení do 10 minut – poté se znovu zobrazí všechna tlačítka, zamítnout s důvodem, změnit stupeň, vrátit akci, historie, odebrat/obnovit citaci), Farmakoterapie i v režimu vizity, přepínač „Všichni / Moji pacienti“, interaktivní hvězdička, souhlasy, přehled předchozích hospitalizací a sbalování dlouhé časové osy (dny bez komplikací). Časová osa je jedna, bez bloků před přijetím / po propuštění.
 - Bez backendových změn – použity existující endpointy `/me/favorites`, `/complications/{id}/…`, `/patients/{id}/consents`.
 - Testy: `make test-android` rozšířené o všechny výše uvedené akce (jsdom + falešný backend).
 
