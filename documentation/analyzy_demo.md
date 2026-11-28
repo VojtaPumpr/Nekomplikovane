@@ -46,13 +46,19 @@ make load-demo FORCE=1         # 500 demo pacientů
 make up-iris                   # aplikace (http://localhost:8080)
 ```
 
-V `.env` (necommituje se) je klíč, např. UK:
+Klíč **nepatří do `.env`** (tam ho přečte každý kontejner i běžící aplikace). Stejně jako u evaluací
+(`documentation/testovani.md`) leží v souboru jen pro tebe a exportuje se jen v jednom terminálu:
 
 ```
-LLM_API_KEY=…
-LLM_BASE_URL=https://litellm.hpc.cuni.cz/v1
-LLM_MODEL=gpt-oss-120b-local
+mkdir -p ~/api_keys && chmod 700 ~/api_keys          # jednou; klíč do ~/api_keys/cuni_litellm
+chmod 600 ~/api_keys/cuni_litellm
+export LLM_API_KEY="$(cat ~/api_keys/cuni_litellm)"  # jen v terminálu, kde pouštíš analýzu
 ```
+
+`make analyze-demo` předá klíč jen jednorázovému kontejneru s analýzou (`-e LLM_API_KEY` – hodnota
+není v příkazové řádce, v `.env` ani v image) a kontejner po doběhnutí zanikne. Běžící aplikace
+(`make up-iris`) klíč nemá, takže tlačítko „Spustit analýzu“ v ní model nevolá. `LLM_BASE_URL`
+a `LLM_MODEL` zůstávají v `.env` (nejsou tajné). Po skončení terminál zavři, nebo `unset LLM_API_KEY`.
 
 ```
 make analyze-demo LIMIT=5      # zkouška na 5 pacientech → zkontroluj v aplikaci
