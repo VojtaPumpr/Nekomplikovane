@@ -6,6 +6,8 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from storage.factory import data_dir
+
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 REPO_DIR = BACKEND_DIR.parent
 
@@ -47,7 +49,7 @@ class Settings:
         return cls(
             jwt_secret=os.environ.get("JWT_SECRET") or cls.jwt_secret,
             storage_backend=os.environ.get("STORAGE_BACKEND", "memory"),
-            data_dir=Path(os.environ.get("DATA_DIR", REPO_DIR / "data")),
+            data_dir=data_dir(),
             llm_mode=os.environ.get("LLM_MODE", "auto"),
             llm_fixtures=fixture_dirs,
             analysis_workers=int(os.environ.get("ANALYSIS_WORKERS", "2")),

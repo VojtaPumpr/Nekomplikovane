@@ -79,3 +79,12 @@ def test_vector_index(repos):
     assert [r.case_id for r in vec.query([1.0, 0.1, 0.0], k=1, grade="II")] == ["C"]
     assert [r.case_id for r in vec.query([1.0, 0.1, 0.0], k=1, exclude={"A"})] == ["C"]
     assert vec.count() == 3
+
+
+def test_relative_data_dir_resolves_to_repo_root(monkeypatch, tmp_path):
+    """Seed runs from the repo root, the backend from backend/: both must use the same store."""
+    from storage.factory import REPO_DIR, data_dir
+
+    monkeypatch.setenv("DATA_DIR", "./data")
+    monkeypatch.chdir(tmp_path)
+    assert data_dir() == (REPO_DIR / "data").resolve()
