@@ -213,6 +213,47 @@ git status            # nesmí obsahovat .env ani runs/
 
 Model změníš proměnnou `LLM_MODEL` (názvy přesně podle výpisu z kroku 5), adresu `LLM_BASE_URL`. Pro lokální server nastav `server_type` v `backend/config.yaml` (`vllm`, `ollama`, `llamacpp`). Modely `claude-*` na bráně jsou jen pro testování a data jdou k externímu poskytovateli – **nepoužívat se skutečnými daty pacientů**.
 
+## Zobrazení běžící aplikace kolegovi (lokální síť)
+
+Frontend (Vite) přeposílá `/api` na backend na `localhost:8000`, takže stačí zpřístupnit jen frontend – backend zůstane dostupný jen z tvého počítače.
+
+**Terminál 1 – backend** (venv + klíč; bez klíče jedou analýzy na uložených odpovědích):
+
+```bash
+cd ~/mezi_radky_hledej_drozdi && source .venv/bin/activate
+export LLM_API_KEY="$(cat ~/api_keys/cuni_litellm)"
+make dev-backend
+```
+
+**Terminál 2 – frontend** (nepotřebuje venv ani klíč):
+
+```bash
+cd ~/mezi_radky_hledej_drozdi/frontend && npx vite --host
+```
+
+Vite vypíše adresy, např.:
+
+```
+➜  Local:   http://localhost:5173/
+➜  Network: http://10.25.126.117:5173/    ← tuto pošli kolegovi
+➜  Network: http://172.18.0.1:5173/       ← síť Dockeru, kolegovi nefunguje
+```
+
+Kolega otevře adresu `Network` z lokální sítě (ne `172.x` – to je Docker) a přihlásí se např. `lekar` / `demo`.
+
+Když se stránka nenačte:
+
+- kolega musí být ve **stejné síti** (Wi-Fi / LAN),
+- povol port ve firewallu: `sudo ufw allow 5173/tcp`,
+- školní sítě (eduroam) často nedovolí spojení mezi počítači → použijte soukromý tunel **Tailscale** (oba ve stejné tailnet, kolega otevře `http://<tvoje-tailscale-IP>:5173`).
+
+Důležité:
+
+- Analýzy spuštěné kolegou („Spustit analýzu“) běží přes **tvůj** klíč – útrata jde za tebou. Že běží skutečný model, ověříš růstem `wc -l runs/llm_logs/calls.jsonl`.
+- Veřejné tunely (ngrok, cloudflared) nepoužívat – demo hesla jsou `demo` a `JWT_SECRET` má výchozí hodnotu.
+- Se **skutečnými daty FN Brno** aplikaci po síti nesdílet, dokud nezměníte hesla (`DEMO_PASSWORD_*`) a `JWT_SECRET` v `.env`.
+- Chce-li kolega aplikaci dlouhodobě a s vlastními analýzami, ať si ji spustí sám podle návodu výše (s vlastním klíčem).
+
 ## Import XML
 
 Lékař nebo admin: menu uživatele → **Importovat XML** (nebo `POST /api/v1/imports`). Originál se uloží beze změny do `data/imports/`, převede parserem do FHIR, uloží a na pozadí se spustí analýza. Název souboru musí začínat pseudonymem (`SYN-0001_…xml`).
