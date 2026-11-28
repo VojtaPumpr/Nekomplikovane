@@ -10,6 +10,8 @@ from __future__ import annotations
 import copy
 from datetime import datetime, timezone
 
+from xml_parser.mapping import ATC_CZ_SYS
+
 from .models import AnalysisResult, Citation
 
 BASE = "https://mezi-radky.cz/fhir"
@@ -174,7 +176,7 @@ def result_to_fhir(result: AnalysisResult, procedure_ref: str | None = None) -> 
                    {"url": SD + "medication-source", "valueCode": m.source}]
             if m.citation_id and m.citation_id in cit_by_id:
                 ext.append(citation_extension(cit_by_id[m.citation_id]))
-            coding = [{"system": "http://www.whocc.no/atc", "code": m.atc}] if m.atc else []
+            coding = [{"system": ATC_CZ_SYS, "code": m.atc}] if m.atc else []
             if m.atc_is_guess:
                 ext.append({"url": SD + "atc-guess", "valueBoolean": True})
             resources.append({

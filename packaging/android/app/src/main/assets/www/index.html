@@ -10,26 +10,28 @@
 </head>
 <body>
   <header class="topbar">
-    <button class="brand" id="brandHome" type="button" aria-label="Přejít na seznam pacientů">
-      <img class="brand-logo" id="brandLogo" src="logo.png" alt="Fakultní nemocnice Brno" />
-      <span class="brand-text">
-        <span class="brand-fn" id="brandFallback">Fakultní nemocnice Brno</span>
-        <span class="brand-app">Komplikace mezi řádky</span>
-      </span>
-    </button>
-    <div class="topbar-right">
-      <span class="visit-mode" id="visitMode" hidden>Režim vizity</span>
-      <span class="doctor-name" id="doctorName"></span>
-      <button class="icon-btn" id="settingsBtn" type="button" aria-label="Nastavení serveru" title="Nastavení serveru">
-        <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
-          <path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.3 7.3 0 0 0-1.7-1L15 3.5h-4l-.3 2.5a7.3 7.3 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.7 7.7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.3 2.5h4l.3-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6ZM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Z"/>
-        </svg>
+    <div class="topbar-left">
+      <button class="brand" id="brandHome" type="button" aria-label="Přejít na seznam pacientů">
+        <img class="brand-logo" id="brandLogo" src="logo.png" alt="Fakultní nemocnice Brno" />
+        <span class="brand-text">
+          <span class="brand-fn" id="brandFallback" hidden>Fakultní nemocnice Brno</span>
+        </span>
       </button>
-      <button class="icon-btn logout" id="logoutBtn" type="button" aria-label="Odhlásit" title="Odhlásit" hidden>
-        <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
-          <path fill="currentColor" d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5v-2H6V6h4V4Zm6.6 3.6-1.4 1.4 2 2H9v2h8.2l-2 2 1.4 1.4L20.6 12l-4-4.4Z"/>
-        </svg>
-      </button>
+      <div class="doctor-wrap" id="doctorWrap" hidden>
+        <button class="doctor-btn" id="doctorMenuBtn" type="button" aria-haspopup="menu" aria-expanded="false" data-action="toggle-doctor-menu">
+          <span class="doctor-text">
+            <span class="visit-mode" id="visitMode">Režim vizity</span>
+            <span class="doctor-name" id="doctorName"></span>
+          </span>
+          <svg class="doctor-chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path fill="currentColor" d="m7 10 5 5 5-5H7Z"/>
+          </svg>
+        </button>
+        <div class="menu" id="doctorMenu" role="menu" hidden>
+          <button class="menu-item" type="button" role="menuitem" data-action="open-settings">Nastavení serveru</button>
+          <button class="menu-item menu-item-danger" type="button" role="menuitem" data-action="logout">Odhlásit</button>
+        </div>
+      </div>
     </div>
   </header>
 

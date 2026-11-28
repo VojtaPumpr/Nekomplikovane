@@ -40,6 +40,39 @@ Waydroid neumí měnit velikost okna za běhu; skript proto session zastaví a
 znovu spustí. Pokud by okno pořád vypadalo jako tablet, zkontrolujte
 `waydroid prop get persist.waydroid.width` / `height` a session spusťte znovu.
 
+## Klávesnice
+
+Android klávesnice se má otevírat **uvnitř telefonního okna**. To funguje jen v
+single-window režimu (`persist.waydroid.multi_windows=false`). V multi-window
+režimu Waydroid otevírá IME jako samostatné okno mimo aplikaci – to je známé
+chování Waydroidu, ne chyba appky. `run.sh` proto multi-window vypíná a session
+vždy restartuje, aby se změna projevila.
+
+Kdyby klávesnice zůstala mimo okno:
+
+```bash
+waydroid prop set persist.waydroid.multi_windows false
+waydroid session stop
+make android-waydroid
+```
+
+## KDE: nativní title bar a posouvání okna
+
+Ve výchozím stavu má Waydroid okno **nativní KDE title bar**, aby se dalo
+posouvat a zvětšovat jako každé jiné desktopové okno. Zároveň zůstává lišta
+aplikace s logem FN Brno a jménem lékaře.
+
+KDE neumí skrýt jen minimalizaci/maximalizaci/zavření u jednoho okna – buď
+title bar je, nebo není. Proto jsou při zapnutém title baru vidět i tato
+tlačítka.
+
+- `WAYDROID_TITLEBAR=0 make android-waydroid` – borderless okno; posouvá se
+  `Alt + tažení myší`.
+- `KMR_NO_KWIN=1 make android-waydroid` – neupravovat KWin konfiguraci vůbec.
+- Upravují se jen KWin rule, jejichž `wmclass`/popis obsahuje `waydroid`.
+- Před první úpravou se soubor zálohuje do `~/.config/kwinrulesrc.kmr-backup`.
+- Po ruční úpravě lze KWin přenačíst: `qdbus org.kde.KWin /KWin reconfigure`.
+
 Backend musí běžet na hostiteli (`make up`, `make dev-backend`, …) a poslouchat
 na `0.0.0.0:8000` (Docker compose to dělá).
 
@@ -57,9 +90,16 @@ Skript zároveň zapíná `persist.waydroid.multi_windows true`, takže aplikace
 dostane běžné okno s rámečkem KWin (title bar, přesouvání, zavírání). V
 single-window režimu je okno Waydroidu bez rámečku a nejde chytit.
 
+V KDE skript navíc přidá do `~/.config/kwinrulesrc` pravidlo „Waydroid title
+bar“, které Waydroid oknu vynutí server-side dekoraci. Waydroid totiž jinak
+kreslí vlastní Androidí lištu *uvnitř* okna a KWin mu žádný title bar nedá.
+Pravidlo se projeví při dalším vytvoření okna (restart aplikace/session).
+
 Hustotu (`PHONE_DENSITY`, výchozí 180) mění `wm density`, což ve Waydroidu 1.6+
 vyžaduje root. Skript to zkusí přes `sudo -n`; bez rootu jen vypíše poznámku a
-pokračuje – rozměr okna to neovlivní.
+pokračuje – rozměr okna to neovlivní. Pozor: jiná hustota než fyzických 180
+mění šířku v CSS px (např. 200 zúží obsah na ~336 px a rozvržení se může
+ořezávat).
 
 ## Ruční spuštění
 

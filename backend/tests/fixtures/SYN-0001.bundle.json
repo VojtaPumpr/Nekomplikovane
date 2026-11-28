@@ -8459,7 +8459,7 @@
     "medicationCodeableConcept": {
      "coding": [
       {
-       "system": "http://www.whocc.no/atc",
+       "system": "https://sukl.cz/terminology/CodeSystem/dlp-atc",
        "code": "A02BC02"
       }
      ],
@@ -8833,7 +8833,7 @@
     "medicationCodeableConcept": {
      "coding": [
       {
-       "system": "http://www.whocc.no/atc",
+       "system": "https://sukl.cz/terminology/CodeSystem/dlp-atc",
        "code": "B01AB05"
       }
      ],
@@ -9207,7 +9207,7 @@
     "medicationCodeableConcept": {
      "coding": [
       {
-       "system": "http://www.whocc.no/atc",
+       "system": "https://sukl.cz/terminology/CodeSystem/dlp-atc",
        "code": "N02BB02"
       }
      ],

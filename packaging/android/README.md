@@ -13,6 +13,8 @@ Díky tomu je APK malé, nepotřebuje React Native/Expo ani žádné nativní z�
 ## Obrazovky
 
 1. **Přihlášení** – login/heslo, adresa serveru.
+   Po přihlášení je v liště logo a vedle něj jméno lékaře; kliknutím na jméno
+   se otevře menu s **Nastavením serveru** a **Odhlášením**.
 2. **Pokoje a pacienti** – hledání jako na webu (jméno, RČ, ID; od 2 znaků),
    pacienti seskupení podle posledního `Pobyt:` z nejnovější Epikrízy.
 3. **Pacient** – jméno, narození/případné úmrtí (věk), pokoj; otevřený **Plán**

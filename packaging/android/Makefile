@@ -55,7 +55,8 @@ android-install: android-apk  ## install on a connected device via adb
 
 android-waydroid: android-apk  ## smallest Waydroid image + phone window + auto-launch
 	WAYDROID_WIDTH="$(WAYDROID_WIDTH)" WAYDROID_HEIGHT="$(WAYDROID_HEIGHT)" \
-		WAYDROID_DENSITY="$(WAYDROID_DENSITY)" $(ANDROID_DIR)/waydroid/run.sh
+		WAYDROID_DENSITY="$(WAYDROID_DENSITY)" WAYDROID_TITLEBAR="$(WAYDROID_TITLEBAR)" \
+		$(ANDROID_DIR)/waydroid/run.sh
 
 android-clean:
 	cd $(ANDROID_DIR) && $(ANDROID_JAVA_CMD) ./gradlew clean

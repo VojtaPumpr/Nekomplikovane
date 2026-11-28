@@ -8,9 +8,11 @@
 # launches the app immediately, pointing it at the backend on the host.
 #
 # The window is forced to a phone portrait size (default 420x910, density 180),
-# not a tablet/fullscreen window, and multi-window mode is enabled so it is a
-# normal decorated desktop window (title bar, move/resize). Override the size
-# with WAYDROID_WIDTH, WAYDROID_HEIGHT and WAYDROID_DENSITY.
+# not a tablet/fullscreen window. Multi-window mode is disabled, so the app has
+# one window and draws its own top bar (logo + doctor). On KDE the window gets a
+# native title bar by default so it can be moved/resized; set WAYDROID_TITLEBAR=0
+# for a borderless window (move with Alt+drag). Size overrides:
+# WAYDROID_WIDTH, WAYDROID_HEIGHT and WAYDROID_DENSITY.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -94,9 +96,9 @@ apply_phone_size() {
   waydroid prop set persist.waydroid.height "$PHONE_HEIGHT" >/dev/null 2>&1 || true
   waydroid prop set persist.waydroid.width_padding 0 >/dev/null 2>&1 || true
   waydroid prop set persist.waydroid.height_padding 0 >/dev/null 2>&1 || true
-  # Multi-window mode gives each app a regular desktop window with a title bar
-  # (move/resize/close); the single-window mode is borderless.
-  waydroid prop set persist.waydroid.multi_windows true >/dev/null 2>&1 || true
+  # Single-window mode: no per-app Android window controls. The app draws its own
+  # bar with the logo and the doctor's name.
+  waydroid prop set persist.waydroid.multi_windows false >/dev/null 2>&1 || true
   # `prop set` only logs an error (exit 0) when no session is running, so verify
   # by reading the values back instead of trusting the exit code.
   phone_size_current
@@ -107,7 +109,7 @@ phone_size_current() {
   w="$(waydroid prop get persist.waydroid.width 2>/dev/null | tr -d '\r\n ')" || true
   h="$(waydroid prop get persist.waydroid.height 2>/dev/null | tr -d '\r\n ')" || true
   mw="$(waydroid prop get persist.waydroid.multi_windows 2>/dev/null | tr -d '\r\n ')" || true
-  [ "$w" = "$PHONE_WIDTH" ] && [ "$h" = "$PHONE_HEIGHT" ] && [ "$mw" = "true" ]
+  [ "$w" = "$PHONE_WIDTH" ] && [ "$h" = "$PHONE_HEIGHT" ] && [ "$mw" = "false" ]
 }
 
 apply_density() {
@@ -152,6 +154,14 @@ fi
 # Window size is applied before the session starts; an already running session
 # must be restarted for a new size to take effect. `waydroid prop set` needs the
 # running platform service, so bring the session up (and let it boot) first.
+# Always start with no session: KWin applies window rules (no native title bar)
+# only when the window is created, and this also guarantees the phone size.
+if session_running; then
+  echo "Restartuji Waydroid session (nové okno)…"
+  waydroid session stop >/dev/null 2>&1 || true
+  sleep 2
+fi
+
 if phone_size_current; then
   echo "Waydroid už má telefonní rozměr ${PHONE_WIDTH}x${PHONE_HEIGHT}."
 else
@@ -164,6 +174,16 @@ else
   echo "Restartuji Waydroid session kvůli telefonnímu rozměru…"
   waydroid session stop >/dev/null 2>&1 || true
   sleep 2
+fi
+
+# Default: a normal native title bar so the Waydroid window can be dragged and
+# resized like any desktop window. Opt out with WAYDROID_TITLEBAR=0.
+if [ "${WAYDROID_TITLEBAR:-1}" = "0" ]; then
+  if [ -x "$HERE/kwin-noborder.sh" ]; then
+    "$HERE/kwin-noborder.sh" || true
+  fi
+elif [ -x "$HERE/kwin-titlebar.sh" ]; then
+  "$HERE/kwin-titlebar.sh" || true
 fi
 
 start_session

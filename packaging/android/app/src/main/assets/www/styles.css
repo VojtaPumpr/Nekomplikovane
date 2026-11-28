@@ -66,10 +66,18 @@ button {
   background: var(--surface);
 }
 
-.brand {
+.topbar-left {
   display: flex;
   min-width: 0;
   flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand {
+  display: flex;
+  min-width: 0;
+  flex: 0 1 auto;
   align-items: center;
   gap: 9px;
   padding: 0;
@@ -102,22 +110,40 @@ button {
   white-space: nowrap;
 }
 
-.brand-app {
-  margin-top: 2px;
-  color: var(--ink-muted);
-  font-size: 11px;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.topbar-right {
-  display: flex;
+.doctor-wrap {
+  position: relative;
   min-width: 0;
   flex: 0 1 auto;
+  margin-left: auto;
+}
+
+.doctor-btn {
+  display: flex;
+  min-width: 0;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  padding: 3px 5px;
+  color: var(--primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.doctor-btn:hover,
+.doctor-btn:focus-visible {
+  background: var(--surface-muted);
+}
+
+.doctor-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  line-height: 1.05;
+  text-align: right;
 }
 
 .visit-mode {
@@ -125,22 +151,63 @@ button {
   border-radius: 999px;
   background: var(--primary);
   color: var(--primary-contrast);
-  padding: 4px 9px;
-  font-size: 11px;
+  padding: 2px 7px;
+  font-size: 9px;
   font-weight: 800;
-  letter-spacing: .01em;
+  letter-spacing: .02em;
   white-space: nowrap;
 }
 
 .doctor-name {
-  max-width: 32vw;
+  max-width: 44vw;
   overflow: hidden;
   color: var(--primary);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 13px;
+  font-weight: 850;
+  text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.doctor-chev {
+  flex: none;
+  margin-top: 7px;
+  color: var(--ink-muted);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  z-index: 70;
+  min-width: 190px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 5px;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 18%);
+}
+
+.menu-item {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  padding: 9px 10px;
+  color: var(--primary);
+  text-align: left;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+  background: var(--surface-muted);
+}
+
+.menu-item-danger { color: var(--certain); }
 
 .icon-btn {
   display: inline-flex;
@@ -149,11 +216,18 @@ button {
   justify-content: center;
   width: 34px;
   height: 34px;
+  padding: 0;
   border: 1px solid transparent;
   border-radius: 9px;
   background: transparent;
   color: var(--primary);
+  line-height: 0;
   cursor: pointer;
+}
+
+.icon-btn svg {
+  display: block;
+  flex: none;
 }
 
 .icon-btn:hover, .icon-btn:focus-visible {
@@ -168,6 +242,7 @@ button {
   max-width: 760px;
   margin: 0 auto;
   padding: 12px 12px 32px;
+  overflow-x: hidden;
   outline: none;
 }
 
@@ -194,6 +269,7 @@ button {
 }
 
 .stack { display: grid; gap: 10px; }
+.stack > * { min-width: 0; }
 .stack-tight { display: grid; gap: 6px; }
 .row { display: flex; align-items: center; gap: 8px; }
 .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -612,7 +688,7 @@ details.section[open] > summary { border-bottom: 1px solid var(--border); }
 .plan-source { margin-top: 7px; color: var(--info); font-size: 11px; font-weight: 700; }
 
 /* ---------------------------------------------------------------- day picker */
-.day-card { padding: 10px 0 9px; }
+.day-card { overflow: hidden; padding: 10px 0 9px; }
 
 .day-card-head {
   display: flex;
@@ -627,6 +703,8 @@ details.section[open] > summary { border-bottom: 1px solid var(--border); }
 
 .day-scroll {
   display: flex;
+  min-width: 0;
+  max-width: 100%;
   gap: 6px;
   overflow-x: auto;
   padding: 0 12px 2px;
@@ -815,10 +893,9 @@ details.section[open] > summary { border-bottom: 1px solid var(--border); }
 }
 
 @media (max-width: 600px) {
-  .brand-app { display: none; }
   .brand-logo { height: 30px; }
-  .visit-mode { padding: 3px 7px; font-size: 10px; }
-  .doctor-name { max-width: 20vw; font-size: 11px; }
+  .visit-mode { padding: 2px 6px; font-size: 9px; }
+  .doctor-name { max-width: 40vw; font-size: 12px; }
   .patient-title { font-size: 19px; }
 }
 

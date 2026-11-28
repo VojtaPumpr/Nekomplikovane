@@ -19,8 +19,11 @@ from . import timeanchor
 from .model import Issue, RawDocument, RawItem, RawPatient
 from .spec import SpecManager
 
+# Czech national code systems from the HL7 Czech Terminology IG
+# (https://hl7.cz/terminology/). MKN-10 is the Czech ICD-10 variant; ATC CZ
+# (dlp-atc) is the Czech national version of the WHO ATC classification.
 MKN10_SYS = "https://uzis.cz/terminology/CodeSystem/mkn-10"
-ATC_SYS = "http://www.whocc.no/atc"
+ATC_CZ_SYS = "https://sukl.cz/terminology/CodeSystem/dlp-atc"
 DG_KEYS = ("DG", "DGH", "DGZakladni", "DGPrijeti", "DGOperace", "DGOperacni")
 VITAL_KEYS = ("Vyska", "Vaha", "Teplota", "Tep", "Systolicky", "Diastolicky", "Dechu")
 DOCUMENT_REFERENCE_TYPES = {
@@ -860,7 +863,7 @@ class Mapper:
         name = doc.first_value("LekNazev")
         medication: dict[str, Any] = {}
         if atc is not None and atc != "":
-            medication["coding"] = [{"system": ATC_SYS, "code": atc}]
+            medication["coding"] = [{"system": ATC_CZ_SYS, "code": atc}]
         if name is not None and name != "":
             medication["text"] = name
         if not medication:

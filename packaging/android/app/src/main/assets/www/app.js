@@ -326,11 +326,28 @@
   function renderTopbar() {
     var doctor = $("doctorName");
     var mode = $("visitMode");
-    var logoutBtn = $("logoutBtn");
-    if (!doctor || !mode || !logoutBtn) return;
+    var wrap = $("doctorWrap");
+    if (!doctor || !mode || !wrap) return;
     doctor.textContent = state.user ? state.user.display_name : "";
+    wrap.hidden = !state.user;
     mode.hidden = !state.user;
-    logoutBtn.hidden = !state.user;
+    if (!state.user) closeDoctorMenu();
+  }
+
+  function closeDoctorMenu() {
+    var menu = $("doctorMenu");
+    var btn = $("doctorMenuBtn");
+    if (menu) menu.hidden = true;
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+
+  function toggleDoctorMenu() {
+    var menu = $("doctorMenu");
+    var btn = $("doctorMenuBtn");
+    if (!menu || !btn || !state.user) return;
+    var open = menu.hidden;
+    menu.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
   }
 
   // ---------------------------------------------------------------- rooms
@@ -916,6 +933,13 @@
   // ---------------------------------------------------------------- modal
 
   function openSettings() {
+    closeDoctorMenu();
+    // Close the Android soft keyboard before showing the dialog. Auto-focusing
+    // the URL field inside the dialog made the fixed overlay resize badly on
+    // small Waydroid windows.
+    if (document.activeElement && typeof document.activeElement.blur === "function") {
+      document.activeElement.blur();
+    }
     var root = $("modal-root");
     if (!root) return;
     root.innerHTML =
@@ -935,11 +959,6 @@
       '<button class="btn btn-secondary" type="button" data-action="close-modal">Zrušit</button>' +
       '<button class="btn btn-primary" type="submit">Uložit</button>' +
       "</div></form></div></div>";
-    var input = $("apiBaseInput");
-    if (input) {
-      input.focus();
-      input.select();
-    }
   }
 
   function closeModal() {
@@ -1011,6 +1030,10 @@
   }
 
   window.appBack = function () {
+    if ($("doctorMenu") && !$("doctorMenu").hidden) {
+      closeDoctorMenu();
+      return true;
+    }
     if ($("modal-root") && $("modal-root").innerHTML) {
       closeModal();
       return true;
@@ -1025,10 +1048,18 @@
   // ---------------------------------------------------------------- events
 
   document.addEventListener("click", function (event) {
+    var menu = $("doctorMenu");
+    var wrap = $("doctorWrap");
+    if (menu && !menu.hidden && wrap && !wrap.contains(event.target)) closeDoctorMenu();
+
     var target = event.target.closest("[data-action]");
     if (!target) return;
     var action = target.getAttribute("data-action");
-    if (action === "open-patient") {
+    if (action === "toggle-doctor-menu") {
+      toggleDoctorMenu();
+    } else if (action === "logout") {
+      logout();
+    } else if (action === "open-patient") {
       openPatient(target.getAttribute("data-id"));
     } else if (action === "back-rooms") {
       showRooms();
@@ -1091,30 +1122,37 @@
   );
 
   document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") closeModal();
+    if (event.key === "Escape") {
+      closeDoctorMenu();
+      closeModal();
+    }
   });
 
   function init() {
     var logo = $("brandLogo");
     var fallback = $("brandFallback");
     if (logo) {
-      logo.addEventListener("load", function () {
+      var showLogo = function () {
         if (fallback) fallback.hidden = true;
         logo.hidden = false;
-      });
-      logo.addEventListener("error", function () {
+      };
+      var showFallback = function () {
         logo.hidden = true;
         if (fallback) fallback.hidden = false;
-      });
+      };
+      logo.addEventListener("load", showLogo);
+      logo.addEventListener("error", showFallback);
+      // The image may already be cached/loaded before these listeners are set.
+      if (logo.complete) {
+        if (logo.naturalWidth > 0) showLogo();
+        else showFallback();
+      }
     }
 
-    var settings = $("settingsBtn");
-    if (settings) settings.addEventListener("click", openSettings);
-    var logoutBtn = $("logoutBtn");
-    if (logoutBtn) logoutBtn.addEventListener("click", logout);
     var brand = $("brandHome");
     if (brand)
       brand.addEventListener("click", function () {
+        closeDoctorMenu();
         if (state.user) showRooms();
         else {
           state.screen = "login";

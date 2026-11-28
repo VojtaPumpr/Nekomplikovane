@@ -74,6 +74,29 @@ je vždy v extension `source-relative-datetime`.
    v raw metadatech.
 3. Pokud má být mapovaný, doplň odpovídající logiku a test.
 
+## Číselníky (kódované hodnoty)
+
+Kódy se doplňují jen tam, kde to pravidlo výslovně dovoluje. Zdrojová hodnota
+zůstává vždy i v `source-metadata` extension.
+
+| Zdroj | Cíl | Kanonický systém |
+|---|---|---|
+| `DG`, `DGH`, `DGZakladni`, `DGPrijeti`, `DGOperace`, `DGOperacni`, `REDCap/@dg` | `Condition.code`, `*.reasonCode` | MKN-10: `https://uzis.cz/terminology/CodeSystem/mkn-10` |
+| `ATC` | `MedicationRequest.medicationCodeableConcept.coding` | ATC CZ: `https://sukl.cz/terminology/CodeSystem/dlp-atc` |
+| `TypDokumentu` | `DocumentReference.type` | lokální `{base_url}/CodeSystem/typ-dokumentu` |
+
+- **MKN-10** – český národní číselník (HL7 Czech Terminology IG, OID
+  `1.2.203.24341.11.2.1`). Kód se bere jako první token, bez teček a velkými
+  písmeny; musí odpovídat `^[A-Z]\d{2,4}$`. Co neodpovídá, zůstane jen jako
+  `code.text`, žádný kód se nevymýšlí.
+- **ATC CZ** (`dlp-atc`, SÚKL) – česká národní verze WHO ATC. Kódy v datasetu
+  (`A02BC02`, `B01AB05`, …) jsou kódy ATC a používají se beze změny.
+
+Číselníky nejsou součástí repozitáře. Oficiální zdroje:
+<https://hl7.cz/terminology/> (MKN-10, ATC CZ, DLP) a
+<https://hl7.eu/fhir/base/> (evropské core profily). Parser evropské profily
+nevyžaduje – výstupem jsou čisté FHIR R4 resources bez `meta.profile`.
+
 ## Žádný fallback
 
 Parser nikdy nenahrazuje chybějící hodnotu jiným polem ani výchozím textem.
