@@ -1,0 +1,45 @@
+# Deterministic Clavien–Dindo rules (version cdc_v2).
+# v2 (2026-11-28, dev run v1 error analysis): ICU counts for grade IV only with documented
+# organ dysfunction; anesthesia of an intervention is read from its verified quote line.
+# The grade of a complication = the highest grade over its VERIFIED treatments.
+version: cdc_v2
+order: [I, II, IIIa, IIIb, IVa, IVb, V]
+
+treatment_grades:
+  observation_only: [I]
+  grade1_drug: [I]
+  physiotherapy: [I]
+  bedside_wound_opening: [I]
+  bedside_procedure: [I]          # open question (tech. spec 16.5) – tune on train labels
+  other_drug: [II]
+  transfusion: [II]
+  parenteral_nutrition: [II]
+
+interventions: [intervention_endoscopic, intervention_radiological, intervention_surgical]
+intervention_by_anesthesia:
+  general: [IIIb]
+  local: [IIIa]
+  none: [IIIa]
+  not_applicable: [IIIa]
+  unknown: [IIIa, IIIb]           # ANESTHESIA_UNKNOWN
+# Resolution of unknown anesthesia per intervention type (empty = keep the candidate set).
+# Tuned on train labels: urgent endoscopy (e.g. GFS haemostasis) is labelled IIIa.
+anesthesia_unknown_overrides:
+  intervention_endoscopic: [IIIa]
+
+icu:
+  # v2: a stay on ICU/JIP without documented organ dysfunction (count >= 1) is post-procedural
+  # monitoring, not grade IV (all IV labels in train: ORIM + UPV/CVVHDF/shock). It raises
+  # ICU_WITHOUT_ORGAN_DYSFUNCTION so the doctor still sees it.
+  require_organ_dysfunction: true
+  organ_count_2_plus: [IVb]
+  organ_count_1: [IVa]
+  organ_count_0: [IVa]            # ICU for a complication without stated organ failure
+  organ_count_unknown: [IVa, IVb] # ORGAN_COUNT_UNKNOWN
+
+# v2: "v LA" / "v CA" … in the line of the verified intervention quote overrides anesthesia "unknown".
+anesthesia_from_text: true
+
+death: [V]
+# A complication with verified evidence but no verified treatment is graded as:
+no_treatment: [I]

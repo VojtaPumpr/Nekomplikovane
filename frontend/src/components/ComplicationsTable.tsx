@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AnalysisNotes } from "./AnalysisNotes";
 import type { Complication, ComplicationsResponse, Quote } from "@/core/api/types";
 import { dayLabel } from "@/core/domain/days";
 import { complicationTone, gradeCellText, isPhysicianConfirmed } from "@/core/domain/grades";
@@ -12,6 +13,9 @@ export interface ReviewHandlers {
   onRegrade: (c: Complication) => void;
   onHistory?: (c: Complication) => void;
   onUndo: (c: Complication) => void;
+  /** Physician removes an AI citation as not relevant / brings it back. */
+  onRemoveCitation?: (c: Complication, q: Quote) => void;
+  onRestoreCitation?: (c: Complication, q: Quote) => void;
 }
 
 const ROW_BG = { certain: "bg-complication-certain-bg", suspected: "bg-complication-suspected-bg" };
@@ -20,31 +24,81 @@ const CELL = {
   suspected: "bg-complication-suspected-bg text-complication-suspected border-complication-suspected-border",
 };
 
-function Quotes({ quotes, onClick, c, kind }: { quotes: Quote[]; onClick?: (q: Quote, c: Complication) => void; c: Complication; kind: string }) {
+function Quotes({ quotes, onClick, c, kind, h }: {
+  quotes: Quote[]; onClick?: (q: Quote, c: Complication) => void; c: Complication; kind: string; h?: ReviewHandlers;
+}) {
   if (!quotes.length) return <span className="text-ink-muted">—</span>;
+  const canRemove = !!(h?.canReview && h.onRemoveCitation && c.status !== "rejected");
   return (
     <ul className="space-y-1">
       {quotes.map((q) => (
-        <li key={q.citation_id}>
+        <li key={q.citation_id} className="group flex items-start gap-1">
           <button type="button" onClick={() => onClick?.(q, c)} title={`${q.document_type} ${q.relative_time ?? ""}`}
             className="text-left underline decoration-dotted underline-offset-2 hover:decoration-solid" data-testid={`quote-${kind}`}>
-            „{q.text}“
+            {q.text}
           </button>
+          {canRemove && (
+            <button type="button" onClick={() => h!.onRemoveCitation!(c, q)} data-testid="remove-citation"
+              aria-label={`Odebrat citaci „${q.text}“ jako nerelevantní`} title="Odebrat citaci jako nerelevantní"
+              className="shrink-0 rounded px-1 leading-5 text-ink-muted opacity-60 hover:bg-white/70 hover:text-complication-certain hover:opacity-100 focus:opacity-100">
+              ×
+            </button>
+          )}
         </li>
       ))}
     </ul>
   );
 }
 
+/** AI citations the physician removed as irrelevant – struck through, can be restored. */
+function RemovedQuotes({ c, h }: { c: Complication; h: ReviewHandlers }) {
+  const removed = c.removed_quotes ?? [];
+  if (!removed.length || !h.canReview) return null;
+  return (
+    <details className="mt-1 text-xs text-ink-muted" data-testid="removed-quotes">
+      <summary className="cursor-pointer">Odebrané citace ({removed.length})</summary>
+      <ul className="mt-1 space-y-1">
+        {removed.map((q) => (
+          <li key={q.citation_id} className="flex flex-wrap items-center gap-2">
+            <s>{q.text}</s>
+            {h.onRestoreCitation && (
+              <button type="button" className="underline" onClick={() => h.onRestoreCitation!(c, q)}>Obnovit</button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+/** Only the Clavien–Dindo grade (no icons – confirmation has its own column). */
 export function GradeCell({ c }: { c: Complication }) {
   const tone = complicationTone(c);
   return (
-    <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-sm font-bold ${CELL[tone]}`} data-testid="grade-cell">
-      {tone === "certain" ? <IconWarning title="Komplikace" /> : null}
+    <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-sm font-bold ${CELL[tone]}`} data-testid="grade-cell">
       {gradeCellText(c)}
-      {isPhysicianConfirmed(c) && <IconVerified title="Potvrzeno lékařem" />}
     </span>
   );
+}
+
+/** "Potvrzeno lékařem": checkbox for the doctor (ticking it confirms), read-only mark for others. */
+export function ConfirmCell({ c, h }: { c: Complication; h: ReviewHandlers }) {
+  const confirmed = isPhysicianConfirmed(c);
+  if (h.canReview && c.status !== "rejected") {
+    return (
+      <label className={`inline-flex items-center gap-1.5 text-sm ${confirmed ? "font-semibold text-primary" : "cursor-pointer"}`} data-testid="confirm-cell"
+        title={confirmed ? "Potvrzeno lékařem (vrátit lze v menu ⋯)" : "Potvrdit komplikaci"}>
+        <input type="checkbox" className="h-4 w-4 accent-primary" checked={confirmed} disabled={confirmed}
+          aria-label="Potvrdit komplikaci" onChange={() => h.onConfirm(c)} />
+        {confirmed ? <><IconVerified title="Potvrzeno lékařem" /> Potvrzeno</> : <span className="text-ink-muted">Potvrdit</span>}
+      </label>
+    );
+  }
+  return confirmed ? (
+    <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary" data-testid="confirm-cell">
+      <IconVerified title="Potvrzeno lékařem" /> Potvrzeno
+    </span>
+  ) : <span className="text-ink-muted" data-testid="confirm-cell">—</span>;
 }
 
 function RowMenu({ c, h }: { c: Complication; h: ReviewHandlers }) {
@@ -76,7 +130,6 @@ export function ReviewButtons({ c, h }: { c: Complication; h: ReviewHandlers }) 
   if (!h.canReview || c.status !== "ai_suspected") return null;
   return (
     <span className="flex flex-wrap gap-2">
-      <Button variant="primary" onClick={() => h.onConfirm(c)}>Potvrdit</Button>
       <Button variant="danger" onClick={() => h.onReject(c)}>Zamítnout</Button>
     </span>
   );
@@ -92,9 +145,11 @@ export function ComplicationCard({ c, h, onQuoteClick }: { c: Complication; h: R
         <span className="rounded-md bg-surface px-2 py-0.5 text-sm font-bold">{dayLabel(c.day)}</span>
         <span className="flex items-center gap-1"><GradeCell c={c} /><RowMenu c={c} h={h} /></span>
       </header>
+      <div className="mb-2"><ConfirmCell c={c} h={h} /></div>
       <div className="space-y-2 text-sm">
-        <div><span className="text-xs font-bold uppercase text-ink-muted">Komplikace</span><Quotes quotes={c.complication_quotes} c={c} onClick={onQuoteClick} kind="complication" /></div>
-        <div><span className="text-xs font-bold uppercase text-ink-muted">Intervence</span><Quotes quotes={c.intervention_quotes} c={c} onClick={onQuoteClick} kind="intervention" /></div>
+        <div><span className="text-xs font-bold uppercase text-ink-muted">Komplikace</span><Quotes quotes={c.complication_quotes} c={c} onClick={onQuoteClick} kind="complication" h={h} /></div>
+        <div><span className="text-xs font-bold uppercase text-ink-muted">Intervence</span><Quotes quotes={c.intervention_quotes} c={c} onClick={onQuoteClick} kind="intervention" h={h} /></div>
+        <RemovedQuotes c={c} h={h} />
       </div>
       <div className="mt-3"><ReviewButtons c={c} h={h} /></div>
     </article>
@@ -106,10 +161,12 @@ export interface ComplicationsTableProps extends ReviewHandlers {
   onQuoteClick: (q: Quote, c: Complication) => void;
   onStartAnalysis?: () => void;
   startingAnalysis?: boolean;
+  /** Abstention and analysis warnings – for staff, not for patients. */
+  showAnalysisNotes?: boolean;
 }
 
 export function ComplicationsTable(props: ComplicationsTableProps) {
-  const { data, onQuoteClick, onStartAnalysis, startingAnalysis, ...h } = props;
+  const { data, onQuoteClick, onStartAnalysis, startingAnalysis, showAnalysisNotes, ...h } = props;
   const [showRejected, setShowRejected] = useState(false);
   const st = data.analysis.state;
 
@@ -147,7 +204,8 @@ export function ComplicationsTable(props: ComplicationsTableProps) {
               <th className="rounded-l-md px-3 py-2">Den</th>
               <th className="px-3 py-2">Komplikace <span className="font-normal text-ink-muted">(přesná citace)</span></th>
               <th className="px-3 py-2">Intervence <span className="font-normal text-ink-muted">(přesná citace)</span></th>
-              <th className="rounded-r-md px-3 py-2">Clavien–Dindo klasifikace</th>
+              <th className="px-3 py-2">Clavien–Dindo klasifikace</th>
+              <th className="rounded-r-md px-3 py-2">Potvrzeno lékařem</th>
             </tr>
           </thead>
           <tbody>
@@ -156,12 +214,16 @@ export function ComplicationsTable(props: ComplicationsTableProps) {
               return (
                 <tr key={c.id} className={ROW_BG[tone]} data-testid="complication-row" data-status={c.status} data-tone={tone}>
                   <td className="rounded-l-md px-3 py-2 align-top"><span className="rounded-md bg-surface px-2 py-0.5 font-bold">{dayLabel(c.day)}</span></td>
-                  <td className="px-3 py-2 align-top"><Quotes quotes={c.complication_quotes} c={c} onClick={onQuoteClick} kind="complication" /></td>
-                  <td className="px-3 py-2 align-top"><Quotes quotes={c.intervention_quotes} c={c} onClick={onQuoteClick} kind="intervention" /></td>
-                  <td className="rounded-r-md px-3 py-2 align-top">
+                  <td className="px-3 py-2 align-top">
+                    <Quotes quotes={c.complication_quotes} c={c} onClick={onQuoteClick} kind="complication" h={h} />
+                    <RemovedQuotes c={c} h={h} />
+                  </td>
+                  <td className="px-3 py-2 align-top"><Quotes quotes={c.intervention_quotes} c={c} onClick={onQuoteClick} kind="intervention" h={h} /></td>
+                  <td className="px-3 py-2 align-top">
                     <div className="flex flex-wrap items-center gap-2"><GradeCell c={c} /><RowMenu c={c} h={h} /></div>
                     <div className="mt-2"><ReviewButtons c={c} h={h} /></div>
                   </td>
+                  <td className="rounded-r-md px-3 py-2 align-top"><ConfirmCell c={c} h={h} /></td>
                 </tr>
               );
             })}
@@ -178,7 +240,10 @@ export function ComplicationsTable(props: ComplicationsTableProps) {
     <Card className="p-3 md:p-4" aria-label="Upozornění – komplikace">
       <div className="flex items-start gap-3">
         <span className="mt-1 text-complication-certain"><IconWarning width="1.8em" height="1.8em" title="Upozornění" /></span>
-        <div className="min-w-0 flex-1">{body}</div>
+        <div className="min-w-0 flex-1">
+          {showAnalysisNotes && st === "done" && <AnalysisNotes analysis={data.analysis} />}
+          {body}
+        </div>
       </div>
       {data.rejected.length > 0 && (
         <div className="mt-3 border-t border-surface-border pt-2">

@@ -34,7 +34,7 @@ test("doctor: search → star → detail → quote → highlight → confirm", a
     ? container.locator('[data-testid=complication-card][data-status=ai_suspected]')
     : container.locator('[data-testid=complication-row][data-status=ai_suspected]');
   await expect(suspected).toHaveCount(1);
-  await suspected.getByRole("button", { name: "Potvrdit" }).click();
+  await suspected.getByRole("checkbox", { name: "Potvrdit komplikaci" }).click();
   await expect(container.locator('[data-status=confirmed]')).toHaveCount(1);
   await expect(page.getByText("Komplikace potvrzena")).toBeVisible();
   await expect(page.getByTestId("overall-grade")).toHaveText("Clavien–Dindo: IIIb");
@@ -59,5 +59,5 @@ test("patient sees only own confirmed results", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Jana Nováková" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Pacienti" })).toHaveCount(0);
   await expect(page.locator("[data-status=confirmed]:visible").first()).toBeVisible();
-  await expect(page.getByRole("button", { name: "Potvrdit" })).toHaveCount(0);
+  await expect(page.getByRole("checkbox", { name: "Potvrdit komplikaci" })).toHaveCount(0);
 });

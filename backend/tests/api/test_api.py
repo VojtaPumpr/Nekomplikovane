@@ -108,6 +108,9 @@ def test_complications_table(client, doctor):
     eid = enc_of(client, doctor, "pat-04")
     r = client.get(f"{API}/encounters/{eid}/complications", headers=doctor).json()
     assert r["analysis"]["state"] == "done"
+    a = r["analysis"]
+    assert {w["code"] for w in a["warning_details"]} == set(a["warnings"])
+    assert all(w["severity"] in ("info", "warning", "critical") and w["message"] for w in a["warning_details"])
     rows = r["complications"]
     assert [x["day"] for x in rows] == [2, 6]  # sorted by day
     assert rows[0]["status"] == "ai_certain" and rows[0]["grade"] == "II"
@@ -188,6 +191,36 @@ def test_review_flow_versions_and_audit(client, doctor, container):
     provs = [r for r in container.fhir.search("Provenance") if any(obs_id in t["reference"] for t in r["target"])]
     assert len(provs) >= 5  # AI + 4 physician actions
     assert client.post(f"{API}/complications/neexistuje.C9/confirm", headers=doctor).status_code == 404
+
+
+def test_remove_and_restore_citation(client, doctor, staff, container):
+    eid = enc_of(client, doctor, "pat-02")
+    comp = client.get(f"{API}/encounters/{eid}/complications", headers=doctor).json()["complications"][0]
+    cid, q = comp["id"], (comp["complication_quotes"] + comp["intervention_quotes"])[0]
+    url = f"{API}/complications/{cid}/citations/{q['citation_id']}"
+    assert client.post(f"{url}/remove", headers=staff).status_code == 403
+    assert client.post(f"{API}/complications/{cid}/citations/cit-neexistuje/remove", headers=doctor).status_code == 404
+
+    r = client.post(f"{url}/remove", headers=doctor, json={"reason_text": "jiná událost"}).json()
+    shown = [x["citation_id"] for x in r["complication_quotes"] + r["intervention_quotes"]]
+    assert q["citation_id"] not in shown and [x["citation_id"] for x in r["removed_quotes"]] == [q["citation_id"]]
+    assert r["status"] == comp["status"]  # removing a citation does not change the grade decision
+    assert r["history"][-1]["action"] == "remove_citation" and q["text"] in r["history"][-1]["detail"]
+    # stored with its position in the original text -> applies to later re-analyses as well
+    rec = container.app.list_review_actions(complication_id=cid)[-1]
+    assert (rec["document_id"], rec["start"], rec["end"]) == (q["document_id"], q["start"], q["end"])
+    assert ("Encounter" not in eid) and (q["document_id"], q["start"], q["end"]) in container.results.removed_spans(eid)
+    # the highlight disappears from the document
+    doc = client.get(f"{API}/encounters/{eid}/documents/{q['document_id']}", headers=doctor).json()
+    assert q["citation_id"] not in [h["citation_id"] for h in doc["highlights"]]
+
+    r = client.post(f"{url}/restore", headers=doctor).json()
+    assert q["citation_id"] in [x["citation_id"] for x in r["complication_quotes"] + r["intervention_quotes"]]
+    assert r["removed_quotes"] == []
+    # undo of a removal works like any other action
+    client.post(f"{url}/remove", headers=doctor)
+    r = client.post(f"{API}/complications/{cid}/undo", headers=doctor).json()
+    assert r["removed_quotes"] == [] and r["status"] == comp["status"]
 
 
 def test_reject_requires_reason(client, doctor):
@@ -278,3 +311,16 @@ def test_openapi_has_schemas(client):
     spec = client.get("/openapi.json").json()
     assert "Complication" in spec["components"]["schemas"]
     assert "/api/v1/encounters/{encounter_id}/timeline" in spec["paths"]
+
+
+def test_erecept_item_opens_its_source_record(client, doctor):
+    eid = enc_of(client, doctor, "pat-01")
+    meds = client.get(f"{API}/encounters/{eid}/medication", headers=doctor).json()["items"]
+    rx = [m for m in meds if m["source"] == "eRecept"]
+    assert rx and all(m["quote"] for m in rx)  # every eRecept item links to its RCP.Lek record
+    q = rx[0]["quote"]
+    assert q["document_type"] == "RCP.Lek" and q["text"] == f"LekNazev: {rx[0]['name']}"
+    doc = client.get(f"{API}/encounters/{eid}/documents/{q['document_id']}", headers=doctor).json()
+    assert doc["document_type"] == "RCP.Lek" and doc["document_type_label"] == "eRecept"
+    assert doc["text"][q["start"]:q["end"]] == q["text"]  # exact position in the record
+    assert "ATC: " in doc["text"] and "Davkovani: " in doc["text"]

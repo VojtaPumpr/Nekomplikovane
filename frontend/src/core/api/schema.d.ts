@@ -487,8 +487,30 @@ export interface components {
             grade: string | null;
             /** Confidence Level */
             confidence_level: string | null;
-            /** Warnings */
+            /**
+             * Grade Candidates
+             * @description possible grades when the grade is not assigned (abstention)
+             */
+            grade_candidates: string[];
+            /**
+             * Warnings
+             * @description warning codes
+             */
             warnings: string[];
+            /** Warning Details */
+            warning_details: components["schemas"]["AnalysisWarningInfo"][];
+        };
+        /** AnalysisWarningInfo */
+        AnalysisWarningInfo: {
+            /** Code */
+            code: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "info" | "warning" | "critical";
+            /** Message */
+            message: string;
         };
         /** AnalysisJob */
         AnalysisJob: {
@@ -536,6 +558,11 @@ export interface components {
             complication_quotes: components["schemas"]["Quote"][];
             /** Intervention Quotes */
             intervention_quotes: components["schemas"]["Quote"][];
+            /**
+             * Removed Quotes
+             * @description AI citations the physician removed as irrelevant (kept for audit / restore)
+             */
+            removed_quotes: components["schemas"]["Quote"][];
             /** Ai Grade Candidates */
             ai_grade_candidates: string[];
             /**
@@ -690,7 +717,7 @@ export interface components {
              * Action
              * @enum {string}
              */
-            action: "ai_proposal" | "confirm" | "reject" | "regrade" | "undo";
+            action: "ai_proposal" | "confirm" | "reject" | "regrade" | "undo" | "remove_citation" | "restore_citation";
             /** Grade */
             grade: string | null;
             /** Reason Code */
@@ -956,6 +983,14 @@ export interface components {
             end: number;
         };
         /** RegradeRequest */
+        /** CitationReviewRequest */
+        CitationReviewRequest: {
+            /**
+             * Reason Text
+             * @description optional note why the citation is not relevant
+             */
+            reason_text?: string | null;
+        };
         RegradeRequest: {
             /**
              * Grade

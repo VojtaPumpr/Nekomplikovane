@@ -179,25 +179,32 @@ def _complication_result(
         if cit.id not in seen:
             seen.add(cit.id)
             comp_quotes.append(CitedText(citation_id=cit.id, text=cit.quote))
-    treatments = []
+    # The same treatment is often cited from every daily note (copy-forwarded text):
+    # one entry per (type, anesthesia, verified) with all its citations, first detail kept.
+    treatments: list[TreatmentResult] = []
+    merged: dict[tuple[str, str, bool], TreatmentResult] = {}
     interv_quotes = []
     for t in rep.treatments:
         ids = []
+        cit = None
         if t.quote is not None:
             cit = registry.add(t.quote)
             ids.append(cit.id)
-            if cit.id not in seen and t.raw.type in INTERVENTION_TYPES:
-                seen.add(cit.id)
-                interv_quotes.append(CitedText(citation_id=cit.id, text=cit.quote))
-        treatments.append(
-            TreatmentResult(
-                type=t.raw.type,
-                detail=t.raw.detail,
-                anesthesia=t.raw.anesthesia,
-                citation_ids=ids,
-                verified=t.quote is not None,
-            )
+        key = (t.raw.type, t.raw.anesthesia, t.quote is not None)
+        if key in merged:
+            merged[key].citation_ids.extend(i for i in ids if i not in merged[key].citation_ids)
+            continue
+        if cit is not None and cit.id not in seen and t.raw.type in INTERVENTION_TYPES:
+            seen.add(cit.id)
+            interv_quotes.append(CitedText(citation_id=cit.id, text=cit.quote))
+        merged[key] = TreatmentResult(
+            type=t.raw.type,
+            detail=t.raw.detail,
+            anesthesia=t.raw.anesthesia,
+            citation_ids=ids,
+            verified=t.quote is not None,
         )
+        treatments.append(merged[key])
     organ_ids = [registry.add(q).id for q in rep.organ_evidence]
     all_ids = [c.citation_id for c in comp_quotes] + [i for t in treatments for i in t.citation_ids] + organ_ids
     return ComplicationResult(
@@ -245,10 +252,13 @@ def aggregate(runs: list[RunResult], prepared: PreparedCase, cfg: dict) -> tuple
 
     # --- documentation warnings
     if prepared.empty_in_window:
+        always_empty = set((cfg.get("documents") or {}).get("always_empty_types") or [])
+        only_structural = all(d.doc_type in always_empty for d in prepared.empty_in_window)
         warnings.append(
             AnalysisWarning(
                 code="INCOMPLETE_DOCUMENTATION",
-                severity="warning",
+                # metadata-only records are empty in every case: info, must not lower confidence
+                severity="info" if only_structural else "warning",
                 message=f"V okně případu je {len(prepared.empty_in_window)} dokumentů bez textu (např. "
                 + ", ".join(sorted({d.doc_type for d in prepared.empty_in_window})[:4])
                 + ").",
@@ -323,6 +333,8 @@ def aggregate(runs: list[RunResult], prepared: PreparedCase, cfg: dict) -> tuple
                 msg = {
                     "ANESTHESIA_UNKNOWN": "U zákroku není uveden typ anestezie",
                     "ORGAN_COUNT_UNKNOWN": "Pobyt na JIP bez jasného počtu selhávajících orgánů",
+                    "ICU_WITHOUT_ORGAN_DYSFUNCTION": "Pobyt na JIP bez doloženého selhání orgánu – do stupně IV "
+                    "nezapočten (monitorace po výkonu?), zkontrolujte",
                 }.get(flag, flag)
                 warnings.append(
                     AnalysisWarning(

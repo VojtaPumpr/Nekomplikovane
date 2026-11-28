@@ -9,8 +9,8 @@ import { comp, day } from "./fixtures";
 describe("grades", () => {
   it("formats the CDC cell", () => {
     expect(gradeCellText(comp())).toBe("I");
-    expect(gradeCellText(comp({ status: "ai_suspected", certainty: "suspected", grade: null, grade_candidates: ["II"] }))).toBe("Suspektní komplikace (II)");
-    expect(gradeCellText(comp({ status: "ai_suspected", certainty: "suspected", grade: null, grade_candidates: ["IIIa", "IIIb"] }))).toBe("Suspektní komplikace (IIIa/IIIb)");
+    expect(gradeCellText(comp({ status: "ai_suspected", certainty: "suspected", grade: null, grade_candidates: ["II"] }))).toBe("susp. II");
+    expect(gradeCellText(comp({ status: "ai_suspected", certainty: "suspected", grade: null, grade_candidates: ["IIIa", "IIIb"] }))).toBe("susp. IIIa/IIIb");
     expect(gradeCellText(comp({ status: "regraded", grade: "IIIb", grade_candidates: ["IIIb"] }))).toBe("IIIb");
   });
   it("tones and labels", () => {
@@ -67,17 +67,40 @@ describe("highlights", () => {
 });
 
 describe("medication grouping", () => {
-  it("orders phases/categories and marks monitored empty groups", () => {
+  it("orders phases/categories and lists only categories with records", () => {
     const phases = groupMedication([
       { id: "1", name: "cefazolin", dose: "", phase: "perioperative", category: "antibiotic", atc: "J01DB04", atc_is_guess: true, source: "text", day: 0, quote: null },
       { id: "2", name: "Controloc", dose: "", phase: "preoperative", category: "other", atc: null, atc_is_guess: false, source: "text", day: -3, quote: null },
     ], true);
     expect(phases.map((p) => p.phase)).toEqual(["preoperative", "perioperative", "postoperative", "discharge"]);
     const peri = phases[1].groups;
-    expect(peri[1].label).toBe("Antibiotika");
-    expect(peri[1].items).toHaveLength(1);
-    expect(peri[0].notRecorded).toBe(true); // chemotherapy -> "nezaznamenáno"
+    expect(peri.map((g) => g.label)).toEqual(["Antibiotika"]); // empty monitored categories are not listed
+    expect(peri[0].items).toHaveLength(1);
+    expect(phases[2].groups).toEqual([]); // phase without medication
     expect(phases[0].groups.some((g) => g.category === "other")).toBe(false); // monitored only
     expect(groupMedication([], false)[0].groups.some((g) => g.category === "other")).toBe(false); // empty "other" hidden
+  });
+});
+
+import { gradeCandidatesText, isAbstention, visibleWarnings } from "@/core/domain/analysis";
+
+describe("analysis notes", () => {
+  it("detects abstention and formats candidates", () => {
+    expect(isAbstention({ state: "done", grade: "not_assigned" })).toBe(true);
+    expect(isAbstention({ state: "done", grade: "II" })).toBe(false);
+    expect(gradeCandidatesText(["none", "I", "II"])).toBe("bez komplikací / I / II");
+  });
+
+  it("keeps only warnings for the doctor, critical first, without duplicates", () => {
+    const w = visibleWarnings({
+      warning_details: [
+        { code: "INCOMPLETE_DOCUMENTATION", severity: "info", message: "a" },
+        { code: "ICU_WITHOUT_ORGAN_DYSFUNCTION", severity: "warning", message: "b" },
+        { code: "RUN_DISAGREEMENT", severity: "warning", message: "c" },
+        { code: "CITATION_NOT_FOUND", severity: "critical", message: "d" },
+        { code: "ICU_WITHOUT_ORGAN_DYSFUNCTION", severity: "warning", message: "b" },
+      ],
+    });
+    expect(w.map((x) => x.message)).toEqual(["d", "b"]);
   });
 });

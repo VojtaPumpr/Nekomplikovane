@@ -1,0 +1,4 @@
+# cause: A model | B citace | C pravidla | D agregace | E label | F data
+priority;case_id;gold;pred;candidates;confidence_level;n_complications;warnings;error;result_json;cause;note;proposed_fix
+0_not_assigned;SYN-0329;none;not_assigned;none/I/II;low;1;INCOMPLETE_DOCUMENTATION,RUN_DISAGREEMENT;;results/SYN-0329.json;;;
+4_off_by_1;SYN-0361;I;II;II;high;1;INCOMPLETE_DOCUMENTATION;;results/SYN-0361.json;;;

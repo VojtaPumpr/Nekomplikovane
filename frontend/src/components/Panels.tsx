@@ -12,7 +12,7 @@ export function MedicationTeaser({ onOpen }: { onOpen: () => void }) {
         <span className="text-primary"><IconPill width="1.8em" height="1.8em" /></span>
         <span className="flex-1">
           <span className="block text-lg font-bold text-primary">Farmakoterapie</span>
-          <span className="block text-sm text-ink-muted">Předoperační, perioperační a pooperační léčba (chemoterapie, ATB, antiagregancia, antikoagulancia, trombolytika a analgetika), alergie a nežádoucí účinky.</span>
+          <span className="block text-sm text-ink-muted">Předoperační, perioperační a pooperační léčba (chemoterapie, ATB, antiagregancia, antikoagulancia, trombolytika a analgetika) a alergie.</span>
         </span>
         <IconArrowRight />
       </button>

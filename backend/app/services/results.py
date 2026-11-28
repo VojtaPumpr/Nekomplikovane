@@ -12,6 +12,12 @@ from ..api import schemas as s
 from .clinical import ClinicalService, doc_type_label
 
 VISIBLE_FOR_PATIENT = {"confirmed", "regraded"}
+# physician feedback on single citations (does not change the complication's status)
+CITATION_ACTIONS = {"remove_citation", "restore_citation"}
+
+
+def res_encounter(res: AnalysisResult) -> str:
+    return (res.encounter_id or "").removeprefix("Encounter/")
 
 
 def complication_key(analysis_id: str, cid: str) -> str:
@@ -68,7 +74,11 @@ class ResultsService:
             prompt=res.version.prompt,
             grade=res.grade,
             confidence_level=res.confidence.level,
+            grade_candidates=list(res.candidates) if res.grade == "not_assigned" else [],
             warnings=sorted({w.code for w in res.warnings}),
+            warning_details=[
+                s.AnalysisWarningInfo(code=w.code, severity=w.severity, message=w.message) for w in res.warnings
+            ],
         )
 
     # ---- quotes
@@ -99,6 +109,31 @@ class ResultsService:
                 stack.append(a)
         return actions, stack
 
+    def removed_spans(self, eid: str) -> dict[tuple[str, int, int], dict]:
+        """Citation spans the physician removed in this hospitalization: ``(document_id, start, end)`` → action.
+
+        Keyed by the position in the original text (not by analysis), so a removal also applies to
+        a later re-analysis that cites the same words. Undo and restore are respected.
+        """
+        stacks: dict[str, list[dict]] = {}
+        for a in self.app.list_review_actions(encounter_id=eid):
+            st = stacks.setdefault(a["complication_id"], [])
+            if a["action"] == "undo":
+                if st:
+                    st.pop()
+            else:
+                st.append(a)
+        spans: dict[tuple[str, int, int], dict] = {}
+        for a in sorted((a for st in stacks.values() for a in st), key=lambda a: a["created_at"]):
+            if a["action"] not in CITATION_ACTIONS or a.get("document_id") is None:
+                continue
+            span = (a["document_id"], int(a["start"]), int(a["end"]))
+            if a["action"] == "remove_citation":
+                spans[span] = a
+            else:
+                spans.pop(span, None)
+        return spans
+
     def complication_view(self, res: AnalysisResult, comp: AiComplication, case: CaseInput) -> s.Complication:
         key = complication_key(res.analysis_id, comp.id)
         actions, stack = self._effective_actions(key)
@@ -106,8 +141,9 @@ class ResultsService:
         grade = comp.grade_candidates[0] if comp.certainty == "certain" and len(comp.grade_candidates) == 1 else None
         candidates = list(comp.grade_candidates)
         certainty = comp.certainty
-        if stack:
-            last = stack[-1]
+        grade_stack = [a for a in stack if a["action"] not in CITATION_ACTIONS]
+        if grade_stack:
+            last = grade_stack[-1]
             if last["action"] == "confirm":
                 status, grade = "confirmed", last.get("grade") or max_grade(comp.grade_candidates)
                 candidates, certainty = [grade], "certain"
@@ -134,17 +170,36 @@ class ResultsService:
                 s.HistoryEntry(
                     at=a["created_at"], actor=users[a["user_id"]], action=a["action"], grade=a.get("grade"),
                     reason_code=a.get("reason_code"), reason_text=a.get("reason_text"),
+                    detail=f"citace „{a['quote_text']}“" if a.get("quote_text") else None,
                 )
             )
         can_undo = bool(stack) and datetime.now(timezone.utc) - _parse_ts(stack[-1]["created_at"]) <= self.undo_window
         cit = {c.id: c for c in res.citations}
+        removed = self.removed_spans(res_encounter(res))
+        removed_quotes: list[s.Quote] = []
+
+        def kept(items) -> list[s.Quote]:
+            out = []
+            for q in (self.quote(case, cit.get(x.citation_id)) for x in items):
+                if q is None:
+                    continue
+                if (q.document_id, q.start, q.end) in removed:
+                    if all(r.citation_id != q.citation_id for r in removed_quotes):
+                        removed_quotes.append(q)
+                else:
+                    out.append(q)
+            return out
+
+        complication_quotes = kept(comp.complication_quotes)
+        intervention_quotes = kept(comp.intervention_quotes)
         return s.Complication(
             id=key,
             analysis_id=res.analysis_id,
             day=comp.onset_day,
             description=comp.description,
-            complication_quotes=[q for q in (self.quote(case, cit.get(x.citation_id)) for x in comp.complication_quotes) if q],
-            intervention_quotes=[q for q in (self.quote(case, cit.get(x.citation_id)) for x in comp.intervention_quotes) if q],
+            complication_quotes=complication_quotes,
+            intervention_quotes=intervention_quotes,
+            removed_quotes=removed_quotes,
             ai_grade_candidates=list(comp.grade_candidates),
             grade=grade,
             grade_candidates=candidates,
@@ -168,6 +223,7 @@ class ResultsService:
             rejected = []
             for v in active:
                 v.history = []
+                v.removed_quotes = []
         active.sort(key=lambda v: (v.day, v.id))
         return active, rejected
 
@@ -303,7 +359,9 @@ class ResultsService:
         if case is None:
             return None
         doc = next((d for d in case.documents if d.id.split("/", 1)[1] == document_id), None)
-        return self.document_view(eid, doc, self.highlights(eid, role)) if doc else None
+        if doc is None:
+            return self.erecept_view(eid, case, document_id)
+        return self.document_view(eid, doc, self.highlights(eid, role))
 
     def operation(self, eid: str, role: str) -> s.OperationView | None:
         case = self.clinical.case(eid)
@@ -327,6 +385,37 @@ class ResultsService:
             ]
         return view
 
+    # ---- eRecept (structured RCP.Lek records, no document text)
+    def erecept_quote(self, case: CaseInput, item_id: str) -> s.Quote | None:
+        """``med-rx-<i>`` (i-th MedicationRequest of the case) -> a quote of its LekNazev line in the record."""
+        if not item_id.startswith("med-rx-"):
+            return None
+        try:
+            order = case.medications[int(item_id.removeprefix("med-rx-")) - 1]
+        except (ValueError, IndexError):
+            return None
+        span = order.name_span()
+        text = order.record_text()
+        if span is None or not text:
+            return None
+        return s.Quote(
+            citation_id=f"rx-{order.id.split('/', 1)[1]}", text=text[span[0]:span[1]],
+            document_id=order.id.split("/", 1)[1], document_type="RCP.Lek",
+            day=order.rel_time.day if order.rel_time else None,
+            relative_time=order.rel_time.display() if order.rel_time else None, start=span[0], end=span[1],
+        )
+
+    def erecept_view(self, eid: str, case: CaseInput, document_id: str) -> s.DocumentView | None:
+        order = next((m for m in case.medications if m.id.split("/", 1)[1] == document_id), None)
+        if order is None:
+            return None
+        return s.DocumentView(
+            id=document_id, encounter_id=eid, document_type="RCP.Lek", document_type_label=doc_type_label("RCP.Lek"),
+            relative_time=order.rel_time.display() if order.rel_time else None,
+            day=order.rel_time.day if order.rel_time else None, text=order.record_text(),
+            note=None, highlights=[],
+        )
+
     def medication(self, eid: str) -> s.MedicationResponse | None:
         from cdc_harness.medication.extract import medication_from_orders
 
@@ -337,7 +426,8 @@ class ResultsService:
         state = self.analysis_info(eid).state
         if res is None or res.medication is None:
             items = [
-                s.MedicationEntry(**m.model_dump(exclude={"citation_id"}), quote=None) for m in medication_from_orders(case)
+                s.MedicationEntry(**m.model_dump(exclude={"citation_id"}), quote=self.erecept_quote(case, m.id))
+                for m in medication_from_orders(case)
             ]
             return s.MedicationResponse(encounter_id=eid, analysis_state=state, items=items, allergies=[], adverse_effects=[])
         cit = {c.id: c for c in res.citations}
@@ -345,7 +435,10 @@ class ResultsService:
             encounter_id=eid,
             analysis_state=state,
             items=[
-                s.MedicationEntry(**m.model_dump(exclude={"citation_id"}), quote=self.quote(case, cit.get(m.citation_id)))
+                s.MedicationEntry(
+                    **m.model_dump(exclude={"citation_id"}),
+                    quote=self.erecept_quote(case, m.id) if m.source == "eRecept" else self.quote(case, cit.get(m.citation_id)),
+                )
                 for m in res.medication.items
             ],
             allergies=[

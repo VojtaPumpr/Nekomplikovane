@@ -1513,12 +1513,28 @@
             ],
             "title": "Confidence Level"
           },
+          "grade_candidates": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Grade Candidates",
+            "description": "possible grades when the grade is not assigned (abstention)"
+          },
           "warnings": {
             "items": {
               "type": "string"
             },
             "type": "array",
-            "title": "Warnings"
+            "title": "Warnings",
+            "description": "warning codes"
+          },
+          "warning_details": {
+            "items": {
+              "$ref": "#/components/schemas/AnalysisWarningInfo"
+            },
+            "type": "array",
+            "title": "Warning Details"
           }
         },
         "type": "object",
@@ -1639,6 +1655,34 @@
         "type": "object",
         "title": "AnalysisRequest"
       },
+      "AnalysisWarningInfo": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "title": "Severity"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "severity",
+          "message"
+        ],
+        "title": "AnalysisWarningInfo"
+      },
       "Body_upload_api_v1_imports_post": {
         "properties": {
           "files": {
@@ -1655,6 +1699,24 @@
           "files"
         ],
         "title": "Body_upload_api_v1_imports_post"
+      },
+      "CitationReviewRequest": {
+        "properties": {
+          "reason_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Text",
+            "description": "optional note why the citation is not relevant"
+          }
+        },
+        "type": "object",
+        "title": "CitationReviewRequest"
       },
       "Complication": {
         "properties": {
@@ -1687,6 +1749,14 @@
             },
             "type": "array",
             "title": "Intervention Quotes"
+          },
+          "removed_quotes": {
+            "items": {
+              "$ref": "#/components/schemas/Quote"
+            },
+            "type": "array",
+            "title": "Removed Quotes",
+            "description": "AI citations the physician removed as irrelevant (kept for audit / restore)"
           },
           "ai_grade_candidates": {
             "items": {
@@ -2144,7 +2214,9 @@
               "confirm",
               "reject",
               "regrade",
-              "undo"
+              "undo",
+              "remove_citation",
+              "restore_citation"
             ],
             "title": "Action"
           },
