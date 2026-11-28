@@ -135,8 +135,8 @@ index-train:
 # Ladí se na DEV sadě (eval/dev_cases.txt, 50 případů z trainu). Test (151) jen jednou na konci: FINAL=1.
 TS := $(shell date +%Y%m%d_%H%M)
 DEV_CASES_FILE := eval/dev_cases.txt
-DEV_CASES = $(shell grep -v '^\#' $(DEV_CASES_FILE) | sed 's/ .*//' | paste -sd, -)
-SMOKE_CASES = $(shell grep -v '^\#' $(DEV_CASES_FILE) | sed 's/ .*//' | awk 'NR%5==1' | paste -sd, -)
+DEV_CASES = $(shell grep -v '^[#]' $(DEV_CASES_FILE) | sed 's/ .*//' | paste -sd, -)
+SMOKE_CASES = $(shell grep -v '^[#]' $(DEV_CASES_FILE) | sed 's/ .*//' | awk 'NR%5==1' | paste -sd, -)
 NAME ?= run
 PREV ?=
 WORKERS ?= 2
