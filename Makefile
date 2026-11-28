@@ -1,5 +1,6 @@
 PYTHON ?= python3
-export PYTHONPATH := src:backend
+ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
+export PYTHONPATH := $(ROOT)/src:$(ROOT)/backend
 CDC := $(PYTHON) -m cdc_harness
 
 .PHONY: all parse build validate load stats spec test test-parser test-backend test-frontend test-iris test-e2e \
