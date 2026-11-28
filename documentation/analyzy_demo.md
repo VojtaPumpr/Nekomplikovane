@@ -55,26 +55,45 @@ chmod 600 ~/api_keys/cuni_litellm
 export LLM_API_KEY="$(cat ~/api_keys/cuni_litellm)"  # jen v terminálu, kde pouštíš analýzu
 ```
 
-`make analyze-demo` předá klíč jen jednorázovému kontejneru s analýzou (`-e LLM_API_KEY` – hodnota
-není v příkazové řádce, v `.env` ani v image) a kontejner po doběhnutí zanikne. Běžící aplikace
-(`make up-iris`) klíč nemá, takže tlačítko „Spustit analýzu“ v ní model nevolá. `LLM_BASE_URL`
-a `LLM_MODEL` zůstávají v `.env` (nejsou tajné). Po skončení terminál zavři, nebo `unset LLM_API_KEY`.
+### Few-shot přes IRIS Vector Search (jednou)
+
+Analýza používá few-shot: k analyzovanému případu se z IRIS vyhledají nejpodobnější označené případy
+z train splitu a vloží se do promptu jako příklady (cílí na vzácné stupně IVa/IVb). Postup odpovídá
+tutoriálu InterSystems *FHIR AI Hackathon Kit – 4.1 Vector Search*: tabulka se sloupcem
+`VECTOR(DOUBLE, 1024)` (`cdc.FewShotCase`), vkládání přes `TO_VECTOR(?)`, hledání
+`ORDER BY VECTOR_COSINE(Embedding, TO_VECTOR(?, DOUBLE)) DESC`, ovladač `intersystems-irispython`.
+Embeddingy se počítají lokálně (`sentence-transformers`, `intfloat/multilingual-e5-large` – česky),
+tutoriál tuto lokální variantu uvádí jako alternativu k OpenAI embeddingům; data tak neopouštějí počítač.
+
+```
+source .venv/bin/activate
+pip install sentence-transformers      # jednou; stáhne torch, model ~2 GB při prvním použití
+make index-train-iris                  # 349 train případů → IRIS (nějakých 5–20 min na CPU)
+```
+
+Index obsahuje jen train split a analyzovaný případ se z příkladů vždy vylučuje (žádný únik labelu).
+`make analyze-demo` bez indexu skončí s návodem; bez few-shot: `make analyze-demo NO_FEW_SHOT=1`.
+
+### Analýza
+
+Analýza i export běží na hostiteli v `.venv` (stejně jako evaluace): klíč je jen v proměnné
+terminálu, běžící aplikace (`make up-iris`) ho nemá, takže tlačítko „Spustit analýzu“ v ní model
+nevolá. `LLM_BASE_URL` a `LLM_MODEL` zůstávají v `.env` (nejsou tajné). Po skončení terminál zavři,
+nebo `unset LLM_API_KEY`.
 
 ```
 make analyze-demo LIMIT=5      # zkouška na 5 pacientech → zkontroluj v aplikaci
 make analyze-demo              # zbytek výběru
 ```
 
-- Běží v kontejneru backendu (`scripts/seed_test_analyses.py --real-llm --skip-existing --cases …`),
-  výsledky se ukládají do IRIS průběžně, hned jak je hotový pacient.
+- Běží `scripts/seed_test_analyses.py --real-llm --skip-existing --require-few-shot --cases …`
+  nad IRIS (`STORAGE_BACKEND=iris`), výsledky se ukládají průběžně, hned jak je hotový pacient.
 - **Přerušení (Ctrl+C, výpadek)**: stačí `make analyze-demo` znovu – hotoví pacienti se přeskočí.
 - Paralelní pacienti: `ANALYZE_WORKERS=2` (výchozí); každý pacient = 5 běhů extrakce + medikace.
 - Odhad z dosavadních logů (`runs/llm_logs/calls.jsonl`): ~5–6 volání na pacienta, ~25 s
   a ~12 tis. vstupních / ~1,7 tis. výstupních tokenů na volání → 100 pacientů ≈ 550 volání,
   řádově 1–3 hodiny podle limitů serveru.
-- Kontejner nemá připojené žádné složky vývojáře (soubory s právy `600` by v něm nemusely být
-  čitelné): výběr dostane na stdin, export posílá na stdout. Logy volání (celé prompty) proto
-  zůstávají jen v kontejneru a s ním zaniknou – výsledky jsou v IRIS.
+- Logy volání (celé prompty) jsou v `runs/llm_logs/` – nejsou v gitu a na server se nekopírují.
 
 ## 2. Export
 
@@ -87,7 +106,8 @@ textu každého citovaného dokumentu.
 
 ## 3. Server – import (klíč není potřeba)
 
-Na serveru musí být nahraný **stejný** demo dataset (`make build-demo` ze stejného `dataset_demo/`).
+Import běží v kontejneru backendu (soubor dostane na stdin – bind mount souborů s právy `600`
+v kontejneru nefunguje). Na serveru musí být nahraný **stejný** demo dataset (`make build-demo` ze stejného `dataset_demo/`).
 
 ```
 scp runs/export/analyzy.json vps:mezi-radky/runs/export/analyzy.json
