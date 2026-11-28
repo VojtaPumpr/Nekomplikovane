@@ -4,6 +4,8 @@ The LLM returns ``segment_id`` + a verbatim quote. The harness finds the quote i
 original text and returns offsets; the LLM never computes positions.
 Order: exact -> normalized (whitespace, case) -> fuzzy (rapidfuzz partial ratio),
 first in the cited line, then in neighbouring lines (±N, line-wrap tolerance).
+If that fails (the model often gets the line number wrong), the quote is searched in the
+whole cited document, exact/normalized only (no fuzzy), nearest line to the cited one first.
 """
 
 from __future__ import annotations
@@ -105,6 +107,26 @@ def _match_in_segment(seg: Segment, quote: str, fuzzy_threshold: float) -> tuple
     return start, end, MATCH_FUZZY
 
 
+_SEG_ID = re.compile(r"^(D\d+):L(\d+)$")
+
+
+def _match_in_document(prepared: PreparedCase, segment_id: str, quote: str) -> tuple[Segment, tuple[int, int, str]] | None:
+    """Fallback: exact/normalized match anywhere in the cited document, nearest line first."""
+    m = _SEG_ID.match(segment_id)
+    if m is None:
+        return None
+    doc_key, line_no = m.group(1), int(m.group(2))
+    segs = sorted(
+        (s for s in prepared.segments.values() if s.doc_key == doc_key),
+        key=lambda s: (abs(s.line_no - line_no), s.line_no),
+    )
+    for cand in segs:
+        found = _match_in_segment(cand, quote, fuzzy_threshold=101)  # >100 = fuzzy disabled
+        if found is not None and found[2] in (MATCH_EXACT, MATCH_NORMALIZED):
+            return cand, found
+    return None
+
+
 def verify_quote(
     prepared: PreparedCase,
     segment_id: str | None,
@@ -115,23 +137,25 @@ def verify_quote(
     """Locate ``quote`` in segment ``segment_id`` (or neighbours); None if not verifiable."""
     if not segment_id or not quote:
         return None
-    seg = prepared.segments.get(segment_id.strip().strip("[]"))
-    if seg is None:
-        return None
+    sid = segment_id.strip().strip("[]")
     q = clean_quote(quote)
     if not q:
         return None
-    candidates = [seg] + prepared.neighbors(seg.segment_id, neighbor_lines)
     best: tuple[Segment, tuple[int, int, str]] | None = None
-    rank = {MATCH_EXACT: 0, MATCH_NORMALIZED: 1, MATCH_FUZZY: 2}
-    for cand in candidates:
-        found = _match_in_segment(cand, q, fuzzy_threshold)
-        if found is None:
-            continue
-        if best is None or rank[found[2]] < rank[best[1][2]]:
-            best = (cand, found)
-        if found[2] == MATCH_EXACT:
-            break
+    seg = prepared.segments.get(sid)
+    if seg is not None:
+        candidates = [seg] + prepared.neighbors(seg.segment_id, neighbor_lines)
+        rank = {MATCH_EXACT: 0, MATCH_NORMALIZED: 1, MATCH_FUZZY: 2}
+        for cand in candidates:
+            found = _match_in_segment(cand, q, fuzzy_threshold)
+            if found is None:
+                continue
+            if best is None or rank[found[2]] < rank[best[1][2]]:
+                best = (cand, found)
+            if found[2] == MATCH_EXACT:
+                break
+    if best is None:
+        best = _match_in_document(prepared, sid, q)
     if best is None:
         return None
     cand, (s, e, match) = best

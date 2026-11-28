@@ -110,17 +110,190 @@ z prohlížeče (bez offline startu) nebo Tauri (menší binárka, ale vyžaduje
 srovnání je v README balení.
 
 ## Klíč k LLM bráně
+## Klíč k LLM bráně UK a test se skutečným modelem (krok po kroku)
 
-Do `.env` (nikdy do repozitáře):
+Ověřeno na Linuxu s bránou `https://litellm.hpc.cuni.cz/v1` a modelem `gpt-oss-120b-local`. Každý člen týmu používá **vlastní** klíč – útrata tokenů je dohledatelná ke konkrétnímu uživateli.
+
+**Pravidla pro klíč:** nikdy do repozitáře, do `.env`, do `config.yaml`, do chatu s AI ani do terminálu, který ovládá AI agent (Devin, Copilot, Cline, Claude…). Klíč je jen v souboru mimo projekt a v proměnné prostředí jednoho terminálu. `LLM_API_KEY=` v `.env` zůstává **prázdné**.
+
+### 0. Získání klíče (jednou)
+
+Přihlas se přes CAS do [OpenWebUI](https://openwebui.hpc.cuni.cz/), klíč LiteLLM ti přijde e-mailem na univerzitní adresu. Podrobnosti: <https://www.hpc.cuni.cz/chimera/litellm/>.
+
+### 1. Instalace (jednou)
+
+```bash
+cd ~/mezi_radky_hledej_drozdi
+python3 -m venv .venv            # .venv je v .gitignore
+source .venv/bin/activate        # na začátku řádku se objeví (.venv)
+make install                     # pip install -r backend/requirements.txt + npm ci ve frontend/
+cp -n .env.example .env          # pokud .env ještě nemáš; LLM_API_KEY nech prázdné
+```
+
+### 2. Uložení klíče mimo projekt (jednou)
+
+```bash
+mkdir -p ~/api_keys && chmod 700 ~/api_keys
+read -rs K && printf '%s' "$K" > ~/api_keys/cuni_litellm && unset K
+chmod 600 ~/api_keys/cuni_litellm
+```
+
+Po spuštění řádku s `read` terminál jen čeká – **vlož klíč** (Ctrl+Shift+V) a stiskni **Enter**. Nic se nezobrazí (ani hvězdičky) a klíč se neuloží do historie. Kontrola bez zobrazení klíče:
+
+```bash
+wc -c ~/api_keys/cuni_litellm    # nenulový počet znaků
+```
+
+Složku `~/api_keys` nepřipojuj žádnému AI agentovi.
+
+### 3. Demo data (bez klíče)
+
+V terminálu **se zapnutým venv, ale bez klíče** (demo výsledky se berou z uložených syntetických odpovědí):
+
+```bash
+cd ~/mezi_radky_hledej_drozdi && source .venv/bin/activate
+echo "${LLM_API_KEY:-není nastaven}"   # má vypsat „není nastaven“
+make seed                              # uloží se do data/store/
+```
+
+### 4. Terminál s klíčem
+
+Otevři **nový obyčejný terminál** (ne terminál v IDE ovládaný agentem):
+
+```bash
+cd ~/mezi_radky_hledej_drozdi && source .venv/bin/activate
+export LLM_API_KEY="$(cat ~/api_keys/cuni_litellm)"   # do historie jde jen tento příkaz, ne klíč
+export PYTHONPATH="$PWD/src:$PWD/backend"
+```
+
+Všechny další kroky s LLM spouštěj v tomto terminálu. `make` cíle si `PYTHONPATH` nastavují samy, ruční příkazy `python3 -m cdc_harness …` ho potřebují.
+
+### 5. Ověření klíče a sítě
+
+```bash
+curl -s -H "Authorization: Bearer $LLM_API_KEY" https://litellm.hpc.cuni.cz/v1/models | grep -o '"id": *"[^"]*"'
+```
+
+- V seznamu musí být `"id":"gpt-oss-120b-local"` (výchozí model projektu, běží na infrastruktuře UK).
+- `401` / prázdný výstup → špatný klíč. Spojení se nenaváže → zkontroluj síť (případně síť UK / VPN).
+
+### 6. První analýza jednoho případu
+
+Rychlý režim (1 běh, teplota 0, bez few-shot), trvá cca 1–2 minuty:
+
+```bash
+mkdir -p runs
+python3 -m cdc_harness classify --case SYN-0001 --mode fast --no-few-shot --out runs/syn1_fast.json
+```
+
+Očekávaný výsledek: `"grade": "I"`, komplikace „nauzea a zvracení, opětovně zavedena NGS“ kolem `onset_day: 5`, ve `version.model` je `gpt-oss-120b-local`, v `usage` nenulové tokeny. Label v `dataset/labels.csv` je také `I`.
+
+Plný režim (5 běhů, hlasování, jistota), trvá několik minut:
+
+```bash
+python3 -m cdc_harness classify --case SYN-0001 --no-few-shot --out runs/syn1_full.json
+```
+
+Když volání LLM selže, důvod (bez textů pacientů) vypíše:
+
+```bash
+tail -1 runs/llm_logs/calls.jsonl | python3 -c "import json,sys; print(json.load(sys.stdin)['error'])"
+```
+
+### 7. Aplikace se skutečným modelem
+
+```bash
+# terminál s klíčem (krok 4):
+make dev-backend                 # http://localhost:8000, OpenAPI na /docs
+# druhý terminál (klíč nepotřebuje):
+cd ~/mezi_radky_hledej_drozdi && make dev-frontend   # http://localhost:5173
+```
+
+1. Přihlas se jako `lekar` / `demo`.
+2. Otevři pacienta **Karel Veselý** (SYN-0005, zatím bez analýzy) → **Spustit analýzu**.
+3. Ověř, že běží skutečný model – počet řádků logu musí růst:
+   ```bash
+   wc -l runs/llm_logs/calls.jsonl
+   ```
+   Pokud neroste, backend běží v terminálu bez klíče a `LLM_MODE=auto` tiše použil uložené fixtures – zastav ho a spusť znovu v terminálu z kroku 4.
+
+### 8. Evaluace
+
+Nejdřív malý vzorek:
+
+```bash
+python3 -m cdc_harness eval --split test --limit 10 --no-few-shot --out runs/eval_10
+# výsledek: runs/eval_10/report.md
+```
+
+Celý test split (151 případů × 5 běhů – dlouho a hodně tokenů):
+
+```bash
+make baseline      # zero-shot baseline → runs/baseline_test
+make eval          # pipeline → runs/eval_test/report.md (srovnání s baseline)
+make ablation      # full vs. bez few-shot vs. N = 1
+```
+
+Few-shot navíc potřebuje lokální embedding model (stahuje se, klíč nepotřebuje):
+
+```bash
+pip install sentence-transformers
+make index-train
+```
+
+### 9. Po práci
+
+```bash
+unset LLM_API_KEY     # nebo zavři terminál
+git status            # nesmí obsahovat .env ani runs/
+```
+
+`runs/llm_logs/calls.jsonl` obsahuje **celé texty dokumentace** posílané modelu (klíč ne). Je v `.gitignore`; u skutečných dat FN Brno s ním zacházej jako s citlivými daty.
+
+### Jiný model nebo lokální server
+
+Model změníš proměnnou `LLM_MODEL` (názvy přesně podle výpisu z kroku 5), adresu `LLM_BASE_URL`. Pro lokální server nastav `server_type` v `backend/config.yaml` (`vllm`, `ollama`, `llamacpp`). Modely `claude-*` na bráně jsou jen pro testování a data jdou k externímu poskytovateli – **nepoužívat se skutečnými daty pacientů**.
+
+## Zobrazení běžící aplikace kolegovi (lokální síť)
+
+Frontend (Vite) přeposílá `/api` na backend na `localhost:8000`, takže stačí zpřístupnit jen frontend – backend zůstane dostupný jen z tvého počítače.
+
+**Terminál 1 – backend** (venv + klíč; bez klíče jedou analýzy na uložených odpovědích):
+
+```bash
+cd ~/mezi_radky_hledej_drozdi && source .venv/bin/activate
+export LLM_API_KEY="$(cat ~/api_keys/cuni_litellm)"
+make dev-backend
+```
+
+**Terminál 2 – frontend** (nepotřebuje venv ani klíč):
+
+```bash
+cd ~/mezi_radky_hledej_drozdi/frontend && npx vite --host
+```
+
+Vite vypíše adresy, např.:
 
 ```
-LLM_API_KEY=<klíč>
-LLM_BASE_URL=https://litellm.hpc.cuni.cz/v1
-LLM_MODEL=gpt-oss-120b-local
-LLM_MODE=auto
+➜  Local:   http://localhost:5173/
+➜  Network: http://10.25.126.117:5173/    ← tuto pošli kolegovi
+➜  Network: http://172.18.0.1:5173/       ← síť Dockeru, kolegovi nefunguje
 ```
 
-S klíčem backend analyzuje skutečným modelem (tlačítko „Spustit analýzu“ / import XML). Bez klíče (`LLM_MODE=auto|fake`) se použijí uložené syntetické odpovědi – funguje jen pro demo případy. Lokální model: nastav `server_type` v `backend/config.yaml` (`vllm`, `ollama`, `llamacpp`) a `LLM_BASE_URL`.
+Kolega otevře adresu `Network` z lokální sítě (ne `172.x` – to je Docker) a přihlásí se např. `lekar` / `demo`.
+
+Když se stránka nenačte:
+
+- kolega musí být ve **stejné síti** (Wi-Fi / LAN),
+- povol port ve firewallu: `sudo ufw allow 5173/tcp`,
+- školní sítě (eduroam) často nedovolí spojení mezi počítači → použijte soukromý tunel **Tailscale** (oba ve stejné tailnet, kolega otevře `http://<tvoje-tailscale-IP>:5173`).
+
+Důležité:
+
+- Analýzy spuštěné kolegou („Spustit analýzu“) běží přes **tvůj** klíč – útrata jde za tebou. Že běží skutečný model, ověříš růstem `wc -l runs/llm_logs/calls.jsonl`.
+- Veřejné tunely (ngrok, cloudflared) nepoužívat – demo hesla jsou `demo` a `JWT_SECRET` má výchozí hodnotu.
+- Se **skutečnými daty FN Brno** aplikaci po síti nesdílet, dokud nezměníte hesla (`DEMO_PASSWORD_*`) a `JWT_SECRET` v `.env`.
+- Chce-li kolega aplikaci dlouhodobě a s vlastními analýzami, ať si ji spustí sám podle návodu výše (s vlastním klíčem).
 
 ## Import XML
 
