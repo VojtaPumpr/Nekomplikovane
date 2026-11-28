@@ -280,12 +280,14 @@ async function main() {
 
   // login
   await waitFor(() => doc.querySelector("#loginForm"), 3000, "login form");
+  assert(!!doc.querySelector('.server-line [data-action="open-settings"]'), "server settings on the login screen");
   doc.getElementById("loginName").value = "lekar";
   doc.getElementById("loginPassword").value = "demo";
   doc.getElementById("loginForm").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
 
   await waitFor(() => doc.querySelector(".ward-section"), 5000, "rooms");
   assert(doc.getElementById("doctorInitials").textContent === "TM", "avatar = first letters of the name (title skipped)");
+  assert(!doc.getElementById("doctorMenu").textContent.includes("Nastavení serveru"), "no server settings in the profile menu");
   const wardTitles = Array.from(doc.querySelectorAll(".ward-title > span")).map((e) => e.textContent);
   assert(wardTitles[0] === "JIP", "JIP first, got " + wardTitles.join(", "));
   assert(wardTitles.includes("ARO") && wardTitles.includes("ORIM") && wardTitles.includes("standardní oddělení"), "all wards present");

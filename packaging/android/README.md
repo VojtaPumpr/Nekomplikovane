@@ -6,16 +6,15 @@ Samostatná mobilní aplikace pro lékaře. Záměrně je co nejjednodušší:
 - **Frontend** = samostatné HTML/CSS/JS v `app/src/main/assets/www/` (žádný Node, React ani build krok).
 - **Backend** = stávající FastAPI API (`/api/v1`, Bearer token). Aplikace nic nepočítá ani neukládá na serveru.
   Backend musí povolit CORS pro WebView (výchozí `CORS_ORIGINS=*` v `.env.example`).
-- **Adresa serveru** se zapéká při buildu (jako `DESKTOP_API_URL` v Electronu) a jde změnit v aplikaci přes ⚙.
+- **Adresa serveru** se zapéká při buildu (jako `DESKTOP_API_URL` v Electronu) a jde změnit na přihlašovací obrazovce (odkaz „změnit“ u adresy serveru).
 
 Díky tomu je APK malé, nepotřebuje React Native/Expo ani žádné nativní závislosti a běží ve Waydroidu.
 
 ## Obrazovky
 
-1. **Přihlášení** – login/heslo, adresa serveru.
+1. **Přihlášení** – login/heslo, adresa serveru (odkaz „změnit“).
    V horní liště je logo FN Brno a vpravo **ikona přihlášeného doktora**
-   (iniciály); kliknutím na ni se otevře menu se jménem, **Nastavením serveru**
-   a **Odhlášením**.
+   (iniciály); kliknutím na ni se otevře menu se jménem a **Odhlášením**.
 2. **Pokoje a pacienti** – vyhledávání podle jména, ID pacienta a rodného
    čísla. Pacienti jsou seskupení podle oddělení (JIP / ARO / ORIM / standardní
    oddělení) a uvnitř podle pokoje; bez údaje o pokoji jsou pohromadě.
