@@ -9,7 +9,10 @@ original text untouched – citation offsets are computed on exactly this string
 from __future__ import annotations
 
 import base64
+import re
+import unicodedata
 from dataclasses import dataclass, field
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -188,6 +191,66 @@ def _operation_attrs(encounter: dict) -> tuple[dict[str, str], dict[str, str]]:
     return op, redcap
 
 
+# ---------------------------------------------------------------- end of the whole hospitalization
+
+_DAY_TOKEN = r"(d[+-]?\d+|\d{1,2}\.\s*\d{1,2}\.\s*\d{4})"
+_STAY_RE = re.compile(rf"hospitalizovan\w* od:\s*{_DAY_TOKEN}\s+do:\s*{_DAY_TOKEN}")
+
+
+def _fold(text: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(c))
+
+
+def _token_day(token: str, op_date: date | None) -> int | None:
+    """Day relative to the operation from "d+3" (anonymized texts) or "15. 3. 2025" (demo texts)."""
+    token = token.strip()
+    if token.startswith("d"):
+        return int(token[1:])
+    m = re.match(r"(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})", token)
+    if not m or op_date is None:
+        return None
+    try:
+        return (date(int(m.group(3)), int(m.group(2)), int(m.group(1))) - op_date).days
+    except ValueError:
+        return None
+
+
+def _iso_date(value: str | None) -> date | None:
+    try:
+        return date.fromisoformat(value[:10]) if value else None
+    except ValueError:
+        return None
+
+
+def hospital_discharge(
+    header: RelTime | None, segment_ends: list[RelTime], texts: list[str], op_date: date | None
+) -> RelTime | None:
+    """End of the whole hospitalization, not of the operating ward's segment.
+
+    The operation header (``DTPropusteni``) closes only the first segment of the stay – a
+    transfer to ICU/another ward starts a new one, and 61 of 500 cases have it earlier than
+    the real discharge (often D+0). Order: the discharge summary's "hospitalizován od … do …"
+    (the stay that contains the operation), then the latest segment end, then the header.
+    """
+    by_text = [
+        b for t in texts for a, b in (
+            (_token_day(x, op_date), _token_day(y, op_date)) for x, y in _STAY_RE.findall(_fold(t))
+        ) if a is not None and b is not None and a <= 0 <= b
+    ]
+    candidates = [r for r in segment_ends if r is not None]
+    if by_text:
+        day = max(by_text)
+        same_day = [r for r in candidates + ([header] if header else []) if r.day == day]
+        best = max(same_day, key=lambda r: r.minutes or 0) if same_day else RelTime(day=day, minutes=None)
+    elif candidates:
+        best = max(candidates, key=lambda r: (r.day, r.minutes or 0))
+    else:
+        return header
+    if header is not None and best.day < header.day:
+        return header
+    return best
+
+
 def case_from_bundle(bundle: dict) -> CaseInput:
     """Build a :class:`CaseInput` from a FHIR Bundle of one case (patient + operation)."""
     resources = [e["resource"] for e in bundle.get("entry", [])]
@@ -259,6 +322,20 @@ def case_from_bundle(bundle: dict) -> CaseInput:
             procedure_id = ref
             operation_name = (r.get("code") or {}).get("text")
 
+    # segments of the stay (INP.HospZprava metadata: DTPrijeti/DTPropusteni per ward)
+    segment_ends = [
+        rt for r in resources if r["resourceType"] == "DocumentReference"
+        for k, v in _source_items(r) if k == "DTPropusteni" and (rt := parse_rel(v)) is not None
+    ]
+    # calendar date of D+0 (demo texts carry real dates): the operation's start, else derived
+    # from the encounter start and the admission day
+    surgery = next((r for r in resources if r["resourceType"] == "Procedure" and r["id"].startswith("proc-surg")), {})
+    op_date = _iso_date((surgery.get("performedPeriod") or {}).get("start") or surgery.get("performedDateTime"))
+    admission = parse_rel(op.get("DTPrijeti"))
+    if op_date is None and admission is not None:
+        start = _iso_date((encounter.get("period") or {}).get("start"))
+        op_date = start - timedelta(days=admission.day) if start else None
+
     diagnosis_code = redcap.get("dg")
     diagnosis_text = None
     for r in resources:
@@ -279,7 +356,12 @@ def case_from_bundle(bundle: dict) -> CaseInput:
         op_start=parse_rel(op.get("op_start")),
         op_end=parse_rel(op.get("op_end")),
         admission=parse_rel(op.get("DTPrijeti")),
-        discharge=parse_rel(op.get("DTPropusteni")),
+        discharge=hospital_discharge(
+            parse_rel(op.get("DTPropusteni")),
+            segment_ends,
+            [d.content for d in documents if d.content],
+            op_date,
+        ),
         window_start=parse_rel(op.get("window_start")),
         window_end=parse_rel(op.get("window_end")),
         documents=documents,
