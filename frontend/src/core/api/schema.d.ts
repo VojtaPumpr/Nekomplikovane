@@ -700,6 +700,11 @@ export interface components {
              * @enum {string}
              */
             analysis_state: "none" | "queued" | "running" | "done" | "failed";
+            /**
+             * Op Date
+             * @description calendar date of D+0 (operation day), ISO YYYY-MM-DD
+             */
+            op_date: string | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -853,6 +858,11 @@ export interface components {
             allergies: components["schemas"]["AllergyEntry"][];
             /** Adverse Effects */
             adverse_effects: components["schemas"]["AdverseEffectEntry"][];
+            /**
+             * Op Date
+             * @description calendar date of D+0 (operation day), ISO YYYY-MM-DD
+             */
+            op_date: string | null;
         };
         /** OperationView */
         OperationView: {
@@ -1092,6 +1102,11 @@ export interface components {
             period_end: string | null;
             /** Days */
             days: components["schemas"]["TimelineDay"][];
+            /**
+             * Op Date
+             * @description calendar date of D+0 (operation day), ISO YYYY-MM-DD
+             */
+            op_date: string | null;
         };
         /** TokenResponse */
         TokenResponse: {
@@ -1170,7 +1185,7 @@ export interface components {
              * Group By
              * @enum {string}
              */
-            group_by: "department" | "operation";
+            group_by: "department" | "operation" | "operator";
             period: components["schemas"]["StatsPeriod"];
             /** Columns */
             columns: components["schemas"]["StatsColumn"][];
@@ -1248,13 +1263,18 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "reference" | "group" | "total";
+            kind: "reference" | "group" | "subgroup" | "total";
             /** N */
             n: number;
             /** Cells */
             cells: {
                 [key: string]: components["schemas"]["StatsCell"];
             };
+            /**
+             * Children
+             * @description drill-down: operating surgeons of a department
+             */
+            children: components["schemas"]["StatsRow"][];
         };
     };
     responses: never;

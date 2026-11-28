@@ -9,6 +9,7 @@ import { ConfirmGradeDialog, HistoryDialog, RegradeDialog, RejectDialog } from "
 import { Timeline } from "@/components/Timeline";
 import { Card, ErrorState, Skeleton } from "@/components/ui";
 import { useAuth } from "@/hooks/api";
+import { DayFormatProvider } from "@/hooks/dates";
 import { useComplications, useDay, useOperation, useReviewAction, useStartAnalysis, useTimeline, type ReviewAction } from "@/hooks/queries";
 import { useToast } from "./toast";
 
@@ -56,13 +57,14 @@ export function EncounterSection({ encounterId, title, between }: { encounterId:
     setFocus(q.citation_id);
     // if the day is hidden in a collapsed group, expand all groups
     setExpanded((s) => new Set([...s, "block:before_admission", "block:after_discharge",
-      ...(timeline.data ? buildTimelineRows(timeline.data.days, new Set()).filter((r) => r.kind === "gap").map((r) => r.key) : [])]));
+      ...(timeline.data ? buildTimelineRows(timeline.data.days, new Set(), timeline.data.op_date).filter((r) => r.kind === "gap").map((r) => r.key) : [])]));
     setTimeout(() => document.getElementById(`day-${q.day}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   }, [timeline.data]);
 
-  const rows = useMemo(() => (timeline.data ? buildTimelineRows(timeline.data.days, expanded) : []), [timeline.data, expanded]);
+  const rows = useMemo(() => (timeline.data ? buildTimelineRows(timeline.data.days, expanded, timeline.data.op_date) : []), [timeline.data, expanded]);
 
   return (
+    <DayFormatProvider opDate={timeline.data?.op_date}>
     <div className="space-y-3">
       {comps.isLoading ? <Card><Skeleton /></Card> : comps.isError || !comps.data ? (
         <Card><ErrorState onRetry={() => comps.refetch()} /></Card>
@@ -114,5 +116,6 @@ export function EncounterSection({ encounterId, title, between }: { encounterId:
       )}
       {dialog?.kind === "history" && <HistoryDialog c={dialog.c} onClose={() => setDialog(null)} />}
     </div>
+    </DayFormatProvider>
   );
 }

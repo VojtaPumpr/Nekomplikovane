@@ -18,3 +18,5 @@ http
 .github
 backend/tests/fixtures/llm_train
 backend/tests/fixtures/llm_test
+dataset_demo
+out-*

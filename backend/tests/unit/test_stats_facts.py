@@ -109,7 +109,7 @@ def test_further_operation_is_surgical_complication(syn1_bundle, syn1_case, cfg)
 
 def _fact(i, dep="A", death=False, age=60, male=True, **kw):
     base = dict(
-        case_id=f"C{i}", encounter_id=f"e{i}", patient_id=f"p{i}", department=dep, start=f"2020-01-{i % 28 + 1:02d}",
+        case_id=f"C{i}", encounter_id=f"e{i}", patient_id=f"p{i}", department=dep, operator=None, start=f"2020-01-{i % 28 + 1:02d}",
         year=2020, procedure_type="HPD", procedure_name="x", laparoscopic=False, age=age, male=male, los_days=10.0,
         death_90=death, death_hospital=death, death_day=5 if death else None, followup_days=30,
         surgical_complication=False, other_complication=False, dg_c25=True, dg_c=True, chemotherapy=False,
@@ -159,3 +159,50 @@ def test_table_without_deaths_falls_back_to_national_reference(cfg):
     assert t["total"]["cells"]["ci_90"]["text"] == "0,00 %; 18,44 %"
     assert "bez adjustace" in cell["note"]
     assert not t["model"]["fitted"]
+
+
+def test_demographics_from_demo_header(syn1_bundle, syn1_case, cfg):
+    """Demo dataset header 'Pacient:  NOVÁKOVÁ Jana, RČ 655312/1234, 58 let' (no FHIR demographics)."""
+    patient, enc, conds, procs = _parts(syn1_bundle)
+    case = copy.deepcopy(syn1_case)
+    for d in case.documents:
+        if d.has_text:
+            d.content = d.content.replace("SYN-0001 ([žena, 58 let])", "NOVÁKOVÁ Jana, RČ 665312/1234, 58 let")
+            d.content = d.content.replace("[žena, 58 let]", "665312/1234")
+    assert not any("let]" in d.content for d in case.documents if d.has_text)
+    f = build_facts(case, patient, enc, conds, procs, None, cfg)
+    assert (f.male, f.age, f.sources["age"]) == (False, 58, "text")
+
+
+def test_day_of_relative_and_calendar():
+    from datetime import date
+
+    from app.services.stats.facts import day_of
+    op = date(2025, 3, 12)
+    assert day_of("d+20", op) == 20 and day_of("d-2", None) == -2
+    assert day_of("1. 4. 2025", op) == 20 and day_of("10.3.2025", op) == -2
+    assert day_of("1. 4. 2025", None) is None
+
+
+def test_department_drill_down_to_operators(cfg):
+    facts = ([_fact(i, "A", operator="MUDr. X") for i in range(6)] + [_fact(10 + i, "A", operator="MUDr. Y") for i in range(3)]
+             + [_fact(20, "A")] + [_fact(30 + i, "B", operator="MUDr. Z") for i in range(4)])
+    t = build_table(facts, cfg)
+    a = t["rows"][0]
+    assert a["label"] == "A" and [c["label"] for c in a["children"]] == ["MUDr. X", "MUDr. Y", "Operatér neuveden"]
+    assert [c["n"] for c in a["children"]] == [6, 3, 1] and a["children"][0]["kind"] == "subgroup"
+    assert a["children"][0]["cells"]["cases"]["text"] == "6"
+    assert t["total"]["children"] == [] and t["reference"]["children"] == []
+    by_op = build_table(facts, cfg, group_by="operator")
+    assert by_op["title"] == "Porovnání výstupů dle lékaře (operatéra)"
+    assert [r["label"] for r in by_op["rows"]] == ["MUDr. X", "MUDr. Z", "MUDr. Y", "Operatér neuveden"]
+    assert all(r["children"] == [] for r in by_op["rows"])
+
+
+def test_operator_from_procedure_performer(syn1_bundle, syn1_case, cfg):
+    patient, enc, conds, procs = _parts(syn1_bundle)
+    procs = copy.deepcopy(procs)
+    surg = next(p for p in procs if p["id"].startswith("proc-surg"))
+    surg["performer"] = [{"function": {"text": "1. asistent"}, "actor": {"display": "MUDr. B"}},
+                         {"function": {"text": "operatér"}, "actor": {"display": "MUDr. A"}}]
+    assert build_facts(syn1_case, patient, enc, conds, procs, None, cfg).operator == "MUDr. A"

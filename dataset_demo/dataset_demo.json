@@ -1,0 +1,12 @@
+{
+  "_synthetic": true,
+  "description": "Demo dataset: anonymizované případy z dataset/synthetic doplněné o SMYŠLENÉ osobní údaje. Nejsou to skuteční pacienti ani lékaři. Viz documentation/demo_dataset.md.",
+  "source": "dataset/synthetic",
+  "seed": 2026,
+  "period": [
+    "2022-01-01",
+    "2025-12-31"
+  ],
+  "cases": 500,
+  "generator": "scripts/make_demo_dataset.py"
+}

@@ -49,6 +49,7 @@ class CaseFacts:
     encounter_id: str
     patient_id: str
     department: str
+    operator: str | None  # operating surgeon of the primary resection (Procedure.performer "operatér")
     start: str  # encounter start (ISO), orders hospitalizations of one patient
     year: int | None
     procedure_type: str | None  # DTP | TPD | LP | HPD | CR
@@ -159,8 +160,27 @@ def mentions(blocks: Iterable[str], patterns: Iterable[str], negation: Iterable[
 
 _ROMAN = {"i": "1", "ii": "2", "iii": "3", "iv": "4"}
 _TNM_RE = re.compile(r"\bstadi(?:um|a)?\s*:?\s*(iv|iii|ii|i|[1-4])[abc]?\b|\bst\.\s*(iv|iii|ii|i|[1-4])[abc]?\b")
-_STAY_RE = re.compile(r"hospitalizovan\w* od:\s*d([+-]?\d+)\s+do:\s*d([+-]?\d+)")
+# a day in text: relative "D+3" (anonymized dataset) or a date "15. 3. 2025" (demo dataset)
+_DAY = r"(d[+-]?\d+|\d{1,2}\.\s*\d{1,2}\.\s*\d{4})"
+_STAY_RE = re.compile(rf"hospitalizovan\w* od:\s*{_DAY}\s+do:\s*{_DAY}")
+_EXITUS_RE = re.compile(rf"{_DAY}[^\n.]{{0,80}}exitus")
+
+
+def day_of(token: str, op_date: date | None) -> int | None:
+    """Day relative to the operation from "d+3" or "15. 3. 2025" (folded text)."""
+    token = token.strip()
+    if token.startswith("d"):
+        return int(token[1:])
+    m = re.match(r"(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})", token)
+    if not m or op_date is None:
+        return None
+    try:
+        return (date(int(m.group(3)), int(m.group(2)), int(m.group(1))) - op_date).days
+    except ValueError:
+        return None
 _SEXAGE_RE = re.compile(r"\[(muz|zena),\s*(\d{1,3})\s*let\]")
+# demo dataset header "Pacient:  NOVÁKOVÁ Jana, RČ 655312/1234, 58 let" (documentation/demo_dataset.md)
+_RC_AGE_RE = re.compile(r"\brc (\d{2})(\d{2})(\d{2})/\d{3,4}, (\d{1,3}) let")
 
 
 def tnm_stage(texts: Iterable[str], cancer: bool) -> str:
@@ -189,6 +209,15 @@ def max_grade(grades: Iterable[str | None]) -> str | None:
 
 
 # ---------------------------------------------------------------- main builder
+
+
+def operator_of(procedure: dict | None) -> str | None:
+    """Operating surgeon: performer with function "operatér" (or the first performer)."""
+    performers = (procedure or {}).get("performer") or []
+    for p in performers:
+        if fold((p.get("function") or {}).get("text", "")).startswith("operater"):
+            return (p.get("actor") or {}).get("display")
+    return (performers[0].get("actor") or {}).get("display") if performers else None
 
 
 def department_of(case_id: str, encounter: dict, cfg: dict) -> str:
@@ -238,21 +267,22 @@ def build_facts(
     dis_day = case.discharge.day if case.discharge else None
     # The operation header holds only the first segment of the stay; transfers inside the
     # hospital (e.g. to ICU) continue it. The discharge summary states the whole stay.
-    stay = [
-        (int(a), int(b)) for d in case.documents if d.has_text
-        for a, b in _STAY_RE.findall(fold(d.content)) if int(a) <= 0 <= int(b)  # only the stay with the operation
+    # operation date / year
+    op_date = _date((primary or {}).get("performedPeriod", {}).get("start")) if primary else None
+    if op_date is None:
+        op_date = _date((encounter.get("period") or {}).get("start"))
+    year = op_date.year if op_date else None
+    pairs = [
+        (day_of(a, op_date), day_of(b, op_date)) for d in case.documents if d.has_text
+        for a, b in _STAY_RE.findall(fold(d.content))
     ]
+    stay = [(a, b) for a, b in pairs if a is not None and b is not None and a <= 0 <= b]  # stay with the operation
     if stay:
         adm_day = min([a for a, _ in stay] + ([adm_day] if adm_day is not None else []))
         dis_day = max([b for _, b in stay] + ([dis_day] if dis_day is not None else []))
     hosp_codes = [c for c, d in codes if d is None or adm_day is None or d >= adm_day]
     main_dg = (case.diagnosis_code or "").replace(".", "").upper()
 
-    # operation date / year
-    op_date = _date((primary or {}).get("performedPeriod", {}).get("start")) if primary else None
-    if op_date is None:
-        op_date = _date((encounter.get("period") or {}).get("start"))
-    year = op_date.year if op_date else None
 
     # demographics: FHIR Patient first, then the header of the discharge summary "[žena, 58 let]"
     sources: dict[str, str] = {}
@@ -265,15 +295,23 @@ def build_facts(
         sources["age"] = "Patient.birthDate"
     if age is None or male is None:
         for d in case.documents:
-            m = _SEXAGE_RE.search(fold(d.content)) if d.has_text else None
+            if not d.has_text:
+                continue
+            t = fold(d.content)
+            m = _SEXAGE_RE.search(t)
             if m:
-                if male is None:
-                    male = m.group(1) == "muz"
-                    sources["sex"] = "text"
-                if age is None:
-                    age = int(m.group(2))
-                    sources["age"] = "text"
-                break
+                sex_male, years = m.group(1) == "muz", int(m.group(2))
+            elif (m := _RC_AGE_RE.search(t)):
+                sex_male, years = int(m.group(2)) < 50, int(m.group(4))  # women: month + 50
+            else:
+                continue
+            if male is None:
+                male = sex_male
+                sources["sex"] = "text"
+            if age is None:
+                age = years
+                sources["age"] = "text"
+            break
 
     los = float(dis_day - adm_day) if adm_day is not None and dis_day is not None else None
 
@@ -289,8 +327,9 @@ def build_facts(
                 continue
             t = fold(d.content)
             if "nemocny zemrel" in t or "exitus letalis" in t:
-                m = re.search(r"d([+-]\d+)[^\n.]{0,80}exitus", t)
-                death_day = int(m.group(1)) if m else (dis_day if dis_day is not None else d.day)
+                m = _EXITUS_RE.search(t)
+                day = day_of(m.group(1), op_date) if m else None
+                death_day = day if day is not None else (dis_day if dis_day is not None else d.day)
                 sources["death"] = "text"
                 break
     certain = [c for c in complications or [] if c.certain and c.grade]
@@ -346,6 +385,7 @@ def build_facts(
     return CaseFacts(
         case_id=case.case_id, encounter_id=case.encounter_id.removeprefix("Encounter/"),
         patient_id=case.patient_id.removeprefix("Patient/"), department=department_of(case.case_id, encounter, cfg),
+        operator=operator_of(primary),
         start=(encounter.get("period") or {}).get("start") or "", year=year, procedure_type=ptype, procedure_name=pname, laparoscopic=lap, age=age, male=male, los_days=los,
         death_90=death_90, death_hospital=death_hosp, death_day=death_day, followup_days=followup,
         surgical_complication=surgical, other_complication=other, dg_c25=dg_c25, dg_c=dg_c,

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { TimelineDay } from "@/core/api/types";
-import { dayLabel } from "@/core/domain/days";
+import { useDayFormat } from "@/hooks/dates";
 import { dayTitle, type TimelineRow } from "@/core/domain/timeline";
 import { IconBed, IconChevron, IconClipboard, IconDoor, IconScissors, IconSparkle, IconWarning } from "./Icons";
 
@@ -26,6 +26,7 @@ export interface TimelineProps {
 }
 
 export function Timeline({ rows, openDay, onToggleDay, onToggleGroup, renderDay }: TimelineProps) {
+  const fmt = useDayFormat();
   return (
     <ol className="relative space-y-1 md:ml-3 md:border-l-2 md:border-surface-border md:pl-4" data-testid="timeline">
       {rows.map((r) => {
@@ -37,7 +38,7 @@ export function Timeline({ rows, openDay, onToggleDay, onToggleGroup, renderDay 
             <li key={r.key} id={`day-${d.day}`} data-testid="timeline-day" data-day={d.day} data-tone={d.complication_tone ?? ""}>
               <button type="button" aria-expanded={open} onClick={() => onToggleDay(d.day)}
                 className={`flex w-full items-start gap-3 rounded-lg px-2 py-2 text-left hover:ring-1 hover:ring-surface-border ${d.complication_tone ? TONE_ROW[d.complication_tone] : ""}`}>
-                <span className={`w-14 shrink-0 rounded-md px-2 py-0.5 text-center text-sm font-bold ${d.complication_tone ? "bg-surface" : "bg-surface-muted"}`}>{dayLabel(d.day)}</span>
+                <span title={fmt.hint(d.day)} className={`shrink-0 whitespace-nowrap rounded-md px-2 py-0.5 text-center text-sm font-bold ${fmt.opDate ? "w-24" : "w-14"} ${d.complication_tone ? "bg-surface" : "bg-surface-muted"}`}>{fmt.day(d.day)}</span>
                 <span className="mt-0.5 shrink-0 text-primary"><DayIcon d={d} /></span>
                 <span className="min-w-0 flex-1 text-sm">
                   <strong>{title}</strong>

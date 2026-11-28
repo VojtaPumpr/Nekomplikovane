@@ -127,10 +127,34 @@
     return age;
   }
 
-  function dayLabel(day) {
+  function relDayLabel(day) {
     if (day == null) return "";
     if (day === 0) return "D0";
     return day > 0 ? "D+" + day : "D" + day;
+  }
+
+  // Calendar date of D+0 (operation day) of the shown hospitalization – from the timeline API
+  // (op_date). Days are shown as real dates; D±N only when the server does not send it.
+  function opDate() {
+    return state.timeline && state.timeline.op_date ? state.timeline.op_date : null;
+  }
+
+  function dayLabel(day) {
+    if (day == null) return "";
+    var op = opDate();
+    var m = op ? /^(\d{4})-(\d{2})-(\d{2})/.exec(op) : null;
+    if (!m) return relDayLabel(day);
+    var d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + day));
+    return d.getUTCDate() + ". " + (d.getUTCMonth() + 1) + ". " + d.getUTCFullYear();
+  }
+
+  // "D+3 08:00:00" -> "15. 3. 2025 08:00"
+  function relText(rel) {
+    if (!rel) return "";
+    var m = /^\s*D\s*([+-]?\d+)(?:[ T-]+(\d{1,2}):(\d{2})(?::\d{2})?)?\s*$/i.exec(rel);
+    if (!m) return rel;
+    var base = dayLabel(Number(m[1]));
+    return m[2] ? base + " " + (m[2].length < 2 ? "0" + m[2] : m[2]) + ":" + m[3] : base;
   }
 
   function pluralPatients(n) {
@@ -1113,7 +1137,7 @@
         return (
           '<div class="doc">' +
           '<div class="doc-head"><span>' + esc(d.document_type_label || d.document_type) + "</span>" +
-          '<span class="doc-time">' + esc(d.relative_time || "") + "</span></div>" +
+          '<span class="doc-time">' + esc(relText(d.relative_time)) + "</span></div>" +
           (d.text
             ? '<div class="doc-text">' + documentTextHtml(d, null) + "</div>"
             : '<p class="doc-note">' + esc(d.note || "Dokument nemá text.") + "</p>") +
@@ -1152,7 +1176,7 @@
       '<button class="citation-link" type="button" data-action="open-citation" ' +
       'data-doc="' + esc(q.document_id) + '" data-day="' + esc(q.day == null ? "" : q.day) + '" ' +
       'data-start="' + esc(q.start) + '" data-end="' + esc(q.end) + '" data-citation="' + esc(q.citation_id) + '" ' +
-      'data-label="' + esc((q.document_type || "") + (q.relative_time ? " " + q.relative_time : "")) + '">' +
+      'data-label="' + esc((q.document_type || "") + (q.relative_time ? " " + relText(q.relative_time) : "")) + '">' +
       "„" + esc(q.text) + "“</button>"
     );
   }
@@ -1456,7 +1480,7 @@
         '<button class="link-btn med-name" type="button" data-action="med-quote" data-doc="' +
         esc(m.quote.document_id) +
         '" data-start="' + esc(m.quote.start) + '" data-end="' + esc(m.quote.end) + '" data-label="' +
-        esc((m.quote.document_type || "") + (m.quote.relative_time ? " " + m.quote.relative_time : "")) + '">' +
+        esc((m.quote.document_type || "") + (m.quote.relative_time ? " " + relText(m.quote.relative_time) : "")) + '">' +
         esc(m.name) + "</button>";
     } else {
       name = "<strong>" + esc(m.name) + "</strong>";
@@ -1487,7 +1511,7 @@
             var name = a.quote
               ? '<button class="link-btn" type="button" data-action="med-quote" data-doc="' + esc(a.quote.document_id) +
                 '" data-start="' + esc(a.quote.start) + '" data-end="' + esc(a.quote.end) + '" data-label="' +
-                esc((a.quote.document_type || "") + (a.quote.relative_time ? " " + a.quote.relative_time : "")) + '">' + esc(a.substance) + "</button>"
+                esc((a.quote.document_type || "") + (a.quote.relative_time ? " " + relText(a.quote.relative_time) : "")) + '">' + esc(a.substance) + "</button>"
               : "<strong>" + esc(a.substance) + "</strong>";
             return name + (a.reaction ? " – " + esc(a.reaction) : "");
           })

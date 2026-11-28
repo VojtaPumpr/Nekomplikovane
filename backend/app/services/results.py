@@ -305,6 +305,7 @@ class ResultsService:
         return s.TimelineResponse(
             encounter_id=eid, admission_day=adm, operation_day=op, discharge_day=dis,
             period_start=period.get("start"), period_end=period.get("end"), days=out,
+            op_date=self.clinical.op_date(eid),
         )
 
     # ---- documents and highlights
@@ -429,10 +430,12 @@ class ResultsService:
                 s.MedicationEntry(**m.model_dump(exclude={"citation_id"}), quote=self.erecept_quote(case, m.id))
                 for m in medication_from_orders(case)
             ]
-            return s.MedicationResponse(encounter_id=eid, analysis_state=state, items=items, allergies=[], adverse_effects=[])
+            return s.MedicationResponse(encounter_id=eid, analysis_state=state, items=items, allergies=[], adverse_effects=[],
+                                        op_date=self.clinical.op_date(eid))
         cit = {c.id: c for c in res.citations}
         return s.MedicationResponse(
             encounter_id=eid,
+            op_date=self.clinical.op_date(eid),
             analysis_state=state,
             items=[
                 s.MedicationEntry(

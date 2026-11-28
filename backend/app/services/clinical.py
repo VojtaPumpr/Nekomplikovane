@@ -6,7 +6,7 @@ import re
 import threading
 import time
 import unicodedata
-from datetime import date
+from datetime import date, datetime, timedelta
 
 from cdc_harness.case import PSEUDONYM_SYSTEM, CaseDocument, CaseInput, case_from_bundle
 
@@ -308,6 +308,24 @@ class ClinicalService:
         with self._lock:
             self._case_cache[eid] = case
         return case
+
+    def op_date(self, eid: str) -> str | None:
+        """Calendar date of D+0 (day of the operation) as ISO ``YYYY-MM-DD``.
+
+        Every resource keeps its relative time ``D±N``; the absolute admission time is in
+        ``Encounter.period.start``, so D+0 = admission date − admission day. Frontends use it to
+        show real dates instead of D±N (documentation/demo_dataset.md).
+        """
+        case = self.case(eid)
+        enc = self.encounter(eid) or {}
+        start = (enc.get("period") or {}).get("start")
+        if case is None or not start or case.admission is None:
+            return None
+        try:
+            admitted = datetime.fromisoformat(start.replace("Z", "+00:00")).date() if "T" in start else date.fromisoformat(start[:10])
+        except ValueError:
+            return None
+        return (admitted - timedelta(days=case.admission.day)).isoformat()
 
     def invalidate(self, eid: str | None = None) -> None:
         with self._lock:

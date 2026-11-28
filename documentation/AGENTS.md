@@ -50,9 +50,9 @@ make openapi     # po změně API: přegenerovat TS typy frontendu
 2. **Originální text dokumentů se nikdy nemění.** Citace musí splňovat `content[start:end] == quote_verbatim`.
 3. **Klinická data se nemažou.** Zamítnutí a opravy vznikají jako nové verze nebo záznamy.
 4. **Žádné tajné klíče v repozitáři.** Jen `.env.example`.
-5. **Dataset v `dataset/` se nemění** a negeneruje se místo něj vlastní. Splity se ukládají zvlášť do `dataset/splits.csv`.
+5. **Dataset v `dataset/` se nemění** a negeneruje se místo něj vlastní. Splity se ukládají zvlášť do `dataset/splits.csv`. Demo kopie se smyšlenými identitami je zvlášť v `dataset_demo/` (`documentation/demo_dataset.md`).
 6. **Další syntetická data** (testovací XML `SYN-DEMO-*`, ruční LLM fixtures) jsou vždy označená (`_synthetic: true`, prefix, název souboru) a nikdy se nevydávají za skutečná.
-7. **Osobní údaje v demo datech jsou smyšlené**, rodná čísla s prefixem `99`.
+7. **Osobní údaje v demo datech jsou smyšlené**, rodná čísla s prefixem `99`. Výjimka: `dataset_demo/` má na přání týmu realisticky vypadající RČ (DECISIONS) – jen pro ukázky.
 8. **Logo FN Brno používej jen z dodaného oficiálního souboru** `frontend/public/logo.png` (zdroj: `fnbrno.cz/ke-stazeni`); nekresli ho ani nestahuj z neoficiálních zdrojů. Použití se řídí podmínkami FN Brno (souhlas Centra komunikace a marketingu).
 9. **UI je předběžné:** data a API volání jen v `src/hooks/`, komponenty čistě prezentační, barvy jen v `src/theme/`. `src/core/` nesmí používat DOM ani React (mobilní aplikace).
 10. Jazyk UI čeština, kód a komentáře anglicky.

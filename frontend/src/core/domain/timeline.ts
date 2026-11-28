@@ -1,5 +1,5 @@
 import type { TimelineDay } from "../api/types";
-import { dayLabel } from "./days";
+import { dayText } from "./days";
 import { pluralDays } from "./format";
 
 export type TimelineRow =
@@ -21,7 +21,7 @@ function isEvent(d: TimelineDay): boolean {
  *   "… N dní bez komplikací (D+a až D+b)" rows,
  * - records before admission / after discharge are collapsed blocks at the bottom / top.
  */
-export function buildTimelineRows(days: TimelineDay[], expanded: ReadonlySet<string>): TimelineRow[] {
+export function buildTimelineRows(days: TimelineDay[], expanded: ReadonlySet<string>, opDate?: string | null): TimelineRow[] {
   const sorted = [...days].sort((a, b) => a.day - b.day);
   const hospital = sorted.filter((d) => d.section === "hospital");
   const before = sorted.filter((d) => d.section === "before_admission");
@@ -49,7 +49,7 @@ export function buildTimelineRows(days: TimelineDay[], expanded: ReadonlySet<str
       to,
       count: run.length,
       expanded: isOpen,
-      label: `… ${pluralDays(run.length)} bez komplikací (${from === to ? dayLabel(from) : `${dayLabel(from)} až ${dayLabel(to)}`})`,
+      label: `… ${pluralDays(run.length)} bez komplikací (${from === to ? dayText(from, opDate) : `${dayText(from, opDate)} až ${dayText(to, opDate)}`})`,
     });
     run = [];
   };
