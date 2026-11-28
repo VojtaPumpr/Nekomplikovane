@@ -94,7 +94,13 @@
 - Hotovo: seznam pacientů seskupený podle oddělení (JIP/ARO/ORIM/standard) a pokojů s hvězdičkou „Moji pacienti“, vyhledávání (jméno, ID, RČ); detail pacienta (info, důvod hospitalizace, varování komplikací, svislá rozklikávací časová osa se zvýrazněnými dny operace/komplikací); obrazovka Režim vizity s polem „Dnešek“ (plán z předchozí epikrízy + psaní dnešní epikrízy s auto-save) a časovou osou s výsledky vyšetření.
 - Backend: `ward`, `room_number` v `PatientSummary`/`PatientDetail`; `GET/PUT /encounters/{id}/visit-note` (verzovaně v AppRepository); testy (22 unit/API nových, celkem 72 passed).
 - Testy: `make test-android` (jsdom smoke test mobilního frontendu). Vizuálně ověřeno ve Waydroidu.
-- Problémy/otázky: `documentation/mobile_isseues.md`.
+- Problémy/otázky: `mobile_issues.md`.
+
+## M11c – Mobil: komplikace, citace, Farmakoterapie, Moji pacienti — HOTOVO (2026-11-28)
+- Hotovo: proklik citace do textu (den v časové ose + zvýraznění, citace v dokumentech), úprava komplikací jako na webu (potvrdit včetně volby stupně, zamítnout s důvodem, změnit stupeň, vrátit akci, historie, odebrat/obnovit citaci), Farmakoterapie i v režimu vizity, přepínač „Všichni / Moji pacienti“, interaktivní hvězdička, souhlasy, přehled předchozích hospitalizací a sbalování dlouhé časové osy (dny bez komplikací). Časová osa je jedna, bez bloků před přijetím / po propuštění.
+- Bez backendových změn – použity existující endpointy `/me/favorites`, `/complications/{id}/…`, `/patients/{id}/consents`.
+- Testy: `make test-android` rozšířené o všechny výše uvedené akce (jsdom + falešný backend).
+
 ## Statistiky pro vedení – VUK_CHI_003_21 — IMPLEMENTOVÁNO, ČÁSTEČNĚ OVĚŘENO (2026-11-28)
 - Hotovo: návrh `documentation/statistiky_vedeni.md`; role `management` + účet `vedeni`; konfigurace ukazatele `backend/rules/vuk_chi_003_21.yaml`; `backend/app/services/stats/` (fakta o případu, logistická regrese, O/E·α, 95% IS dle KZP, tabulka 27 sloupců jako na portálu, rozložení Clavien–Dindo); `GET /api/v1/stats/pancreas-resections`; frontend stránka `/statistiky` (tabulka, semafor, legenda, poznámky, filtr roků, seskupení, export CSV); Android odmítne účet vedení.
 - Nad 500 případy datasetu: 500 resekcí (452 HPD, 48 LP), 2 úmrtí do 90 dní (SYN-0008, SYN-0137, obě v nemocnici), průměrný věk 67,57, průměrná délka hospitalizace 16,43 dne, chirurgické komplikace 7,40 % (37 reoperací).

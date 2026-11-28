@@ -27,7 +27,11 @@
     authError: null,
     // rooms
     query: "",
+    listTab: "all", // all | favorites ("Moji pacienti")
     patients: [],
+    favorites: [],
+    favoritesLoading: false,
+    favoriteBusy: {},
     roomsLoading: false,
     roomsLoaded: false,
     roomsError: null,
@@ -52,6 +56,14 @@
     complications: null,
     complicationsLoading: false,
     complicationsFor: null,
+    medication: null,
+    medicationFor: null,
+    medMonitored: true,
+    consents: null,
+    consentsLoading: false,
+    // timeline UI state (kept across re-renders)
+    openDays: {},
+    expandedGroups: {},
     // visit mode ("Dnešek")
     visit: {
       loading: false,
@@ -151,9 +163,23 @@
     return n + " pokojů";
   }
 
+  function pluralDays(n) {
+    if (n === 1) return "1 den";
+    if (n >= 2 && n <= 4) return n + " dny";
+    return n + " dní";
+  }
+
   function initials(name) {
-    var parts = String(name || "?").trim().split(/\s+/);
-    return ((parts[0] || "?")[0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+    var parts = String(name || "?").trim().split(/\s+/).filter(Boolean);
+    // Drop leading academic titles ("MUDr.", "Bc.", "Ing.", …) and trailing
+    // parentheticals, so the avatar shows the first letters of the actual name.
+    while (parts.length > 1 && /^[a-zčřžýáíéěóúůďťňa-z.]+\.$/i.test(parts[0])) parts.shift();
+    while (parts.length && parts[0].startsWith("(")) parts.shift();
+    while (parts.length && parts[parts.length - 1].startsWith("(")) parts.pop();
+    if (!parts.length) return "?";
+    var first = parts[0][0];
+    var last = parts.length > 1 ? parts[parts.length - 1][0] : "";
+    return (first + last).toUpperCase();
   }
 
   function pad2(n) {
@@ -224,6 +250,33 @@
     if (tone === "suspected") return "grade-suspected";
     if (tone === "none") return "grade-safe";
     return "grade-muted";
+  }
+
+  function isDoctor() {
+    return !!(state.user && state.user.role === "doctor");
+  }
+
+  function compTone(c) {
+    if (c.status === "confirmed" || c.status === "regraded" || c.status === "ai_certain") return "certain";
+    return c.certainty === "certain" ? "certain" : "suspected";
+  }
+
+  function isPhysicianConfirmed(c) {
+    return c.status === "confirmed" || c.status === "regraded";
+  }
+
+  function compGradeText(c) {
+    var tone = compTone(c);
+    if (tone === "certain" && c.grade) return c.grade;
+    var candidates = c.grade_candidates && c.grade_candidates.length ? c.grade_candidates.join("/") : "—";
+    return "susp. " + candidates;
+  }
+
+  function compStatusText(c) {
+    if (c.status === "confirmed") return "Potvrzeno lékařem";
+    if (c.status === "regraded") return "Upraveno lékařem";
+    if (c.status === "rejected") return "Zamítnuto";
+    return c.certainty === "certain" ? "Jistá" : "Suspektní";
   }
 
   function icon(name, size) {
@@ -335,6 +388,8 @@
     state.user = null;
     localStorage.removeItem(TOKEN_KEY);
     state.patients = [];
+    state.favorites = [];
+    state.listTab = "all";
     state.roomsLoaded = false;
     state.roomsError = null;
     state.patient = null;
@@ -345,6 +400,8 @@
     state.currentEncounter = null;
     state.dayCache = {};
     state.dayLoading = {};
+    state.openDays = {};
+    state.expandedGroups = {};
     state.plan = null;
     state.planDay = null;
     state.room = null;
@@ -352,6 +409,10 @@
     state.roomNumber = null;
     state.complications = null;
     state.complicationsFor = null;
+    state.medication = null;
+    state.medicationFor = null;
+    state.consents = null;
+    state.consentsLoading = false;
     resetVisitNote();
   }
 
@@ -418,6 +479,8 @@
       state.busy = false;
       state.query = "";
       state.patients = [];
+      state.favorites = [];
+      state.listTab = "all";
       state.roomsLoaded = false;
       state.screen = "rooms";
       renderTopbar();
@@ -511,16 +574,53 @@
   }
 
   function patientRowHtml(p) {
+    var favorite = !!p.is_favorite;
+    var doctor = isDoctor();
+    var star = "";
+    if (doctor) {
+      star =
+        '<button class="star-btn' + (favorite ? " on" : "") + '" type="button" data-action="toggle-favorite" data-id="' +
+        esc(p.id) + '" aria-pressed="' + (favorite ? "true" : "false") + '" aria-label="' +
+        (favorite ? "Odebrat z Moji pacienti" : "Přidat do Moji pacienti") + '" title="' +
+        (favorite ? "Odebrat z Moji pacienti" : "Přidat do Moji pacienti") + '">' + icon("star", 18) + "</button>";
+    } else if (favorite) {
+      star = '<span class="patient-star" title="Můj pacient">' + icon("star", 16) + "</span>";
+    }
     return (
-      '<button class="patient-row" type="button" data-action="open-patient" data-id="' + esc(p.id) + '">' +
+      '<div class="patient-row" data-id="' + esc(p.id) + '">' +
+      '<button class="patient-main-btn" type="button" data-action="open-patient" data-id="' + esc(p.id) + '">' +
       '<span class="patient-avatar">' + esc(initials(p.name)) + "</span>" +
       '<span class="patient-main">' +
       '<span class="patient-name">' + esc(p.name) + "</span>" +
       '<span class="patient-meta">' + esc(patientMeta(p)) + "</span>" +
       "</span>" +
-      (p.is_favorite ? '<span class="patient-star" title="Můj pacient">' + icon("star", 16) + "</span>" : "") +
-      '<span class="chevron">' + icon("chevron", 18) + "</span>" +
-      "</button>"
+      "</button>" +
+      star +
+      '<span class="patient-chev">' + icon("chevron", 18) + "</span>" +
+      "</div>"
+    );
+  }
+
+  function listTabsHtml() {
+    if (!isDoctor()) return "";
+    return (
+      '<div class="list-tabs" role="tablist">' +
+      '<button class="list-tab' + (state.listTab === "all" ? " active" : "") + '" type="button" role="tab" aria-selected="' +
+      (state.listTab === "all" ? "true" : "false") + '" data-action="list-all">Všichni pacienti</button>' +
+      '<button class="list-tab' + (state.listTab === "favorites" ? " active" : "") + '" type="button" role="tab" aria-selected="' +
+      (state.listTab === "favorites" ? "true" : "false") + '" data-action="list-favorites">Moji pacienti' +
+      ' <span class="tab-count" id="favCount">' + state.favorites.length + "</span></button>" +
+      "</div>"
+    );
+  }
+
+  function matchesPatient(p, term) {
+    var q = fold(term);
+    if (!q) return true;
+    return (
+      fold(p.name).indexOf(q) !== -1 ||
+      fold(p.id).indexOf(q) !== -1 ||
+      fold(p.rc || "").replace(/\//g, "").indexOf(q.replace(/\//g, "")) !== -1
     );
   }
 
@@ -539,6 +639,7 @@
       esc(state.query) +
       '">' +
       "</div>" +
+      listTabsHtml() +
       '<div id="roomList"></div>'
     );
   }
@@ -566,11 +667,15 @@
 
     var wards = wardGroups(state.patients);
     if (count) {
-      count.textContent = pluralPatients(state.patients.length) + " · " + wards.length + " oddělení";
+      var prefix = state.listTab === "favorites" ? "Moji pacienti: " : "";
+      count.textContent = prefix + pluralPatients(state.patients.length) + " · " + wards.length + " oddělení";
     }
 
     if (!wards.length) {
-      list.innerHTML = '<div class="card empty">' + (state.query.trim().length >= 2 ? "Nic nenalezeno." : "Žádní pacienti.") + "</div>";
+      var empty = state.listTab === "favorites" && !state.query.trim()
+        ? "Zatím žádní pacienti v Moji pacienti."
+        : state.query.trim().length >= 2 ? "Nic nenalezeno." : "Žádní pacienti.";
+      list.innerHTML = '<div class="card empty">' + empty + "</div>";
       return;
     }
 
@@ -609,14 +714,96 @@
     state.roomsLoading = true;
     state.roomsError = null;
     renderRoomsList();
+    var seq = state.searchSeq;
     try {
-      state.patients = await api("/patients?with_room=true");
+      var term = state.query.trim();
+      var data;
+      if (state.listTab === "favorites" && isDoctor()) {
+        data = (await api("/me/favorites?with_room=true")) || [];
+        if (seq !== state.searchSeq) return;
+        state.favorites = data.slice();
+        state.patients = term ? data.filter(function (p) { return matchesPatient(p, term); }) : data;
+      } else {
+        var path = "/patients?with_room=true" + (term.length >= 2 ? "&q=" + encodeURIComponent(term) : "");
+        data = (await api(path)) || [];
+        if (seq !== state.searchSeq) return;
+        state.patients = data;
+      }
       state.roomsLoaded = true;
+      if (isDoctor() && state.listTab === "all") loadFavorites();
     } catch (err) {
+      if (seq !== state.searchSeq) return;
       state.roomsError = err.message;
     } finally {
       state.roomsLoading = false;
+      if (seq === state.searchSeq) {
+        updateFavoritesTab();
+        renderRoomsList();
+      }
+    }
+  }
+
+  async function loadFavorites() {
+    if (!isDoctor()) return;
+    state.favoritesLoading = true;
+    try {
+      state.favorites = (await api("/me/favorites?with_room=true")) || [];
+    } catch (ignored) {
+      /* count only; the list itself still works */
+    } finally {
+      state.favoritesLoading = false;
+      updateFavoritesTab();
+    }
+  }
+
+  function updateFavoritesTab() {
+    var el = $("favCount");
+    if (el) el.textContent = String(state.favorites.length);
+  }
+
+  function setListTab(tab) {
+    if (state.listTab === tab) return;
+    state.listTab = tab;
+    state.query = "";
+    state.patients = [];
+    state.roomsLoaded = false;
+    var search = $("patientSearch");
+    if (search) search.value = "";
+    render();
+    loadRooms();
+  }
+
+  async function toggleFavorite(patientId) {
+    if (!isDoctor() || state.favoriteBusy[patientId]) return;
+    var patient =
+      state.patients.filter(function (p) { return p.id === patientId; })[0] ||
+      state.favorites.filter(function (p) { return p.id === patientId; })[0];
+    var add = !(patient && patient.is_favorite);
+    state.favoriteBusy[patientId] = true;
+    try {
+      await api("/me/favorites/" + encodeURIComponent(patientId), { method: add ? "PUT" : "DELETE" });
+      state.patients.forEach(function (p) {
+        if (p.id === patientId) p.is_favorite = add;
+      });
+      if (state.patient && state.patient.id === patientId) state.patient.is_favorite = add;
+      if (add) {
+        if (patient && !state.favorites.some(function (p) { return p.id === patientId; })) {
+          state.favorites.push(Object.assign({}, patient, { is_favorite: true }));
+        }
+        showToast("Přidán do Moji pacienti");
+      } else {
+        state.favorites = state.favorites.filter(function (p) { return p.id !== patientId; });
+        if (state.listTab === "favorites") {
+          state.patients = state.patients.filter(function (p) { return p.id !== patientId; });
+        }
+        showToast("Odebrán z Moji pacienti");
+      }
+      updateFavoritesTab();
       renderRoomsList();
+    } catch (err) {
+      showToast("Nepodařilo se upravit Moji pacienti: " + err.message);
+    } finally {
+      delete state.favoriteBusy[patientId];
     }
   }
 
@@ -636,11 +823,17 @@
     state.roomsError = null;
     renderRoomsList();
     try {
-      var path =
-        term.length >= 2
-          ? "/patients?with_room=true&q=" + encodeURIComponent(term)
-          : "/patients?with_room=true";
-      var data = await api(path);
+      var data;
+      if (state.listTab === "favorites" && isDoctor()) {
+        if (!state.favorites.length && !state.favoritesLoading) await loadFavorites();
+        data = term ? state.favorites.filter(function (p) { return matchesPatient(p, term); }) : state.favorites.slice();
+      } else {
+        var path =
+          term.length >= 2
+            ? "/patients?with_room=true&q=" + encodeURIComponent(term)
+            : "/patients?with_room=true";
+        data = (await api(path)) || [];
+      }
       if (seq !== state.searchSeq) return;
       state.patients = data;
       state.roomsLoaded = true;
@@ -669,6 +862,8 @@
     state.currentEncounter = null;
     state.dayCache = {};
     state.dayLoading = {};
+    state.openDays = {};
+    state.expandedGroups = {};
     state.plan = null;
     state.planDay = null;
     state.room = null;
@@ -676,6 +871,10 @@
     state.roomNumber = null;
     state.complications = null;
     state.complicationsFor = null;
+    state.medication = null;
+    state.medicationFor = null;
+    state.consents = null;
+    state.consentsLoading = false;
     resetVisitNote();
     renderTopbar();
     render();
@@ -710,11 +909,16 @@
           api("/encounters/" + encodeURIComponent(current) + "/complications").catch(function () {
             return null;
           }),
+          api("/encounters/" + encodeURIComponent(current) + "/medication").catch(function () {
+            return null;
+          }),
         ]);
         if (seq !== state.patientSeq) return;
         state.timeline = loaded[0];
         state.complications = loaded[1];
         state.complicationsFor = current;
+        state.medication = loaded[2];
+        state.medicationFor = current;
       }
 
       if ((!state.plan || !state.room) && current && state.timeline) {
@@ -836,6 +1040,73 @@
     updateDayBody(day);
   }
 
+  // Split ORIGINAL document text at citation offsets so overlapping highlights can be
+  // rendered. Mirrors frontend/src/core/domain/highlight.ts (offsets come from the backend).
+  function splitByHighlights(text, highlights) {
+    var valid = (highlights || []).filter(function (h) {
+      return h.start >= 0 && h.end <= text.length && h.end > h.start;
+    });
+    var cuts = { 0: true };
+    cuts[text.length] = true;
+    valid.forEach(function (h) {
+      cuts[h.start] = true;
+      cuts[h.end] = true;
+    });
+    var points = Object.keys(cuts).map(Number).sort(function (a, b) { return a - b; });
+    var out = [];
+    for (var i = 0; i < points.length - 1; i += 1) {
+      var start = points[i];
+      var end = points[i + 1];
+      if (end <= start) continue;
+      out.push({
+        start: start,
+        end: end,
+        text: text.slice(start, end),
+        highlights: valid.filter(function (h) { return h.start <= start && h.end >= end; }),
+      });
+    }
+    return out;
+  }
+
+  function highlightClass(h) {
+    return "hl-" + h.kind + "-" + h.tone;
+  }
+
+  /** Original document text with citation highlights (complication = background, intervention = underline). */
+  function documentTextHtml(doc, focusCitationId, fallbackStart, fallbackEnd) {
+    var text = doc.text || "";
+    var highlights = (doc.highlights || []).slice();
+    var focusId = focusCitationId || null;
+    if (
+      focusId &&
+      !highlights.some(function (h) { return h.citation_id === focusId; }) &&
+      fallbackEnd != null &&
+      Number(fallbackEnd) > Number(fallbackStart)
+    ) {
+      var s = Math.max(0, Math.min(Number(fallbackStart) || 0, text.length));
+      var e = Math.max(s, Math.min(Number(fallbackEnd), text.length));
+      if (e > s) {
+        // Prefer an existing highlight over the exact same span (e.g. a medication quote).
+        var same = highlights.filter(function (h) { return h.start === s && h.end === e; })[0];
+        if (same) focusId = same.citation_id;
+        else highlights.push({ start: s, end: e, kind: "complication", tone: "certain", citation_id: focusId });
+      }
+    }
+    return splitByHighlights(text, highlights)
+      .map(function (p) {
+        if (!p.highlights.length) return esc(p.text);
+        var main =
+          p.highlights.filter(function (h) { return h.kind === "complication"; })[0] || p.highlights[0];
+        var ids = p.highlights.map(function (h) { return h.citation_id; }).join(" ");
+        var focused = focusId && p.highlights.some(function (h) { return h.citation_id === focusId; });
+        return (
+          '<mark data-citation-ids="' + esc(ids) + '" class="' + highlightClass(main) + (focused ? " hl-focus" : "") + '">' +
+          esc(p.text) + "</mark>"
+        );
+      })
+      .join("");
+  }
+
   function dayDocsHtml(docs) {
     return docs
       .map(function (d) {
@@ -844,7 +1115,7 @@
           '<div class="doc-head"><span>' + esc(d.document_type_label || d.document_type) + "</span>" +
           '<span class="doc-time">' + esc(d.relative_time || "") + "</span></div>" +
           (d.text
-            ? '<pre class="doc-text">' + esc(d.text) + "</pre>"
+            ? '<div class="doc-text">' + documentTextHtml(d, null) + "</div>"
             : '<p class="doc-note">' + esc(d.note || "Dokument nemá text.") + "</p>") +
           "</div>"
         );
@@ -852,18 +1123,100 @@
       .join("");
   }
 
-  function compMiniHtml(c) {
-    var tone = c.certainty === "certain" || c.status === "confirmed" || c.status === "regraded" ? "certain" : "suspected";
-    var grade = c.grade || (c.grade_candidates || []).join(" / ") || "—";
-    var gradeClass = tone === "certain" ? "chip-grade-certain" : "chip-grade-suspected";
-    var status = c.status === "confirmed" || c.status === "regraded" ? "potvrzeno" : tone === "certain" ? "jistá" : "suspektní";
-    var quote = (c.complication_quotes && c.complication_quotes[0] && c.complication_quotes[0].text) || "";
+  var REASONS = [
+    { code: "not_a_complication", label: "Nejde o komplikaci" },
+    { code: "planned_care", label: "Plánovaná péče" },
+    { code: "wrong_day", label: "Špatný den" },
+    { code: "wrong_severity", label: "Špatná závažnost" },
+    { code: "missed_information", label: "AI přehlédla informaci" },
+    { code: "other", label: "Jiný důvod" },
+  ];
+  var GRADES = ["I", "II", "IIIa", "IIIb", "IVa", "IVb", "V"];
+  var HISTORY_LABELS = {
+    ai_proposal: "Návrh AI",
+    confirm: "Potvrzeno",
+    reject: "Zamítnuto",
+    regrade: "Změna stupně",
+    undo: "Vráceno",
+    remove_citation: "Citace odebrána jako nerelevantní",
+    restore_citation: "Citace obnovena",
+  };
+
+  function reasonLabel(code) {
+    var found = REASONS.filter(function (r) { return r.code === code; })[0];
+    return found ? found.label : code;
+  }
+
+  function citationButton(q) {
     return (
-      '<div class="comp-mini" data-tone="' + tone + '">' +
-      '<div class="comp-mini-head"><span class="chip ' + gradeClass + '">' + esc(grade) + "</span>" +
-      "<span>" + esc(dayLabel(c.day)) + "</span><span>" + esc(status) + "</span></div>" +
+      '<button class="citation-link" type="button" data-action="open-citation" ' +
+      'data-doc="' + esc(q.document_id) + '" data-day="' + esc(q.day == null ? "" : q.day) + '" ' +
+      'data-start="' + esc(q.start) + '" data-end="' + esc(q.end) + '" data-citation="' + esc(q.citation_id) + '" ' +
+      'data-label="' + esc((q.document_type || "") + (q.relative_time ? " " + q.relative_time : "")) + '">' +
+      "„" + esc(q.text) + "“</button>"
+    );
+  }
+
+  function quoteGroupHtml(label, quotes, c) {
+    if (!quotes || !quotes.length) return "";
+    var lines = quotes
+      .map(function (q) {
+        var remove =
+          isDoctor() && c.status !== "rejected"
+            ? ' <button class="cite-remove" type="button" data-action="remove-citation" data-id="' + esc(c.id) +
+              '" data-citation="' + esc(q.citation_id) + '" aria-label="Odebrat citaci jako nerelevantní" title="Odebrat citaci jako nerelevantní">×</button>'
+            : "";
+        return '<div class="comp-quote-line">' + citationButton(q) + remove + "</div>";
+      })
+      .join("");
+    return '<div class="comp-quote-group"><div class="comp-quote-label">' + esc(label) + "</div>" + lines + "</div>";
+  }
+
+  function compCardHtml(c) {
+    var tone = compTone(c);
+    var gradeClass = tone === "certain" ? "chip-grade-certain" : "chip-grade-suspected";
+    var confirmed = isPhysicianConfirmed(c);
+    var actions = [];
+    if (isDoctor() && c.status !== "rejected") {
+      if (!confirmed) {
+        actions.push('<button class="btn btn-primary btn-sm" type="button" data-action="comp-confirm" data-id="' + esc(c.id) + '">Potvrdit</button>');
+      }
+      actions.push('<button class="btn btn-danger btn-sm" type="button" data-action="comp-reject" data-id="' + esc(c.id) + '">Zamítnout</button>');
+      actions.push('<button class="btn btn-secondary btn-sm" type="button" data-action="comp-regrade" data-id="' + esc(c.id) + '">Změnit stupeň</button>');
+    }
+    if (isDoctor() && c.can_undo) {
+      actions.push('<button class="btn btn-secondary btn-sm" type="button" data-action="comp-undo" data-id="' + esc(c.id) + '">Vrátit poslední akci</button>');
+    }
+    if (isDoctor() && c.history && c.history.length) {
+      actions.push('<button class="btn btn-ghost btn-sm" type="button" data-action="comp-history" data-id="' + esc(c.id) + '">Historie</button>');
+    }
+
+    var removed = "";
+    if (isDoctor() && c.removed_quotes && c.removed_quotes.length) {
+      removed =
+        '<details class="removed-quotes"><summary>Odebrané citace (' + c.removed_quotes.length + ")</summary><ul>" +
+        c.removed_quotes
+          .map(function (q) {
+            return (
+              "<li><s>" + esc(q.text) + "</s> " +
+              '<button class="link-btn" type="button" data-action="restore-citation" data-id="' + esc(c.id) +
+              '" data-citation="' + esc(q.citation_id) + '">Obnovit</button></li>'
+            );
+          })
+          .join("") +
+        "</ul></details>";
+    }
+
+    return (
+      '<div class="comp-mini" data-tone="' + tone + '" data-status="' + esc(c.status) + '" data-comp-id="' + esc(c.id) + '">' +
+      '<div class="comp-mini-head"><span class="chip ' + gradeClass + '">' + esc(compGradeText(c)) + "</span>" +
+      "<span>" + esc(dayLabel(c.day)) + "</span><span>" + esc(compStatusText(c)) + "</span></div>" +
       '<p class="comp-mini-text">' + esc(c.description) + "</p>" +
-      (quote ? '<p class="comp-mini-quote">„' + esc(quote) + '“</p>' : "") +
+      quoteGroupHtml("Komplikace", c.complication_quotes, c) +
+      quoteGroupHtml("Intervence", c.intervention_quotes, c) +
+      removed +
+      (confirmed ? '<p class="comp-confirmed">' + icon("check", 14) + " Potvrzeno lékařem</p>" : "") +
+      (actions.length ? '<div class="comp-actions">' + actions.join("") + "</div>" : "") +
       "</div>"
     );
   }
@@ -875,7 +1228,7 @@
     var detail = state.dayCache[String(day)];
     if (!detail) return '<p class="muted small">Záznamy nejsou dostupné.</p>';
     var parts = [];
-    var comps = (detail.complications || []).map(compMiniHtml);
+    var comps = (detail.complications || []).map(compCardHtml);
     if (comps.length) parts.push(comps.join(""));
     var docs = detail.documents || [];
     if (docs.length) parts.push(dayDocsHtml(docs));
@@ -903,31 +1256,109 @@
     return icon("clipboard", 17);
   }
 
-  function timelineHtml(days) {
-    var sorted = days.slice().sort(function (a, b) {
-      return b.day - a.day;
+  function timelineDayHtml(d) {
+    var tone = d.complication_tone ? ' data-tone="' + d.complication_tone + '"' : "";
+    var info = timelineDayTitle(d);
+    var extra = "";
+    if (d.is_operation && !d.complication_tone) extra = '<span class="tl-marker">operace</span>';
+    if (d.complication_tone) extra = '<span class="tl-marker">' + (d.complication_tone === "certain" ? "komplikace" : "suspektní") + "</span>";
+    return (
+      '<details class="tl-day"' + tone + (state.openDays[d.day] ? " open" : "") + ' data-timeline-day="' + esc(d.day) + '">' +
+      '<summary class="tl-row">' +
+      '<span class="tl-label">' + esc(dayLabel(d.day)) + "</span>" +
+      '<span class="tl-icon">' + timelineDayIcon(d) + "</span>" +
+      '<span class="tl-main"><strong>' + esc(info.title) + "</strong>" +
+      (info.text ? ' <span class="tl-sub">– ' + esc(info.text) + "</span>" : "") + extra + "</span>" +
+      '<span class="tl-chev">' + icon("chevron", 16) + "</span>" +
+      "</summary>" +
+      '<div class="tl-body" id="tlBody-' + esc(d.day) + '">' + renderDayBody(d.day) + "</div>" +
+      "</details>"
+    );
+  }
+
+  var COLLAPSE_THRESHOLD = 10;
+
+  // Mobile timeline: only Epikríza days and event days (admission, operation,
+  // discharge, complication) are considered. Runs of quiet Epikríza days then
+  // collapse into "… N dní bez komplikací" groups, exactly like the web app.
+  function timelineDays(days) {
+    return days.filter(function (d) {
+      if (d.is_admission || d.is_operation || d.is_discharge || d.complication_tone != null) return true;
+      return (d.document_types || []).some(function (t) {
+        return fold(t).indexOf("epikr") !== -1;
+      });
     });
-    return sorted
-      .map(function (d) {
-        var tone = d.complication_tone ? ' data-tone="' + d.complication_tone + '"' : "";
-        var info = timelineDayTitle(d);
-        var extra = "";
-        if (d.is_operation && !d.complication_tone) extra = '<span class="tl-marker">operace</span>';
-        if (d.complication_tone) extra = '<span class="tl-marker">' + (d.complication_tone === "certain" ? "komplikace" : "suspektní") + "</span>";
+  }
+
+  function timelineRows(days) {
+    var hospital = timelineDays(days).sort(function (a, b) {
+      return a.day - b.day;
+    });
+
+    var complicationDays = {};
+    hospital.forEach(function (d) {
+      if (d.complication_tone != null) complicationDays[d.day] = true;
+    });
+    function isEvent(d) {
+      return d.is_admission || d.is_operation || d.is_discharge || d.complication_tone != null;
+    }
+    function alwaysVisible(d) {
+      return isEvent(d) || complicationDays[d.day - 1] || complicationDays[d.day + 1];
+    }
+    var collapse = hospital.length > COLLAPSE_THRESHOLD;
+
+    var asc = [];
+    var run = [];
+    function flush() {
+      if (!run.length) return;
+      var from = run[0].day;
+      var to = run[run.length - 1].day;
+      var key = "gap:" + from + ":" + to;
+      var open = !!state.expandedGroups[key];
+      if (open) {
+        run.forEach(function (d) {
+          asc.push({ kind: "day", day: d });
+        });
+      }
+      asc.push({
+        kind: "gap",
+        key: key,
+        count: run.length,
+        open: open,
+        label: "… " + pluralDays(run.length) + " bez komplikací (" + (from === to ? dayLabel(from) : dayLabel(from) + " až " + dayLabel(to)) + ")",
+      });
+      run = [];
+    }
+    hospital.forEach(function (d) {
+      if (!collapse || alwaysVisible(d)) {
+        flush();
+        asc.push({ kind: "day", day: d });
+      } else {
+        run.push(d);
+      }
+    });
+    flush();
+    return asc.slice().reverse();
+  }
+
+  function timelineHtml(days) {
+    return timelineRows(days)
+      .map(function (row) {
+        if (row.kind === "day") return timelineDayHtml(row.day);
         return (
-          '<details class="tl-day"' + tone + ' data-timeline-day="' + esc(d.day) + '">' +
-          '<summary class="tl-row">' +
-          '<span class="tl-label">' + esc(dayLabel(d.day)) + "</span>" +
-          '<span class="tl-icon">' + timelineDayIcon(d) + "</span>" +
-          '<span class="tl-main"><strong>' + esc(info.title) + "</strong>" +
-          (info.text ? ' <span class="tl-sub">– ' + esc(info.text) + "</span>" : "") + extra + "</span>" +
-          '<span class="tl-chev">' + icon("chevron", 16) + "</span>" +
-          "</summary>" +
-          '<div class="tl-body" id="tlBody-' + esc(d.day) + '">' + renderDayBody(d.day) + "</div>" +
-          "</details>"
+          '<div class="tl-group">' +
+          '<button class="tl-group-btn" type="button" data-action="toggle-tl-group" data-key="' + esc(row.key) + '" aria-expanded="' +
+          (row.open ? "true" : "false") + '">' +
+          '<span class="tl-group-chev' + (row.open ? " open" : "") + '">' + icon("chevron", 15) + "</span>" +
+          "<span>" + esc(row.label) + "</span></button></div>"
         );
       })
       .join("");
+  }
+
+  function rerenderTimeline() {
+    var el = document.querySelector(".timeline");
+    if (el && state.timeline && state.timeline.days) el.innerHTML = timelineHtml(state.timeline.days);
   }
 
   function patientFacts(p) {
@@ -968,14 +1399,214 @@
       return state.complicationsLoading ? loadingHtml("Načítám komplikace…") : '<p class="muted small">Komplikace nejsou dostupné.</p>';
     }
     var rows = data.complications || [];
+    var out = [];
     if (!rows.length) {
       var st = data.analysis && data.analysis.state;
-      if (st === "none") return '<p class="muted small">Analýza zatím neproběhla.</p>';
-      if (st === "queued" || st === "running") return '<p class="muted small">Analýza právě probíhá…</p>';
-      if (st === "failed") return '<p class="muted small">Analýza selhala.</p>';
-      return '<p class="muted small">Bez nalezených komplikací.</p>';
+      if (st === "none") out.push('<p class="muted small">Analýza zatím neproběhla.</p>');
+      else if (st === "queued" || st === "running") out.push('<p class="muted small">Analýza právě probíhá…</p>');
+      else if (st === "failed") out.push('<p class="muted small">Analýza selhala.</p>');
+      else out.push('<p class="muted small">Bez nalezených komplikací.</p>');
+    } else {
+      out.push(rows.map(compCardHtml).join(""));
     }
-    return rows.map(compMiniHtml).join("");
+    var rejected = data.rejected || [];
+    if (rejected.length) {
+      out.push(
+        '<details class="rejected-block"><summary>Zamítnuté návrhy (' + rejected.length + ")</summary><ul>" +
+        rejected
+          .map(function (c) {
+            return (
+              '<li><span>' + esc(dayLabel(c.day)) + " – <s>" +
+              esc((c.complication_quotes && c.complication_quotes[0] && c.complication_quotes[0].text) || c.description) +
+              "</s></span>" +
+              (isDoctor() && c.can_undo
+                ? ' <button class="btn btn-secondary btn-sm" type="button" data-action="comp-undo" data-id="' + esc(c.id) + '">Vrátit</button>'
+                : "") +
+              "</li>"
+            );
+          })
+          .join("") +
+        "</ul></details>"
+      );
+    }
+    return out.join("");
+  }
+
+  var MED_PHASES = [
+    { phase: "preoperative", label: "Předoperační" },
+    { phase: "perioperative", label: "Perioperační (D0)" },
+    { phase: "postoperative", label: "Pooperační" },
+    { phase: "discharge", label: "Propouštěcí medikace" },
+  ];
+  var MED_CATEGORIES = [
+    { category: "chemotherapy", label: "Chemoterapie" },
+    { category: "antibiotic", label: "Antibiotika" },
+    { category: "antiplatelet", label: "Antiagregancia" },
+    { category: "anticoagulant", label: "Antikoagulancia" },
+    { category: "thrombolytic", label: "Trombolytika" },
+    { category: "analgesic", label: "Analgetika" },
+    { category: "other", label: "Ostatní" },
+  ];
+
+  function medItemHtml(m) {
+    var name = m.name;
+    if (m.quote) {
+      name =
+        '<button class="link-btn med-name" type="button" data-action="med-quote" data-doc="' +
+        esc(m.quote.document_id) +
+        '" data-start="' + esc(m.quote.start) + '" data-end="' + esc(m.quote.end) + '" data-label="' +
+        esc((m.quote.document_type || "") + (m.quote.relative_time ? " " + m.quote.relative_time : "")) + '">' +
+        esc(m.name) + "</button>";
+    } else {
+      name = "<strong>" + esc(m.name) + "</strong>";
+    }
+    var parts = [name];
+    if (m.dose) parts.push(esc(m.dose));
+    if (m.day != null) parts.push('<span class="muted">' + esc(dayLabel(m.day)) + "</span>");
+    if (m.atc) parts.push('<span class="tiny muted">ATC ' + esc(m.atc) + (m.atc_is_guess ? " (odhad)" : "") + "</span>");
+    if (m.source === "eRecept") parts.push('<span class="chip chip-case">eRecept</span>');
+    return '<li class="med-item">' + parts.join(" ") + "</li>";
+  }
+
+  function medicationHtml() {
+    var data = state.medication;
+    if (!data) {
+      return '<p class="muted small">Farmakoterapie není dostupná.</p>';
+    }
+    var out = [];
+    if (data.analysis_state !== "done") {
+      out.push('<p class="muted small">Analýza textu neproběhla – zobrazena jen medikace z eReceptu.</p>');
+    }
+    if (data.allergies && data.allergies.length) {
+      out.push(
+        '<div class="note-plan">' +
+        "<strong>Alergie</strong>" +
+        data.allergies
+          .map(function (a) {
+            var name = a.quote
+              ? '<button class="link-btn" type="button" data-action="med-quote" data-doc="' + esc(a.quote.document_id) +
+                '" data-start="' + esc(a.quote.start) + '" data-end="' + esc(a.quote.end) + '" data-label="' +
+                esc((a.quote.document_type || "") + (a.quote.relative_time ? " " + a.quote.relative_time : "")) + '">' + esc(a.substance) + "</button>"
+              : "<strong>" + esc(a.substance) + "</strong>";
+            return name + (a.reaction ? " – " + esc(a.reaction) : "");
+          })
+          .join(" · ") +
+        "</div>"
+      );
+    }
+    MED_PHASES.forEach(function (ph) {
+      var groups = [];
+      MED_CATEGORIES.forEach(function (cat) {
+        if (state.medMonitored && cat.category === "other") return;
+        var items = (data.items || []).filter(function (i) {
+          return i.phase === ph.phase && i.category === cat.category;
+        });
+        if (items.length) groups.push({ label: cat.label, items: items });
+      });
+      if (!groups.length) return;
+      out.push(
+        '<details class="section med-phase" open>' +
+        '<summary>' + icon("doc", 16) + "<span>" + esc(ph.label) + "</span>" +
+        '<span class="summary-meta">' + groups.reduce(function (n, g) { return n + g.items.length; }, 0) + "</span>" +
+        '<span class="chev">' + icon("chevron", 15) + "</span></summary>" +
+        '<div class="section-body">' +
+        groups
+          .map(function (g) {
+            return (
+              '<div class="med-group"><div class="med-cat">' + esc(g.label) + "</div>" +
+              '<ul class="med-list">' + g.items.map(medItemHtml).join("") + "</ul></div>"
+            );
+          })
+          .join("") +
+        "</div></details>"
+      );
+    });
+    return out.join("");
+  }
+
+  function updateMedicationBody() {
+    var body = $("medCardBody");
+    if (body) body.innerHTML = medicationHtml();
+  }
+
+  function medicationSectionHtml() {
+    return (
+      '<section class="card card-pad">' +
+      '<div class="section-head">' + icon("lab", 17) + " Farmakoterapie" + "</div>" +
+      '<label class="med-filter"><input type="checkbox" id="medMonitored"' + (state.medMonitored ? " checked" : "") + "> Jen sledované kategorie</label>" +
+      '<div id="medCardBody">' + medicationHtml() + "</div>" +
+      "</section>"
+    );
+  }
+
+  function attrValue(value) {
+    return String(value == null ? "" : value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  }
+
+  /** Full original document with all citation highlights; the clicked citation is focused. */
+  async function openDocument(docId, label, start, end, citationId) {
+    var body = $("modal-root");
+    if (!body || !state.currentEncounter) return;
+    body.innerHTML =
+      '<div class="modal-backdrop" data-action="close-modal-backdrop">' +
+      '<div class="modal" role="dialog" aria-modal="true">' +
+      '<h2 class="modal-title">' + esc(label || "Dokument") + "</h2>" +
+      '<div class="modal-subtitle">' + loadingHtml("Načítám dokument…").replace(/<div class="loading">/, '<div class="loading" style="padding:10px 0">') + "</div>" +
+      '<div class="modal-actions"><button class="btn btn-secondary" type="button" data-action="close-modal">Zavřít</button></div>' +
+      "</div></div>";
+    try {
+      var doc = await api("/encounters/" + encodeURIComponent(state.currentEncounter) + "/documents/" + encodeURIComponent(docId));
+      var content = doc.text
+        ? '<div class="doc-text">' + documentTextHtml(doc, citationId, start, end) + "</div>"
+        : "";
+      var modal = body.querySelector(".modal");
+      if (modal) {
+        modal.innerHTML =
+          '<h2 class="modal-title">' + esc(label || "Dokument") + "</h2>" +
+          (content || '<p class="muted small">Dokument bez textu.</p>') +
+          '<div class="modal-actions"><button class="btn btn-secondary" type="button" data-action="close-modal">Zavřít</button></div>';
+        var focus = modal.querySelector(".hl-focus") || modal.querySelector("[data-citation-ids]");
+        if (focus && focus.scrollIntoView) focus.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+    } catch (err) {
+      var m = body.querySelector(".modal");
+      if (m) {
+        m.innerHTML =
+          '<h2 class="modal-title">' + esc(label || "Dokument") + "</h2>" +
+          '<div class="error">' + esc(err.message) + "</div>" +
+          '<div class="modal-actions"><button class="btn btn-secondary" type="button" data-action="close-modal">Zavřít</button></div>';
+      }
+    }
+  }
+
+  /** Opens the day in the timeline and scrolls to the cited text (same as the web app); falls back to a document modal. */
+  async function openCitation(day, docId, citationId, start, end, label) {
+    if (day != null && day !== "" && state.timeline) {
+      var dayNum = Number(day);
+      state.openDays[dayNum] = true;
+      if (!state.dayCache[String(dayNum)]) {
+        try {
+          await ensureDay(dayNum);
+        } catch (err) {
+          showToast(err.message);
+          openDocument(docId, label, start, end, citationId);
+          return;
+        }
+      }
+      render();
+      setTimeout(function () {
+        var el = document.querySelector('[data-citation-ids~="' + attrValue(citationId) + '"]');
+        if (el) {
+          el.classList.add("hl-focus");
+          if (el.scrollIntoView) el.scrollIntoView({ block: "center", behavior: "smooth" });
+          return;
+        }
+        var dayEl = document.querySelector('.tl-day[data-timeline-day="' + dayNum + '"]');
+        if (dayEl && dayEl.scrollIntoView) dayEl.scrollIntoView({ block: "start", behavior: "smooth" });
+      }, 80);
+      return;
+    }
+    openDocument(docId, label, start, end, citationId);
   }
 
   function patientHeaderHtml(p, compact) {
@@ -1009,7 +1640,10 @@
     return (
       '<div class="patient-nav">' +
       '<button class="back-btn" type="button" data-action="back-rooms">' + icon("back", 17) + " Pacienti</button>" +
+      '<span class="row">' +
+      '<button class="btn btn-secondary btn-sm" type="button" data-action="open-consents">Souhlasy</button>' +
       '<button class="visit-btn" type="button" data-action="open-visit">' + icon("note", 15) + " Režim vizity</button>" +
+      "</span>" +
       "</div>" +
       '<div class="stack">' +
       patientHeaderHtml(p, false) +
@@ -1018,13 +1652,49 @@
       '<div class="section-head">' + icon("warning", 17) + " Komplikace</div>" +
       complicationsSummaryHtml() +
       "</section>" +
+      medicationSectionHtml() +
       '<section class="card card-pad">' +
       '<div class="section-head">' + icon("clipboard", 17) + " Časová osa" + "</div>" +
       (days.length
         ? '<div class="timeline">' + timelineHtml(days) + "</div>"
         : '<p class="muted small">Časová osa není dostupná.</p>') +
       "</section>" +
+      previousEncountersHtml() +
       "</div>"
+    );
+  }
+
+  /** Previous hospitalizations (read-only overview) – the mobile app shows the current one in full. */
+  function previousEncountersHtml() {
+    var previous = (state.encounters || []).filter(function (e) {
+      return e.id !== state.currentEncounter;
+    });
+    if (!previous.length) return "";
+    return (
+      '<section class="card card-pad">' +
+      '<div class="section-head">' + icon("calendar", 17) + " Předchozí hospitalizace (" + previous.length + ")</div>" +
+      previous
+        .map(function (e) {
+          var stateText =
+            e.analysis_state === "running" || e.analysis_state === "queued"
+              ? "Analýza probíhá"
+              : e.analysis_state === "failed"
+                ? "Analýza selhala"
+                : e.analysis_state === "none"
+                  ? "Neanalyzováno"
+                  : "";
+          return (
+            '<div class="encounter">' +
+            '<div class="encounter-title">' + esc(e.case_id || "Hospitalizace") + "</div>" +
+            '<div class="encounter-meta">' + esc(formatDate(e.period_start)) + " – " + esc(formatDate(e.period_end)) + "</div>" +
+            (e.reason ? '<div class="encounter-reason">' + esc(e.reason) + "</div>" : "") +
+            '<div class="row-wrap" style="margin-top:6px">' + gradeBadgeHtml(e.overall_grade) +
+            (stateText ? '<span class="chip">' + esc(stateText) + "</span>" : "") + "</div>" +
+            "</div>"
+          );
+        })
+        .join("") +
+      "</section>"
     );
   }
 
@@ -1150,6 +1820,7 @@
       '<div class="section-head">' + icon("warning", 17) + " Komplikace</div>" +
       complicationsSummaryHtml() +
       "</section>" +
+      medicationSectionHtml() +
       '<section class="card card-pad note-card">' +
       '<div class="section-head">' + icon("note", 17) + "<span>Dnešek: " + esc(formatDate(state.visit.date)) + "</span></div>" +
       '<div class="note-plan"><strong>Naplánováno' + esc(planDayText) + ":</strong>" +
@@ -1250,6 +1921,218 @@
     }
   }
 
+  function formatDateTime(iso) {
+    if (!iso) return "—";
+    var m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(iso));
+    if (!m) return formatDate(iso);
+    return Number(m[3]) + ". " + Number(m[2]) + ". " + m[1] + " " + m[4] + ":" + m[5];
+  }
+
+  var reviewBusy = false;
+
+  function findComplication(id) {
+    var groups = [];
+    if (state.complications) {
+      groups.push(state.complications.complications || []);
+      groups.push(state.complications.rejected || []);
+    }
+    Object.keys(state.dayCache).forEach(function (key) {
+      groups.push(state.dayCache[key].complications || []);
+    });
+    for (var i = 0; i < groups.length; i += 1) {
+      for (var j = 0; j < groups[i].length; j += 1) {
+        if (groups[i][j].id === id) return groups[i][j];
+      }
+    }
+    return null;
+  }
+
+  async function postReview(c, suffix, body, successText) {
+    if (!c || reviewBusy) return;
+    reviewBusy = true;
+    try {
+      await api("/complications/" + encodeURIComponent(c.id) + "/" + suffix, {
+        method: "POST",
+        body: body,
+      });
+      closeModal();
+      showToast(successText);
+      await refreshEncounter();
+    } catch (err) {
+      showToast("Akce se nezdařila: " + err.message);
+    } finally {
+      reviewBusy = false;
+    }
+  }
+
+  async function refreshEncounter() {
+    if (!state.currentEncounter) return;
+    var eid = encodeURIComponent(state.currentEncounter);
+    var loaded = await Promise.all([
+      api("/encounters/" + eid + "/complications").catch(function () { return null; }),
+      api("/encounters/" + eid + "/timeline").catch(function () { return null; }),
+    ]);
+    if (loaded[0]) {
+      state.complications = loaded[0];
+      if (state.patient) state.patient.overall_grade = loaded[0].overall_grade;
+    }
+    if (loaded[1]) state.timeline = loaded[1];
+    // Highlights and complication cards in expanded days must be refetched.
+    state.dayCache = {};
+    state.dayLoading = {};
+    render();
+    Object.keys(state.openDays).forEach(function (day) {
+      if (state.openDays[day]) ensureTimelineDay(Number(day));
+    });
+  }
+
+  function modalShell(title, subtitle, inner, footer) {
+    return (
+      '<div class="modal-backdrop" data-action="close-modal-backdrop">' +
+      '<div class="modal" role="dialog" aria-modal="true">' +
+      '<h2 class="modal-title">' + esc(title) + "</h2>" +
+      (subtitle ? '<p class="modal-subtitle">' + subtitle + "</p>" : "") +
+      inner +
+      '<div class="modal-actions">' + footer + "</div>" +
+      "</div></div>"
+    );
+  }
+
+  function openConfirmDialog(c) {
+    var candidates = c.grade_candidates || [];
+    if (candidates.length <= 1) {
+      postReview(c, "confirm", {}, "Komplikace potvrzena");
+      return;
+    }
+    var body = $("modal-root");
+    if (!body) return;
+    body.innerHTML = modalShell(
+      "Potvrdit komplikaci",
+      "AI navrhla více stupňů (" + esc(candidates.join("/")) + "), typicky kvůli neuvedenému typu anestezie. Vyberte stupeň:",
+      '<div class="row-wrap">' +
+        candidates
+          .map(function (g) {
+            return '<button class="btn btn-secondary" type="button" data-action="confirm-grade" data-id="' + esc(c.id) + '" data-grade="' + esc(g) + '">' + esc(g) + "</button>";
+          })
+          .join("") +
+        "</div>",
+      '<button class="btn btn-secondary" type="button" data-action="close-modal">Zrušit</button>'
+    );
+  }
+
+  function openRejectDialog(c) {
+    var body = $("modal-root");
+    if (!body) return;
+    body.innerHTML = modalShell(
+      "Zamítnout návrh komplikace",
+      esc(dayLabel(c.day)) + " – „" + esc((c.complication_quotes && c.complication_quotes[0] && c.complication_quotes[0].text) || c.description) + "“",
+      '<form id="compRejectForm" class="stack" data-id="' + esc(c.id) + '">' +
+        '<label class="field"><span>Důvod</span><select class="input" id="compRejectReason">' +
+        REASONS.map(function (r) { return '<option value="' + r.code + '">' + esc(r.label) + "</option>"; }).join("") +
+        "</select></label>" +
+        '<label class="field"><span>Poznámka (volitelně)</span><textarea class="input" id="compRejectText" rows="3"></textarea></label>' +
+        '<div class="modal-actions">' +
+        '<button class="btn btn-secondary" type="button" data-action="close-modal">Zrušit</button>' +
+        '<button class="btn btn-danger" type="submit">Zamítnout</button>' +
+        "</div></form>",
+      ""
+    );
+  }
+
+  function openRegradeDialog(c) {
+    var body = $("modal-root");
+    if (!body) return;
+    var current = c.grade || (c.grade_candidates && c.grade_candidates[0]) || "I";
+    body.innerHTML = modalShell(
+      "Změnit stupeň Clavien–Dindo",
+      "",
+      '<form id="compRegradeForm" class="stack" data-id="' + esc(c.id) + '">' +
+        '<label class="field"><span>Nový stupeň</span><select class="input" id="compRegradeGrade">' +
+        GRADES.map(function (g) {
+          return '<option value="' + g + '"' + (g === current ? " selected" : "") + ">" + g + "</option>";
+        }).join("") +
+        "</select></label>" +
+        '<label class="field"><span>Důvod</span><select class="input" id="compRegradeReason">' +
+        REASONS.map(function (r) {
+          return '<option value="' + r.code + '"' + (r.code === "wrong_severity" ? " selected" : "") + ">" + esc(r.label) + "</option>";
+        }).join("") +
+        "</select></label>" +
+        '<label class="field"><span>Poznámka (volitelně)</span><textarea class="input" id="compRegradeText" rows="3"></textarea></label>' +
+        '<div class="modal-actions">' +
+        '<button class="btn btn-secondary" type="button" data-action="close-modal">Zrušit</button>' +
+        '<button class="btn btn-primary" type="submit">Uložit</button>' +
+        "</div></form>",
+      ""
+    );
+  }
+
+  function openHistoryDialog(c) {
+    var body = $("modal-root");
+    if (!body) return;
+    var items = c.history || [];
+    body.innerHTML = modalShell(
+      "Historie komplikace",
+      "",
+      items.length
+        ? '<ol class="history-list">' +
+          items
+            .map(function (h) {
+              return (
+                '<li><div class="row-wrap"><strong>' + esc(HISTORY_LABELS[h.action] || h.action) +
+                (h.grade ? " – " + esc(h.grade) : "") + "</strong><span class=\"muted small\">" + esc(formatDateTime(h.at)) + "</span></div>" +
+                '<div class="muted small">' + esc(h.actor || "") + "</div>" +
+                (h.reason_code ? '<div class="small">Důvod: ' + esc(reasonLabel(h.reason_code)) + (h.reason_text ? " – " + esc(h.reason_text) : "") + "</div>" : "") +
+                (h.detail ? '<div class="muted small">' + esc(h.detail) + "</div>" : "") +
+                "</li>"
+              );
+            })
+            .join("") +
+          "</ol>"
+        : '<p class="muted small">Zatím žádná historie.</p>',
+      '<button class="btn btn-secondary" type="button" data-action="close-modal">Zavřít</button>'
+    );
+  }
+
+  async function openConsents() {
+    if (!state.patientId) return;
+    var body = $("modal-root");
+    if (!body) return;
+    body.innerHTML = modalShell(
+      "Udělené souhlasy",
+      "",
+      loadingHtml("Načítám souhlasy…"),
+      '<button class="btn btn-secondary" type="button" data-action="close-modal">Zavřít</button>'
+    );
+    try {
+      var items = (await api("/patients/" + encodeURIComponent(state.patientId) + "/consents")) || [];
+      var modal = body.querySelector(".modal");
+      if (!modal) return;
+      modal.innerHTML =
+        '<h2 class="modal-title">Udělené souhlasy</h2>' +
+        (items.length
+          ? '<ul class="consent-list">' +
+            items
+              .map(function (c) {
+                return (
+                  "<li><strong>" + esc(c.title) + "</strong>" +
+                  '<div class="muted small">' + esc(formatDate(c.date)) + " · " + esc(c.status || "") + "</div></li>"
+                );
+              })
+              .join("") +
+            "</ul>"
+          : '<p class="muted small">Žádné záznamy o souhlasech.</p>') +
+        '<div class="modal-actions"><button class="btn btn-secondary" type="button" data-action="close-modal">Zavřít</button></div>';
+    } catch (err) {
+      var m = body.querySelector(".modal");
+      if (m) {
+        m.innerHTML =
+          '<h2 class="modal-title">Udělené souhlasy</h2>' +
+          '<div class="error">' + esc(err.message) + "</div>" +
+          '<div class="modal-actions"><button class="btn btn-secondary" type="button" data-action="close-modal">Zavřít</button></div>';
+      }
+    }
+  }
+
   // ---------------------------------------------------------------- render
 
   function render() {
@@ -1329,12 +2212,72 @@
       logout();
     } else if (action === "open-patient") {
       openPatient(target.getAttribute("data-id"));
+    } else if (action === "toggle-favorite") {
+      toggleFavorite(target.getAttribute("data-id"));
+    } else if (action === "list-all") {
+      setListTab("all");
+    } else if (action === "list-favorites") {
+      setListTab("favorites");
     } else if (action === "back-rooms") {
       showRooms();
     } else if (action === "open-visit") {
       openVisit();
+    } else if (action === "open-consents") {
+      openConsents();
     } else if (action === "back-patient") {
       backFromVisit();
+    } else if (action === "med-quote") {
+      openDocument(
+        target.getAttribute("data-doc"),
+        target.getAttribute("data-label"),
+        target.getAttribute("data-start"),
+        target.getAttribute("data-end"),
+        "med-quote"
+      );
+    } else if (action === "open-citation") {
+      openCitation(
+        target.getAttribute("data-day"),
+        target.getAttribute("data-doc"),
+        target.getAttribute("data-citation"),
+        target.getAttribute("data-start"),
+        target.getAttribute("data-end"),
+        target.getAttribute("data-label")
+      );
+    } else if (action === "toggle-tl-group") {
+      var groupKey = target.getAttribute("data-key");
+      state.expandedGroups[groupKey] = !state.expandedGroups[groupKey];
+      rerenderTimeline();
+    } else if (action === "comp-confirm") {
+      var confirmComp = findComplication(target.getAttribute("data-id"));
+      if (confirmComp) openConfirmDialog(confirmComp);
+    } else if (action === "confirm-grade") {
+      var gradeComp = findComplication(target.getAttribute("data-id"));
+      postReview(gradeComp, "confirm", { grade: target.getAttribute("data-grade") }, "Komplikace potvrzena");
+    } else if (action === "comp-reject") {
+      var rejectComp = findComplication(target.getAttribute("data-id"));
+      if (rejectComp) openRejectDialog(rejectComp);
+    } else if (action === "comp-regrade") {
+      var regradeComp = findComplication(target.getAttribute("data-id"));
+      if (regradeComp) openRegradeDialog(regradeComp);
+    } else if (action === "comp-undo") {
+      postReview(findComplication(target.getAttribute("data-id")), "undo", undefined, "Poslední akce vrácena");
+    } else if (action === "comp-history") {
+      var historyComp = findComplication(target.getAttribute("data-id"));
+      if (historyComp) openHistoryDialog(historyComp);
+    } else if (action === "remove-citation") {
+      postReview(
+        findComplication(target.getAttribute("data-id")),
+        "citations/" + encodeURIComponent(target.getAttribute("data-citation")) + "/remove",
+        {},
+        "Citace odebrána jako nerelevantní"
+      );
+    } else if (action === "restore-citation") {
+      postReview(
+        findComplication(target.getAttribute("data-id")),
+        "citations/" + encodeURIComponent(target.getAttribute("data-citation")) + "/restore",
+        {},
+        "Citace obnovena"
+      );
     } else if (action === "retry-rooms" || action === "refresh-rooms") {
       loadRooms();
     } else if (action === "retry-patient") {
@@ -1369,6 +2312,13 @@
     }
   }, true);
 
+  document.addEventListener("change", function (event) {
+    if (event.target && event.target.id === "medMonitored") {
+      state.medMonitored = event.target.checked;
+      updateMedicationBody();
+    }
+  });
+
   document.addEventListener("submit", function (event) {
     if (event.target && event.target.id === "loginForm") {
       event.preventDefault();
@@ -1378,6 +2328,30 @@
     } else if (event.target && event.target.id === "settingsForm") {
       event.preventDefault();
       saveSettings($("apiBaseInput").value);
+    } else if (event.target && event.target.id === "compRejectForm") {
+      event.preventDefault();
+      var rejectTarget = findComplication(event.target.getAttribute("data-id"));
+      var rejectText = $("compRejectText") ? $("compRejectText").value.trim() : "";
+      postReview(
+        rejectTarget,
+        "reject",
+        { reason_code: $("compRejectReason").value, reason_text: rejectText || null },
+        "Návrh zamítnut"
+      );
+    } else if (event.target && event.target.id === "compRegradeForm") {
+      event.preventDefault();
+      var regradeTarget = findComplication(event.target.getAttribute("data-id"));
+      var regradeText = $("compRegradeText") ? $("compRegradeText").value.trim() : "";
+      postReview(
+        regradeTarget,
+        "regrade",
+        {
+          grade: $("compRegradeGrade").value,
+          reason_code: $("compRegradeReason").value,
+          reason_text: regradeText || null,
+        },
+        "Stupeň změněn"
+      );
     }
   });
 
@@ -1387,8 +2361,9 @@
       var el = event.target;
       if (!el || el.tagName !== "DETAILS") return;
       var dayAttr = el.getAttribute("data-timeline-day");
-      if (dayAttr != null && el.open) {
-        ensureTimelineDay(Number(dayAttr));
+      if (dayAttr != null) {
+        state.openDays[Number(dayAttr)] = el.open;
+        if (el.open) ensureTimelineDay(Number(dayAttr));
       }
     },
     true

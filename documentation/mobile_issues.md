@@ -22,13 +22,20 @@ Stav k 2026-11-28. Problémy, omezení a otevřené otázky mobilní aplikace
   verze zůstávají v úložišti).
 - **Auto-save** je s debounce 800 ms + uložení při odchodu z obrazovky.
   Offline: text zůstává v poli, zobrazí se „Nepodařilo se uložit“.
-- **Komplikace v mobilu jsou read-only** (žádné potvrzení/zamítnutí/změna
-  stupně). Spec. mobilu review nezmiňovalo.
-- **Hvězdička u pacienta** je jen indikátor „Moji pacienti“; přepínání
-  oblíbených na telefonu není implementované.
-- **Předchozí hospitalizace** se v mobilu nezobrazují – jen aktuální.
-- **Časová osa zobrazuje všechny dny** (bez sbalování jako na webu); u dlouhých
-  pobytů může být dlouhá.
+- **Komplikace v mobilu lze upravovat jako na webu** (potvrdit, zamítnout
+  s důvodem, změnit stupeň, vrátit poslední akci, historie, odebrat/obnovit
+  citaci). Akce vidí jen role `doctor`; ostatní role vidí výsledek read-only.
+- **Hvězdička u pacienta je interaktivní** (role `doctor`): přidá/odebere
+  pacienta do „Moji pacienti“.
+- **Předchozí hospitalizace** jsou v mobilu zobrazené jako přehled (datum,
+  důvod, stupeň, stav analýzy); kompletní detail se otevírá jen u aktuální
+  hospitalizace. Souhlasy jsou dostupné přes tlačítko „Souhlasy“.
+- **Časová osa se sbalováním jako na webu:** při více než 10 dnech se dny bez
+  komplikací sloučí do rozbalitelných skupin. Zobrazuje se jediná časová osa
+  (bez bloků „Před přijetím“ / „Po propuštění“).
+- **Citace jsou prokliknuté do textu:** kliknutí na citaci otevře příslušný den
+  v časové ose a zvýrazní citovaný úsek; v dokumentech jsou zvýrazněné všechny
+  citace (komplikace podbarvením, intervence podtržením).
 - **ARO** v datech datasetu není (jen `JIP`, `ORIM`, `standardní oddělení`);
   parsování ARO je pokryté unit testy, ale proti reálným datům neověřené.
 - **Čísla pokojů** se v datech většinou nevyskytují; pokud chybí, pacienti
@@ -38,20 +45,22 @@ Stav k 2026-11-28. Problémy, omezení a otevřené otázky mobilní aplikace
 
 ## Otevřené otázky (pro tým)
 
-1. Má lékař v mobilním režimu vizity i **potvrzovat/zamítat komplikace**, nebo
-   jen číst? (Web to umí.)
-2. Klíč „Dnešek“ je **reálné datum** (podle zařízení), ne hospitalizační den
+1. Klíč „Dnešek“ je **reálné datum** (podle zařízení), ne hospitalizační den
    D+N. V demo datech je hospitalizace v roce 2020 – poznámky se tedy ukládají
    pod dnešním datem 2026. Je to v pořádku, nebo má být klíč den D+N / datum
    hospitalizace?
-3. „Plán z předchozího dne“ bereme z **nejnovější Epikrízy** aktuální
+2. „Plán z předchozího dne“ bereme z **nejnovější Epikrízy** aktuální
    hospitalizace. Pokud by nejnovější epikríza byla už z dneška, zobrazí se
    dnešní plán. Má se brát striktně epikríza z D−1?
-4. Má být hvězdička interaktivní (přidat/odebrat „Moji pacienti“)?
-5. Zobrazovat i předchozí hospitalizace a souhlasy?
-6. Má být na úvodní obrazovce samostatný pohled „Moji pacienti“, nebo jen
-   hvězdičky ve společném seznamu?
-7. Sbalovat dlouhou časovou osu jako na webu (dny bez komplikací)?
+
+## Vyřešené otázky (2026-11-28)
+
+- Komplikace lze v mobilu potvrzovat/zamítat/měnit stupeň jako na webu.
+- Hvězdička „Moji pacienti“ je interaktivní.
+- Na úvodní obrazovce je samostatný přepínač „Všichni pacienti / Moji
+  pacienti“.
+- Zobrazují se předchozí hospitalizace (přehled) a souhlasy.
+- Dlouhá časová osa se sbalováním jako na webu.
 
 ## Testy
 
@@ -59,6 +68,8 @@ Stav k 2026-11-28. Problémy, omezení a otevřené otázky mobilní aplikace
   ward/room), `backend/tests/api/test_api.py::test_visit_note_roundtrip`
   (GET/PUT poznámky, role, validace data).
 - Mobilní UI: `packaging/android/tests/smoke.js` – jsdom + falešný backend:
-  login, oddělení/pokoje, hvězdičky, detail pacienta, rozbalení dne v časové
-  ose, režim vizity s plánem a auto-save. Spuštění: `make test-android`.
+  login, oddělení/pokoje, přepínač „Moji pacienti“, přidání/odebrání hvězdičky,
+  detail pacienta, Farmakoterapie, proklik citace do dne v časové ose,
+  potvrzení/zamítnutí komplikace, souhlasy, režim vizity s plánem a auto-save.
+  Spuštění: `make test-android`.
 - Vizuálně ověřeno ve Waydroidu (screenshoty obrazovek, OCR kontrola obsahu).

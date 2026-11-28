@@ -190,6 +190,11 @@ start_session
 wait_boot
 apply_density
 
+# Let the freshly booted Android settle before installing/launching – right
+# after sys.boot_completed the package manager / display may not be ready yet
+# and the launch request gets lost (the classic "works on the second try").
+sleep 2
+
 echo "Installing $APK…"
 waydroid app install "$APK"
 
@@ -198,24 +203,43 @@ URL="$(host_api)"
 # `waydroid shell am start` needs root in Waydroid 1.6+, so pass the backend URL
 # through an unprivileged deep link handled by MainActivity instead.
 API_ESCAPED="$(printf '%s' "$URL" | sed -e 's/%/%25/g' -e 's/:/%3A/g' -e 's|/|%2F|g' -e 's/?/%3F/g' -e 's/&/%26/g' -e 's/#/%23/g')"
-echo "Launching app with backend $URL"
-for _ in $(seq 1 10); do
-  waydroid app intent android.intent.action.VIEW "kmr://open?apiBase=$API_ESCAPED" >/dev/null 2>&1 || true
-  # app intent sets waydroid.active_apps once Android resolves the deep link;
-  # retry because the freshly installed package may not be ready yet.
-  if [ "$(waydroid prop get waydroid.active_apps 2>/dev/null | tr -d '\r\n ')" = "$PACKAGE" ]; then
+
+app_active() {
+  [ "$(waydroid prop get waydroid.active_apps 2>/dev/null | tr -d '\r\n ')" = "$PACKAGE" ]
+}
+
+# Wait until Android's package manager sees the freshly installed APK.
+for _ in $(seq 1 30); do
+  if waydroid app list 2>/dev/null | grep -q "$PACKAGE"; then
     break
   fi
   sleep 1
 done
 
+echo "Launching app with backend $URL"
+launched=0
+for _ in $(seq 1 20); do
+  waydroid app intent android.intent.action.VIEW "kmr://open?apiBase=$API_ESCAPED" >/dev/null 2>&1 || true
+  sleep 1
+  if app_active; then
+    launched=1
+    break
+  fi
+done
+
 # Do NOT call `waydroid show-full-ui` here: it resets active_apps to "Waydroid",
 # which brings up the Android launcher and hides the app. If the deep link did
 # not open it, plain `app launch` still opens the app window.
-if [ "$(waydroid prop get waydroid.active_apps 2>/dev/null | tr -d '\r\n ')" != "$PACKAGE" ]; then
+if [ "$launched" != 1 ]; then
   echo "Deep link did not open the app, trying waydroid app launch…"
-  waydroid app launch "$PACKAGE" >/dev/null 2>&1 || true
+  waydroid app launch "$PACKAGE" >/dev/null 2>&1 && launched=1 || true
+  sleep 2
+  app_active && launched=1
 fi
 
 echo
-echo "Done. If the app shows a connection error, open ⚙ and check: $URL"
+if [ "$launched" = 1 ]; then
+  echo "Done. Aplikace běží (backend $URL)."
+else
+  echo "Aplikace se nespustila automaticky – zkus znovu: make android-waydroid" >&2
+fi

@@ -63,8 +63,19 @@ const timeline = {
     { day: 0, section: "hospital", document_types: ["Operační protokol", "Epikríza"], is_admission: false, is_operation: true, is_discharge: false, complication_tone: null, complication_ids: [], complication_quote: null, summary: "Pylorus šetřící pankreatoduodenektomie", summary_source: "documents" },
     { day: 5, section: "hospital", document_types: ["Epikríza"], is_admission: false, is_operation: false, is_discharge: false, complication_tone: "certain", complication_ids: ["a.C1"], complication_quote: "Od noci nauzea, 2x zvracela", summary: "Epikríza", summary_source: "documents" },
     { day: 11, section: "hospital", document_types: ["Závěrečná zpráva"], is_admission: false, is_operation: false, is_discharge: true, complication_tone: null, complication_ids: [], complication_quote: null, summary: "Závěrečná zpráva", summary_source: "documents" },
-  ],
+    { day: 12, section: "after_discharge", document_types: ["Kontrola"], is_admission: false, is_operation: false, is_discharge: false, complication_tone: null, complication_ids: [], complication_quote: null, summary: "Kontrola po propuštění", summary_source: "documents" },
+  ].concat(
+    [-2, -1, 1, 2, 3, 4, 6, 7, 8, 9, 10].map((d) => ({
+      day: d, section: "hospital", document_types: ["Epikríza"], is_admission: false, is_operation: false, is_discharge: false,
+      complication_tone: null, complication_ids: [], complication_quote: null, summary: "Epikríza", summary_source: "documents",
+    }))
+  ),
 };
+
+const DAY5_TEXT = "EPIKRÍZA: Od noci nauzea, 2x zvracela. Dnes lepší.";
+const QUOTE5 = "Od noci nauzea, 2x zvracela";
+const QSTART = DAY5_TEXT.indexOf(QUOTE5);
+const QEND = QSTART + QUOTE5.length;
 
 const complications = {
   encounter_id: "enc-1",
@@ -73,9 +84,15 @@ const complications = {
   complications: [
     {
       id: "a.C1", analysis_id: "a", day: 5, description: "pooperační nauzea a zvracení",
-      complication_quotes: [{ citation_id: "c1", text: "Od noci nauzea, 2x zvracela", document_id: "d1", document_type: "INP.Epikriza", day: 5, relative_time: "D+5 05:43", start: 0, end: 5 }],
+      complication_quotes: [{ citation_id: "c1", text: QUOTE5, document_id: "d1", document_type: "INP.Epikriza", day: 5, relative_time: "D+5 05:43", start: QSTART, end: QEND }],
       intervention_quotes: [], ai_grade_candidates: ["I"], grade: "I", grade_candidates: ["I"],
       certainty: "certain", status: "confirmed", support: 1, can_undo: false, history: [],
+    },
+    {
+      id: "a.C2", analysis_id: "a", day: 5, description: "suspektní pooperační infekce",
+      complication_quotes: [{ citation_id: "c2", text: "Dnes lepší", document_id: "d1", document_type: "INP.Epikriza", day: 5, relative_time: "D+5 05:43", start: DAY5_TEXT.indexOf("Dnes lepší"), end: DAY5_TEXT.indexOf("Dnes lepší") + 10 }],
+      intervention_quotes: [], ai_grade_candidates: ["I", "II"], grade: null, grade_candidates: ["I", "II"],
+      certainty: "suspected", status: "ai_suspected", support: 1, can_undo: false, history: [],
     },
   ],
   rejected: [],
@@ -85,10 +102,34 @@ const day5 = {
   encounter_id: "enc-1",
   day: 5,
   documents: [
-    { id: "d1", encounter_id: "enc-1", document_type: "INP.Epikriza", document_type_label: "Epikríza", relative_time: "D+5 05:43", day: 5, text: "EPIKRÍZA: D+5 …", note: null, highlights: [] },
+    {
+      id: "d1", encounter_id: "enc-1", document_type: "INP.Epikriza", document_type_label: "Epikríza",
+      relative_time: "D+5 05:43", day: 5, text: DAY5_TEXT, note: null,
+      highlights: [{ start: QSTART, end: QEND, kind: "complication", tone: "certain", citation_id: "c1", complication_id: "a.C1" }],
+    },
   ],
   complications: complications.complications,
 };
+
+const medication = {
+  encounter_id: "enc-1",
+  analysis_state: "done",
+  items: [
+    {
+      name: "Paracetamol", dose: "1 g", phase: "postoperative", category: "analgesic", day: 5,
+      atc: "N02BE01", atc_is_guess: false, source: "analysis",
+      quote: { citation_id: "c3", text: "Dnes lepší", document_id: "d1", document_type: "INP.Epikriza", day: 5, relative_time: "D+5 05:43", start: DAY5_TEXT.indexOf("Dnes lepší"), end: DAY5_TEXT.indexOf("Dnes lepší") + 10 },
+    },
+  ],
+  allergies: [],
+  adverse_effects: [],
+};
+
+const consents = [
+  { id: "cons-1", title: "Informovaný souhlas s operací", date: "2020-01-02", status: "udělen" },
+];
+
+const reviewCalls = [];
 
 const noteStore = {};
 
@@ -120,8 +161,20 @@ function fakeFetch(url, init) {
   if (/^\/api\/v1\/patients\/[^/]+$/.test(path) && method === "GET") {
     return Promise.resolve(json(detail));
   }
+  if (path === "/api/v1/me/favorites" && method === "GET") {
+    return Promise.resolve(json(patients.filter((p) => p.is_favorite)));
+  }
+  if (/^\/api\/v1\/me\/favorites\/[^/]+$/.test(path) && (method === "PUT" || method === "DELETE")) {
+    const id = path.split("/").pop();
+    const p = patients.find((x) => x.id === id);
+    if (p) p.is_favorite = method === "PUT";
+    return Promise.resolve(new Response(null, { status: 204 }));
+  }
   if (path === "/api/v1/patients/pat-01/encounters" && method === "GET") {
     return Promise.resolve(json([]));
+  }
+  if (path === "/api/v1/patients/pat-01/consents" && method === "GET") {
+    return Promise.resolve(json(consents));
   }
   if (path === "/api/v1/encounters/enc-1/timeline" && method === "GET") {
     return Promise.resolve(json(timeline));
@@ -129,11 +182,44 @@ function fakeFetch(url, init) {
   if (path === "/api/v1/encounters/enc-1/complications" && method === "GET") {
     return Promise.resolve(json(complications));
   }
+  if (path === "/api/v1/encounters/enc-1/medication" && method === "GET") {
+    return Promise.resolve(json(medication));
+  }
+  if (path === "/api/v1/encounters/enc-1/documents/d1" && method === "GET") {
+    return Promise.resolve(json(day5.documents[0]));
+  }
   if (path === "/api/v1/encounters/enc-1/days/5" && method === "GET") {
     return Promise.resolve(json(day5));
   }
   if (/^\/api\/v1\/encounters\/enc-1\/days\/-?\d+$/.test(path) && method === "GET") {
     return Promise.resolve(json({ encounter_id: "enc-1", day: Number(path.split("/").pop()), documents: [], complications: [] }));
+  }
+  if (/^\/api\/v1\/complications\/[^/]+\/(confirm|reject|regrade|undo)$/.test(path) && method === "POST") {
+    const [, , , , id, action] = path.split("/");
+    const c = complications.complications.find((x) => x.id === id) || complications.rejected.find((x) => x.id === id);
+    const body = init.body ? JSON.parse(init.body) : {};
+    reviewCalls.push({ id, action, body });
+    if (c) {
+      if (action === "confirm") {
+        c.status = "confirmed";
+        c.grade = body.grade || c.grade_candidates[c.grade_candidates.length - 1];
+        c.grade_candidates = [c.grade];
+        c.certainty = "certain";
+        c.history = [{ at: iso(0, 9, 0), actor: "MUDr. Tereza Malá", action: "confirm", grade: c.grade, reason_code: null, reason_text: null, detail: null }];
+      } else if (action === "reject") {
+        c.status = "rejected";
+        complications.complications = complications.complications.filter((x) => x.id !== id);
+        complications.rejected.push(c);
+      } else if (action === "regrade") {
+        c.status = "regraded";
+        c.grade = body.grade;
+        c.grade_candidates = [body.grade];
+        c.certainty = "certain";
+      } else if (action === "undo") {
+        c.status = "ai_suspected";
+      }
+    }
+    return Promise.resolve(json(c));
   }
   if (path === "/api/v1/encounters/enc-1/visit-note") {
     const date = u.searchParams.get("date");
@@ -196,30 +282,89 @@ async function main() {
   doc.getElementById("loginForm").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
 
   await waitFor(() => doc.querySelector(".ward-section"), 5000, "rooms");
+  assert(doc.getElementById("doctorInitials").textContent === "TM", "avatar = first letters of the name (title skipped)");
   const wardTitles = Array.from(doc.querySelectorAll(".ward-title > span")).map((e) => e.textContent);
   assert(wardTitles[0] === "JIP", "JIP first, got " + wardTitles.join(", "));
   assert(wardTitles.includes("ARO") && wardTitles.includes("ORIM") && wardTitles.includes("standardní oddělení"), "all wards present");
-  assert(doc.querySelectorAll(".patient-star").length === 2, "two favorite stars");
+  assert(doc.querySelectorAll(".star-btn.on").length === 2, "two favorite stars");
+
+  // "Moji pacienti" tab (answer to open question 6)
+  doc.querySelector('[data-action="list-favorites"]').click();
+  await waitFor(() => doc.querySelectorAll(".patient-main-btn").length === 2, 5000, "favorites list");
+  const favoriteNames = Array.from(doc.querySelectorAll(".patient-name")).map((e) => e.textContent);
+  assert(favoriteNames.includes("Jana Nováková") && favoriteNames.includes("Josef Černý"), "only favorites listed");
+  doc.querySelector('[data-action="list-all"]').click();
+  await waitFor(() => doc.querySelectorAll(".patient-main-btn").length === 4, 5000, "all patients tab");
+
+  // interactive star (answer to open question 4)
+  doc.querySelector('.patient-row[data-id="pat-02"] .star-btn').click();
+  await waitFor(() => doc.querySelectorAll(".star-btn.on").length === 3, 5000, "favorite added");
 
   // patient detail
-  doc.querySelector('.patient-row[data-id="pat-01"]').click();
+  doc.querySelector('.patient-row[data-id="pat-01"] .patient-main-btn').click();
   await waitFor(() => doc.querySelector(".visit-btn"), 5000, "patient detail");
   assert(doc.querySelector(".patient-title").textContent === "Jana Nováková", "patient name");
   assert(doc.querySelector(".grade-badge").textContent.includes("Clavien–Dindo: I"), "grade badge");
-  assert(doc.querySelectorAll(".tl-day").length === 4, "four timeline days");
+  assert(doc.querySelectorAll(".tl-day").length === 6, "six visible days (events + complication neighbours)");
+  assert(!doc.body.textContent.includes("Po propuštění"), "no after-discharge block");
+  assert(!doc.body.textContent.includes("Před přijetím"), "no before-admission block");
+  assert(!doc.querySelector('.tl-day[data-timeline-day="12"]'), "non-Epikríza days are not listed");
+  assert(!doc.querySelector('.tl-day[data-timeline-day="10"]'), "quiet Epikríza day hidden in a group");
+  const groups = doc.querySelectorAll(".tl-group");
+  assert(groups.length >= 1 && doc.body.textContent.includes("bez komplikací"), "quiet Epikríza days collapsed into 'bez komplikací' groups");
+  // expand a group -> the hidden Epikríza days appear
+  doc.querySelector(".tl-group-btn").click();
+  await waitFor(() => doc.querySelector('.tl-day[data-timeline-day="10"]'), 3000, "group expanded");
   const opDay = doc.querySelector('.tl-day[data-timeline-day="0"]');
   assert(!!opDay, "operation day row present");
 
-  // expandable day
-  const d5 = doc.querySelector('.tl-day[data-timeline-day="5"]');
-  d5.open = true;
-  d5.dispatchEvent(new window.Event("toggle"));
-  await waitFor(() => doc.querySelector('#tlBody-5 .doc'), 5000, "day docs");
-  assert(doc.querySelector('#tlBody-5 .doc').textContent.includes("EPIKRÍZA"), "day document text");
+  // Farmakoterapie + citations + editable complications (like the web app)
+  assert(doc.body.textContent.includes("Farmakoterapie"), "medication section present");
+  assert(doc.body.textContent.includes("Paracetamol"), "medication item rendered");
+  assert(doc.querySelectorAll(".comp-mini").length === 2, "two complication cards");
+  assert(doc.querySelectorAll(".citation-link").length >= 2, "citations are links");
+  assert(!!doc.querySelector('[data-action="comp-reject"]'), "doctor can reject");
+  assert(!!doc.querySelector('[data-action="comp-regrade"]'), "doctor can regrade");
+
+  // consents (answer to open question 5)
+  doc.querySelector('[data-action="open-consents"]').click();
+  await waitFor(() => doc.querySelector(".consent-list"), 5000, "consents modal");
+  assert(doc.body.textContent.includes("Informovaný souhlas s operací"), "consent title");
+  doc.querySelector('[data-action="close-modal"]').click();
+
+  // citation click -> opens the day and highlights the cited text
+  doc.querySelector('.citation-link[data-citation="c1"]').click();
+  await waitFor(() => doc.querySelector('.tl-day[data-timeline-day="5"]').open, 5000, "cited day opened");
+  await waitFor(() => doc.querySelector('#tlBody-5 mark[data-citation-ids~="c1"]'), 5000, "cited text highlighted");
+  assert(doc.querySelector('#tlBody-5 .doc-text').textContent.includes("Od noci nauzea"), "day document text");
+
+  // confirm a suspected complication (multiple grades -> chooser)
+  doc.querySelector('[data-action="comp-confirm"][data-id="a.C2"]').click();
+  await waitFor(() => doc.querySelector('[data-action="confirm-grade"]'), 3000, "grade chooser");
+  doc.querySelector('[data-action="confirm-grade"][data-grade="II"]').click();
+  await waitFor(
+    () => reviewCalls.some((c) => c.id === "a.C2" && c.action === "confirm" && c.body.grade === "II"),
+    5000,
+    "confirm API call"
+  );
+  await waitFor(
+    () => doc.querySelector('.comp-mini[data-comp-id="a.C2"][data-status="confirmed"]'),
+    5000,
+    "confirmed card"
+  );
+
+  // reject with reason dialog
+  doc.querySelector('[data-action="comp-reject"][data-id="a.C1"]').click();
+  await waitFor(() => doc.getElementById("compRejectForm"), 3000, "reject dialog");
+  doc.getElementById("compRejectText").value = "Fyziologická reakce.";
+  doc.getElementById("compRejectForm").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  await waitFor(() => reviewCalls.some((c) => c.id === "a.C1" && c.action === "reject"), 5000, "reject API call");
+  await waitFor(() => doc.querySelector(".rejected-block"), 5000, "rejected proposals");
 
   // visit mode + plan + auto-save
   doc.querySelector(".visit-btn").click();
   await waitFor(() => doc.getElementById("visitNoteInput"), 5000, "visit screen");
+  assert(doc.body.textContent.includes("Farmakoterapie"), "medication also in visit mode");
   await waitFor(() => !doc.getElementById("visitNoteStatus").textContent.includes("Načítám"), 5000, "note loaded");
   assert(doc.querySelector(".note-plan").textContent.includes("mobilizace, RHB"), "plan from previous epikríza");
   const ta = doc.getElementById("visitNoteInput");
