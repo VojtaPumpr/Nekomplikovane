@@ -82,7 +82,7 @@
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Zápis z multioborové komise D-21
+      <Content>Zápis z multioborové komise 15. 7. 2024
 Pacient 67 let, adenoCa těla pankreatu. 
 CT: ložisko 19 mm, bez vzdálených metastáz, bez ascitu.
 CA 19-9: 448 kU/l
@@ -117,7 +117,7 @@ Přítomni: chirurgie MUDr. Ludmila Vlčková, Ph.D., onkologie MUDr. Michal Bla
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D-1 09:58
+      <Content>Počátek vyšetření: 4. 8. 2024 09:58
 Pacient s adenoCa těla pankreatu přichází plánovaně k distální pankreatektomie se splenektomií.
 Dle CT resekabilní nález.
 OA: Arteriální hypertenze, Fibrilace síní permanentní, Gastroezofageální reflux
@@ -246,7 +246,7 @@ MUDr. Hana Benešová</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D-1 13:44
+      <Content>Počátek vyšetření: 4. 8. 2024 13:44
 Předoperační anesteziologické vyšetření před plánovanou distální pankreatektomie se splenektomií.
 OA: Arteriální hypertenze, Fibrilace síní permanentní, Gastroezofageální reflux, Obezita
 FA: Lozap 50 mg 1-0-0, Eliquis 5 mg 1-0-1 (vysazeno před výkonem), Controloc 20 mg 1-0-0
@@ -266,7 +266,7 @@ Premedikace: chron. medikace, večer před výkonem LMWH, ráno bandáže DKK.</
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+0
+      <Content>EPIKRÍZA: 5. 8. 2024
 Zákl. dg:C251  ZN - tělo slinivky břišní [corpus pancreatis]
 
 Dg. souhrn:
@@ -280,7 +280,7 @@ St.p. hysterektomii
 Epikríza:
 Přivezen z COS po distální pankreatektomie se splenektomií pro adenoCa těla pankreatu, peroperačně bez komplikací, krevní ztráta 200 ml. Vzbuzen, spontánně ventiluje, oběhově stabilní, z drénů minimální odpady, NGS in situ, diuréza přiměřená.
 
-EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: JIP. Plán: Analgezie epidurálně, LMWH.</Content>
+EPIKRÍZA: 5. 8. 2024 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: JIP. Plán: Analgezie epidurálně, LMWH.</Content>
     </Document>
     <Document TypDokumentu="OPE.Protokol" Reason="child of hospitalisation" DateStart="D+0 07:30:00" DateEnd="D+0 10:35:00">
       <Metadata>
@@ -376,7 +376,7 @@ Výkony a léčiva:
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+1
+      <Content>EPIKRÍZA: 6. 8. 2024
 Zákl. dg:C251  ZN - tělo slinivky břišní [corpus pancreatis]
 
 Dg. souhrn:
@@ -393,7 +393,7 @@ BT 1996/2702, diuréza 1435 ml, z drénů 143 a 91 ml serózní sekrece, z NGS 2
 Lab.: CRP 125, leu 8,9, Hb 112, vnitřní prostředí kompenzované.
 Amyláza v drénu 2,0 µkat/l, méně než trojnásobek sérové hodnoty - bez známek píštěle.
 
-EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: JIP. Plán: zahájení EV cestou NJS 10 ml/h, vertikalizace, dechová RHB.</Content>
+EPIKRÍZA: 5. 8. 2024 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: JIP. Plán: zahájení EV cestou NJS 10 ml/h, vertikalizace, dechová RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+2 06:34:00" DateEnd="D+2 06:34:00">
       <Metadata>
@@ -402,7 +402,7 @@ EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pan
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+2
+      <Content>EPIKRÍZA: 7. 8. 2024
 Zákl. dg:C251  ZN - tělo slinivky břišní [corpus pancreatis]
 
 Dg. souhrn:
@@ -417,7 +417,7 @@ Epikríza:
 Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, dýchání bazálně oslabené, břicho měkké, citlivé v okolí rány, peristaltika přítomna, rána klidná.
 BT 2820/1409, diuréza 1709 ml, z drénů 53 a 66 ml serózní sekrece.
 
-EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: standardní oddělení. Plán: extrakce NGS, čaj po lžičkách; překlad na standardní oddělení.</Content>
+EPIKRÍZA: 5. 8. 2024 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: standardní oddělení. Plán: extrakce NGS, čaj po lžičkách; překlad na standardní oddělení.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+3 05:41:00" DateEnd="D+3 05:41:00">
       <Metadata>
@@ -426,7 +426,7 @@ EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pan
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+3
+      <Content>EPIKRÍZA: 8. 8. 2024
 Zákl. dg:C251  ZN - tělo slinivky břišní [corpus pancreatis]
 
 Dg. souhrn:
@@ -441,7 +441,7 @@ Epikríza:
 Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání bazálně oslabené, břicho měkké, klidné, peristaltika přítomna, rána bez sekrece.
 BT 2282/2002, diuréza 1235 ml, z drénů 27 a 22 ml serózní sekrece, amyláza z drénu negativní.
 
-EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 5. 8. 2024 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+4 05:28:00" DateEnd="D+4 05:28:00">
       <Metadata>
@@ -450,7 +450,7 @@ EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pan
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+4
+      <Content>EPIKRÍZA: 9. 8. 2024
 Zákl. dg:C251  ZN - tělo slinivky břišní [corpus pancreatis]
 
 Dg. souhrn:
@@ -465,7 +465,7 @@ Epikríza:
 Subj. bez obtíží. Obj.: afebrilní, oběhově stabilní, dýchání sklípkové čisté, břicho měkké, klidné, peristaltika přítomna, rána hojí se.
 BT 3209/2716, diuréza 1731 ml.
 
-EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: standardní oddělení. Plán: extrakce drénů; pasáž GIT obnovena, tekutá dieta, extrakce epidurálního katetru.</Content>
+EPIKRÍZA: 5. 8. 2024 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: standardní oddělení. Plán: extrakce drénů; pasáž GIT obnovena, tekutá dieta, extrakce epidurálního katetru.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+5 06:26:00" DateEnd="D+5 06:26:00">
       <Metadata>
@@ -474,7 +474,7 @@ EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pan
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+5
+      <Content>EPIKRÍZA: 10. 8. 2024
 Zákl. dg:C251  ZN - tělo slinivky břišní [corpus pancreatis]
 
 Dg. souhrn:
@@ -489,7 +489,7 @@ Epikríza:
 Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání sklípkové čisté, břicho měkké, klidné, peristaltika přítomna, rána hojí se.
 BT 2594/2239, diuréza 935 ml.
 
-EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 5. 8. 2024 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+6 07:01:00" DateEnd="D+6 07:01:00">
       <Metadata>
@@ -498,7 +498,7 @@ EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pan
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+6
+      <Content>EPIKRÍZA: 11. 8. 2024
 Zákl. dg:C251  ZN - tělo slinivky břišní [corpus pancreatis]
 
 Dg. souhrn:
@@ -515,7 +515,7 @@ BT 3596/1607, diuréza 1631 ml.
 Lab.: CRP 24, leu 10,4, Hb 121, vnitřní prostředí kompenzované.
 Bez známek krvácení, drény serózní.
 
-EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: standardní oddělení. Plán: kašovitá dieta, kontrola glykemií.</Content>
+EPIKRÍZA: 5. 8. 2024 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: standardní oddělení. Plán: kašovitá dieta, kontrola glykemií.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+7 07:04:00" DateEnd="D+7 07:04:00">
       <Metadata>
@@ -524,7 +524,7 @@ EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pan
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+7
+      <Content>EPIKRÍZA: 12. 8. 2024
 Zákl. dg:C251  ZN - tělo slinivky břišní [corpus pancreatis]
 
 Dg. souhrn:
@@ -539,7 +539,7 @@ Epikríza:
 Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání čisté bilat., břicho mírně meteoristické, peristaltika přítomna, rána bez sekrece.
 BT 3457/1682, diuréza 2076 ml.
 
-EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
+EPIKRÍZA: 5. 8. 2024 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+8 07:50:00" DateEnd="D+8 07:50:00">
       <Metadata>
@@ -548,7 +548,7 @@ EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pan
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+8
+      <Content>EPIKRÍZA: 13. 8. 2024
 Zákl. dg:C251  ZN - tělo slinivky břišní [corpus pancreatis]
 
 Dg. souhrn:
@@ -563,7 +563,7 @@ Epikríza:
 Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabilní, dýchání bazálně oslabené, břicho měkké, klidné, peristaltika přítomna, rána hojí se.
 BT 3292/1757, diuréza 2190 ml.
 
-EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 5. 8. 2024 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+9 06:52:00" DateEnd="D+9 06:52:00">
       <Metadata>
@@ -572,7 +572,7 @@ EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pan
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+9
+      <Content>EPIKRÍZA: 14. 8. 2024
 Zákl. dg:C251  ZN - tělo slinivky břišní [corpus pancreatis]
 
 Dg. souhrn:
@@ -589,7 +589,7 @@ BT 2410/2388, diuréza 1749 ml.
 Lab.: CRP 32, leu 12,0, Hb 127, vnitřní prostředí kompenzované.
 Peroperačně podána 1 TU erymasy, nyní Hb stabilní.
 
-EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
+EPIKRÍZA: 5. 8. 2024 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+10 07:07:00" DateEnd="D+10 07:07:00">
       <Metadata>
@@ -598,7 +598,7 @@ EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pan
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+10
+      <Content>EPIKRÍZA: 15. 8. 2024
 Zákl. dg:C251  ZN - tělo slinivky břišní [corpus pancreatis]
 
 Dg. souhrn:
@@ -614,7 +614,7 @@ Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, 
 BT 1823/1804, diuréza 994 ml.
 Lab.: CRP 36, leu 11,4, Hb 120, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 5. 8. 2024 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+11 05:34:00" DateEnd="D+11 05:34:00">
       <Metadata>
@@ -623,7 +623,7 @@ EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pan
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+11
+      <Content>EPIKRÍZA: 16. 8. 2024
 Zákl. dg:C251  ZN - tělo slinivky břišní [corpus pancreatis]
 
 Dg. souhrn:
@@ -638,7 +638,7 @@ Epikríza:
 Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, dýchání bazálně oslabené, břicho měkké, klidné, peristaltika přítomna, rána klidná.
 BT 3513/2404, diuréza 2232 ml.
 
-EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 5. 8. 2024 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+12 07:14:00" DateEnd="D+12 07:14:00">
       <Metadata>
@@ -647,7 +647,7 @@ EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pan
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+12
+      <Content>EPIKRÍZA: 17. 8. 2024
 Zákl. dg:C251  ZN - tělo slinivky břišní [corpus pancreatis]
 
 Dg. souhrn:
@@ -663,7 +663,7 @@ Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, 
 BT 3363/967, diuréza 2021 ml.
 Lab.: CRP 68, leu 9,0, Hb 117, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 5. 8. 2024 distální pankreatektomie se splenektomií pro adenoCa těla pankreatu. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="RCP.Hlavicka" Reason="date in window" DateStart="D+13 07:03:00" DateEnd="D+13 07:03:00">
       <Metadata>
@@ -729,7 +729,7 @@ EPIKRÍZA: D+0 distální pankreatektomie se splenektomií pro adenoCa těla pan
 
 Pacient:  NĚMEC Jan, RČ 560817/5750, 67 let  Zdr.poj.: 201 (VoZP)
 bytem:   [ADRESA]
-hospitalizován od: D-1  do: D+13
+hospitalizován od: 4. 8. 2024  do: 18. 8. 2024
 
 Operační výkon: ANO
 
@@ -740,14 +740,14 @@ DG: C251 adenoCa těla pankreatu
                   Obezita
 
 PRŮBĚH HOSPITALIZACE:
- Pacient přijat plánovaně k operačnímu řešení. Dne D+0 provedena distální pankreatektomie se splenektomií, peroperačně bez komplikací. Pooperační průběh nekomplikovaný. Pasáž GIT obnovena 4. pooperační den, drény extrahovány, rána klidná, zatížen dietou s uspokojivou tolerancí, plně mobilní.
+ Pacient přijat plánovaně k operačnímu řešení. Dne 5. 8. 2024 provedena distální pankreatektomie se splenektomií, peroperačně bez komplikací. Pooperační průběh nekomplikovaný. Pasáž GIT obnovena 4. pooperační den, drény extrahovány, rána klidná, zatížen dietou s uspokojivou tolerancí, plně mobilní.
 
 OPERACE:
-  Datum: D+0
+  Datum: 5. 8. 2024
   Název: Pancreatectomia distalis cum splenectomia
 
 DOPORUČENÍ DALŠÍ PÉČE:
-Kontrola u praktického lékaře do 3 dnů. Chirurgická kontrola v ambulanci D+24, kdy výsledek histologie a onkologické konzilium.
+Kontrola u praktického lékaře do 3 dnů. Chirurgická kontrola v ambulanci 29. 8. 2024, kdy výsledek histologie a onkologické konzilium.
 Medikace: LMWH profylaxe do 28 dnů od operace, Kreon k jídlu, PPI.
 Dieta: šetřící
 Rehabilitace: plně
@@ -775,7 +775,7 @@ VYŠETŘENÍ:
 VÝSLEDKY BIOCHEMIE/HEMATOLOGIE:
 CRP : Vst.(6) Výst.(54) Min.(8) Max.(126); Leu : Vst.(5,1) Výst.(7,8) Min.(5,1) Max.(13,6); HGB : Vst.(123) Výst.(120) Min.(108) Max.(126); Kreat : Vst.(75) Výst.(87) Min.(58) Max.(92); Bi-cel : Vst.(15) Výst.(16) Min.(4) Max.(70); AMS : Vst.(0,4) Výst.(0,7) Min.(0,2) Max.(3,0); Na : Vst.(137) Výst.(135) Min.(134) Max.(141); K : Vst.(4,3) Výst.(3,9) Min.(3,6) Max.(5,6); Urea : Vst.(5,3) Výst.(4,9) Min.(2,9) Max.(9,7); ALT : Vst.(0,8) Výst.(1,4) Min.(0,3) Max.(3,9); GGT : Vst.(10,2) Výst.(3,4) Min.(0,6) Max.(4,1); Albumin : Vst.(42,4) Výst.(32,4) Min.(29,3) Max.(41,9); PLT : Vst.(327) Výst.(253) Min.(147) Max.(513); INR : Vst.(1,1) Výst.(1,1) Min.(1,0) Max.(1,3); Glukóza : Vst.(6,4) Výst.(8,8) Min.(4,1) Max.(12,1)
 
-Dne: D+13 10:44
+Dne: 18. 8. 2024 10:44
 MUDr. Jiří Vávra, Ph.D.     prof. MUDr. Drahomíra Horáková, Ph.D.      MUDr. Emil Doležal
 zástupce přednosty    ved. lékař    ošetřující lékař</Content>
     </Document>

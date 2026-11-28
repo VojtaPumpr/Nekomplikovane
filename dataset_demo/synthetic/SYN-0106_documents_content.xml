@@ -64,7 +64,7 @@
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Zápis z multioborové komise D-14
+      <Content>Zápis z multioborové komise 17. 2. 2022
 Pacient 69 let, NET pankreatu. Pro obstrukční ikterus zaveden biliární stent (ERCP), ikterus regreduje. 
 CT: ložisko 17 mm, bez vzdálených metastáz, drobné uzliny v okolí, nespecifické.
 CA 19-9: 31 kU/l
@@ -99,7 +99,7 @@ Přítomni: chirurgie prof. MUDr. Michal Procházka, Ph.D., onkologie MUDr. Mich
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D-1 09:41
+      <Content>Počátek vyšetření: 2. 3. 2022 09:41
 Pacient s NET pankreatu přichází plánovaně k pylorus šetřící pankreatoduodenektomie.
 Biliární stent in situ, ikterus regredoval. Dle CT resekabilní nález.
 OA: Arteriální hypertenze, Diabetes mellitus 2. typu na inzulinu
@@ -225,7 +225,7 @@ MUDr. Renata Bednářová</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D-1 14:17
+      <Content>Počátek vyšetření: 2. 3. 2022 14:17
 Předoperační anesteziologické vyšetření před plánovanou pylorus šetřící pankreatoduodenektomie.
 OA: Arteriální hypertenze, Diabetes mellitus 2. typu na inzulinu
 FA: Amlodipin 5 mg 1-0-0, Lantus 14 j. s.c. ve 22h
@@ -332,7 +332,7 @@ Výkony a léčiva:
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+0
+      <Content>EPIKRÍZA: 3. 3. 2022
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -342,7 +342,7 @@ Diabetes mellitus 2. typu na inzulinu
 Epikríza:
 Přivezen z COS po pylorus šetřící pankreatoduodenektomie pro NET pankreatu, peroperačně bez komplikací, krevní ztráta 300 ml. Vzbuzen, spontánně ventiluje, oběhově stabilní, z drénů minimální odpady, NGS in situ, diuréza přiměřená.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: JIP. Plán: Analgezie epidurálním katetrem, LMWH, preventivní dávka somatostatinu.</Content>
+EPIKRÍZA: 3. 3. 2022 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: JIP. Plán: Analgezie epidurálním katetrem, LMWH, preventivní dávka somatostatinu.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+1 06:58:00" DateEnd="D+1 06:58:00">
       <Metadata>
@@ -351,7 +351,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+1
+      <Content>EPIKRÍZA: 4. 3. 2022
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -363,7 +363,7 @@ Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání či
 BT 3419/1294, diuréza 2199 ml, z drénů 45 a 11 ml serózní sekrece, z NGS 231 ml.
 Lab.: CRP 61, leu 8,5, Hb 107, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: JIP. Plán: zahájení EV cestou NJS 10 ml/h, vertikalizace, dechová RHB.</Content>
+EPIKRÍZA: 3. 3. 2022 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: JIP. Plán: zahájení EV cestou NJS 10 ml/h, vertikalizace, dechová RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+2 07:13:00" DateEnd="D+2 07:13:00">
       <Metadata>
@@ -372,7 +372,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+2
+      <Content>EPIKRÍZA: 5. 3. 2022
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -385,7 +385,7 @@ BT 3521/1695, diuréza 2315 ml, z drénů 120 a 90 ml serózní sekrece, z NGS 2
 Lab.: CRP 142, leu 8,2, Hb 129, vnitřní prostředí kompenzované.
 Peroperačně podána 1 TU erymasy, nyní Hb stabilní.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: překlad na standardní oddělení.</Content>
+EPIKRÍZA: 3. 3. 2022 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: překlad na standardní oddělení.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+3 07:28:00" DateEnd="D+3 07:28:00">
       <Metadata>
@@ -394,7 +394,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+3
+      <Content>EPIKRÍZA: 6. 3. 2022
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -405,7 +405,7 @@ Epikríza:
 Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, dýchání čisté bilat., břicho mírně meteoristické, peristaltika přítomna, rána klidná.
 BT 2797/1744, diuréza 1455 ml, z drénů 26 a 69 ml serózní sekrece, amyláza z drénu negativní.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: extrakce NGS, čaj po lžičkách.</Content>
+EPIKRÍZA: 3. 3. 2022 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: extrakce NGS, čaj po lžičkách.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+4 05:27:00" DateEnd="D+4 05:27:00">
       <Metadata>
@@ -414,7 +414,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+4
+      <Content>EPIKRÍZA: 7. 3. 2022
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -426,7 +426,7 @@ Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, 
 BT 2384/1897, diuréza 2374 ml, z drénů 139 a 37 ml serózní sekrece.
 Lab.: CRP 37, leu 9,8, Hb 116, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: pasáž GIT obnovena, tekutá dieta, extrakce epidurálního katetru.</Content>
+EPIKRÍZA: 3. 3. 2022 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: pasáž GIT obnovena, tekutá dieta, extrakce epidurálního katetru.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+5 07:13:00" DateEnd="D+5 07:13:00">
       <Metadata>
@@ -435,7 +435,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+5
+      <Content>EPIKRÍZA: 8. 3. 2022
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -448,7 +448,7 @@ BT 2241/2196, diuréza 1050 ml.
 Lab.: CRP 31, leu 8,9, Hb 113, vnitřní prostředí kompenzované.
 Doplňková PN (SmofKabiven) do plného zatížení enterální výživou.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: extrakce drénů.</Content>
+EPIKRÍZA: 3. 3. 2022 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: extrakce drénů.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+6 07:11:00" DateEnd="D+6 07:11:00">
       <Metadata>
@@ -457,7 +457,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+6
+      <Content>EPIKRÍZA: 9. 3. 2022
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -470,7 +470,7 @@ BT 1801/2718, diuréza 1500 ml, z drénů 79 a 103 ml serózní sekrece.
 Průjmovité stolice 6x denně, subfebrilie, CRP 239. Pozitivní toxin C. difficile, izolace, vankomycin 125 mg p.o. á 6 h.
 Rána: v dolní třetině prosak serózní tekutiny, po odstranění 2 stehů u lůžka vypuštěn serom, sterilní krytí.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 3. 3. 2022 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+7 07:54:00" DateEnd="D+7 07:54:00">
       <Metadata>
@@ -479,7 +479,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+7
+      <Content>EPIKRÍZA: 10. 3. 2022
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -492,7 +492,7 @@ BT 3590/2581, diuréza 2263 ml, z drénů 24 a 29 ml serózní sekrece.
 Stolice řidší, frekvence klesá, pokračuje vankomycin, rehydratace.
 Rána v dolním pólu otevřená, spodina čistá, převazy 2x denně, bez známek infekce.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 3. 3. 2022 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+8 05:02:00" DateEnd="D+8 05:02:00">
       <Metadata>
@@ -501,7 +501,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+8
+      <Content>EPIKRÍZA: 11. 3. 2022
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -515,7 +515,7 @@ Stolice řidší, frekvence klesá, pokračuje vankomycin, rehydratace.
 Rána v dolním pólu otevřená, spodina čistá, převazy 2x denně, bez známek infekce.
 Bez známek krvácení, drény serózní.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 3. 3. 2022 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+9 06:54:00" DateEnd="D+9 06:54:00">
       <Metadata>
@@ -524,7 +524,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+9
+      <Content>EPIKRÍZA: 12. 3. 2022
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -538,7 +538,7 @@ Stolice řidší, frekvence klesá, pokračuje vankomycin, rehydratace.
 Rána v dolním pólu otevřená, spodina čistá, převazy 2x denně, bez známek infekce.
 Amyláza v drénu 1,9 µkat/l, méně než trojnásobek sérové hodnoty - bez známek píštěle.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 3. 3. 2022 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="LAB.Zadanka" Reason="date in window" DateStart="D+9T10:37:00" DateEnd="D+9T10:37:00">
       <Metadata>
@@ -558,7 +558,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
         <Item Key="MimeType">text/plain; charset=UTF-8</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Odebráno: D+6-09:36
+      <Content>Odebráno: 9. 3. 2022 09:36
 Materiál: hemokultura
 Kultivace: po 5 dnech negativní
 --------------------------------------------------------------------------</Content>
@@ -570,7 +570,7 @@ Kultivace: po 5 dnech negativní
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+10
+      <Content>EPIKRÍZA: 13. 3. 2022
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -583,7 +583,7 @@ BT 3314/2431, diuréza 2296 ml, z drénů 77 a 107 ml serózní sekrece.
 Stolice řidší, frekvence klesá, pokračuje vankomycin, rehydratace.
 Rána v dolním pólu otevřená, spodina čistá, převazy 2x denně, bez známek infekce.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 3. 3. 2022 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+11 07:00:00" DateEnd="D+11 07:00:00">
       <Metadata>
@@ -592,7 +592,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+11
+      <Content>EPIKRÍZA: 14. 3. 2022
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -606,7 +606,7 @@ Stolice řidší, frekvence klesá, pokračuje vankomycin, rehydratace.
 Rána se hojí per secundam, sekrece minimální.
 Pacient udává nauzeu, bez zvracení, bez nutnosti terapie.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 3. 3. 2022 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+12 05:21:00" DateEnd="D+12 05:21:00">
       <Metadata>
@@ -615,7 +615,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+12
+      <Content>EPIKRÍZA: 15. 3. 2022
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -628,7 +628,7 @@ BT 2278/2470, diuréza 2097 ml, z drénů 120 a 33 ml serózní sekrece.
 Stolice řidší, frekvence klesá, pokračuje vankomycin, rehydratace.
 Pacient udává nauzeu, bez zvracení, bez nutnosti terapie.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 3. 3. 2022 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+13 06:03:00" DateEnd="D+13 06:03:00">
       <Metadata>
@@ -637,7 +637,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+13
+      <Content>EPIKRÍZA: 16. 3. 2022
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -649,7 +649,7 @@ Subj. bez obtíží. Obj.: afebrilní, oběhově stabilní, dýchání bazálně
 BT 2541/1269, diuréza 1691 ml.
 Stolice formovaná, izolace ukončena.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 3. 3. 2022 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+14 06:17:00" DateEnd="D+14 06:17:00">
       <Metadata>
@@ -658,7 +658,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+14
+      <Content>EPIKRÍZA: 17. 3. 2022
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -670,7 +670,7 @@ Subj. bez obtíží. Obj.: afebrilní, oběhově stabilní, dýchání bazálně
 BT 3015/2263, diuréza 1387 ml.
 Lab.: CRP 60, leu 8,5, Hb 126, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
+EPIKRÍZA: 3. 3. 2022 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+15 07:30:00" DateEnd="D+15 07:30:00">
       <Metadata>
@@ -679,7 +679,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+15
+      <Content>EPIKRÍZA: 18. 3. 2022
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -691,7 +691,7 @@ Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání skl
 BT 2092/1984, diuréza 2307 ml.
 Kontrola rány: klidná, bez prosaku, bez známek infekce.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 3. 3. 2022 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="RCP.Hlavicka" Reason="date in window" DateStart="D+16 07:13:00" DateEnd="D+16 07:13:00">
       <Metadata>
@@ -743,7 +743,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
 
 Pacient:  KUNC Vlastimil, RČ 520625/125, 69 let  Zdr.poj.: 111 (VZP)
 bytem:   [ADRESA]
-hospitalizován od: D-1  do: D+16
+hospitalizován od: 2. 3. 2022  do: 19. 3. 2022
 
 Operační výkon: ANO
 
@@ -752,14 +752,14 @@ DG: D377 NET pankreatu
                   Diabetes mellitus 2. typu na inzulinu
 
 PRŮBĚH HOSPITALIZACE:
- Pacient přijat plánovaně k operačnímu řešení. Dne D+0 provedena pylorus šetřící pankreatoduodenektomie, peroperačně bez komplikací. Pooperační průběh celkově příznivý, D+6 kolitida C. difficile, vankomycin p.o. D+6 serom laparotomie, rozpuštění kožní sutury, převazy, rána se hojí per secundam. Následně stav stabilizován, rána klidná, dieta tolerována, mobilní.
+ Pacient přijat plánovaně k operačnímu řešení. Dne 3. 3. 2022 provedena pylorus šetřící pankreatoduodenektomie, peroperačně bez komplikací. Pooperační průběh celkově příznivý, 9. 3. 2022 kolitida C. difficile, vankomycin p.o. 9. 3. 2022 serom laparotomie, rozpuštění kožní sutury, převazy, rána se hojí per secundam. Následně stav stabilizován, rána klidná, dieta tolerována, mobilní.
 
 OPERACE:
-  Datum: D+0
+  Datum: 3. 3. 2022
   Název: Pancreatoduodenectomia - pylorus preserving
 
 DOPORUČENÍ DALŠÍ PÉČE:
-Kontrola u praktického lékaře do 3 dnů. Chirurgická kontrola v ambulanci D+31.
+Kontrola u praktického lékaře do 3 dnů. Chirurgická kontrola v ambulanci 3. 4. 2022.
 Medikace: LMWH profylaxe do 28 dnů od operace, Kreon k jídlu, PPI.
 Dieta: diabetická
 Rehabilitace: plně
@@ -785,7 +785,7 @@ VYŠETŘENÍ:
 VÝSLEDKY BIOCHEMIE/HEMATOLOGIE:
 CRP : Vst.(5) Výst.(22) Min.(6) Max.(215); Leu : Vst.(8,4) Výst.(9,5) Min.(5,8) Max.(19,8); HGB : Vst.(139) Výst.(100) Min.(93) Max.(140); Kreat : Vst.(62) Výst.(84) Min.(69) Max.(101); Bi-cel : Vst.(55) Výst.(7) Min.(4) Max.(68); AMS : Vst.(1,0) Výst.(0,8) Min.(0,5) Max.(1,5); Na : Vst.(139) Výst.(144) Min.(133) Max.(142); K : Vst.(4,2) Výst.(3,8) Min.(3,4) Max.(4,6); Urea : Vst.(5,0) Výst.(6,0) Min.(3,4) Max.(9,3); ALT : Vst.(0,3) Výst.(0,7) Min.(0,2) Max.(2,8); GGT : Vst.(6,6) Výst.(2,8) Min.(0,9) Max.(13,4); Albumin : Vst.(43,4) Výst.(29,6) Min.(26,6) Max.(38,3); PLT : Vst.(344) Výst.(246) Min.(127) Max.(355); INR : Vst.(1,1) Výst.(1,0) Min.(0,9) Max.(1,4); Glukóza : Vst.(6,0) Výst.(6,2) Min.(4,7) Max.(10,1)
 
-Dne: D+16 12:50
+Dne: 19. 3. 2022 12:50
 MUDr. Jitka Králová, Ph.D.     prof. MUDr. Michal Procházka, Ph.D.      MUDr. Luboš Skála
 zástupce přednosty    ved. lékař    ošetřující lékař</Content>
     </Document>
@@ -797,8 +797,8 @@ zástupce přednosty    ved. lékař    ošetřující lékař</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D+26 08:41
-Kontrola po pylorus šetřící pankreatoduodenektomie D+0.
+      <Content>Počátek vyšetření: 29. 3. 2022 08:41
+Kontrola po pylorus šetřící pankreatoduodenektomie 3. 3. 2022.
 subj.: únava, chuť k jídlu se lepší
 obj.: břicho klidné, rána zhojená, stehy extrahovány.
 Histologie benigní.

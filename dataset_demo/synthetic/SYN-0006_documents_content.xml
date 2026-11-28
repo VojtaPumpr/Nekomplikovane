@@ -37,7 +37,7 @@
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Zápis z multioborové komise D-22
+      <Content>Zápis z multioborové komise 17. 6. 2025
 Pacientka 69 let, NET pankreatu. Pro obstrukční ikterus zaveden biliární stent (ERCP), ikterus regreduje. 
 CT: ložisko 35 mm, bez kontaktu s VMS/VP, drobné uzliny v okolí, nespecifické.
 CA 19-9: 32 kU/l
@@ -72,7 +72,7 @@ Přítomni: chirurgie MUDr. Luboš Skála, onkologie MUDr. Ivana Vlčková, radi
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D-3 09:21
+      <Content>Počátek vyšetření: 6. 7. 2025 09:21
 Pacientka s NET pankreatu přichází plánovaně k pylorus šetřící pankreatoduodenektomie.
 Biliární stent in situ, ikterus regredoval. Dle CT resekabilní nález.
 OA: Diabetes mellitus 2. typu na PAD, Hyperlipoproteinémie, ICHS, st.p. PCI
@@ -149,7 +149,7 @@ MUDr. Libuše Fialová</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D-3 13:08
+      <Content>Počátek vyšetření: 6. 7. 2025 13:08
 Předoperační anesteziologické vyšetření před plánovanou pylorus šetřící pankreatoduodenektomie.
 OA: Diabetes mellitus 2. typu na PAD, Hyperlipoproteinémie, ICHS, st.p. PCI
 FA: Gliclazid 60 mg 1-0-0, Rosuvastatin 10 mg 0-0-1, Atoris 40 mg 0-0-1
@@ -211,7 +211,7 @@ MUDr. Hana Benešová</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+0
+      <Content>EPIKRÍZA: 9. 7. 2025
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -222,7 +222,7 @@ ICHS, st.p. PCI
 Epikríza:
 Přivezena z COS po pylorus šetřící pankreatoduodenektomie pro NET pankreatu, peroperačně bez komplikací, krevní ztráta 500 ml. Plánovaně předána na ORIM k monitoraci v časném pooperačním období vzhledem k věku a komorbiditám. Vzbuzena, spontánně ventiluje, oběhově stabilní, z drénů minimální odpady, NGS in situ, diuréza přiměřená.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: ORIM. Plán: Analgezie epidurálním katetrem, LMWH, preventivní dávka somatostatinu.</Content>
+EPIKRÍZA: 9. 7. 2025 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: ORIM. Plán: Analgezie epidurálním katetrem, LMWH, preventivní dávka somatostatinu.</Content>
     </Document>
     <Document TypDokumentu="OPE.Protokol" Reason="child of hospitalisation" DateStart="D+0 07:00:00" DateEnd="D+0 11:45:00">
       <Metadata>
@@ -341,7 +341,7 @@ Výkony a léčiva:
         <Item Key="Tep">130</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Příjem na ORIM D+0: plánovaná monitorace po pylorus šetřící pankreatoduodenektomie, spontánní ventilace, oběhově stabilní, bez podpory.</Content>
+      <Content>Příjem na ORIM 9. 7. 2025: plánovaná monitorace po pylorus šetřící pankreatoduodenektomie, spontánní ventilace, oběhově stabilní, bez podpory.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="same CisloPripadu" DateStart="D+2 07:14:00" DateEnd="D+2 07:14:00">
       <Metadata>
@@ -350,7 +350,7 @@ Výkony a léčiva:
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+2
+      <Content>EPIKRÍZA: 11. 7. 2025
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -363,7 +363,7 @@ Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabiln�
 BT 2885/1604, diuréza 1719 ml, z drénů 64 a 31 ml serózní sekrece.
 Lab.: CRP 67, leu 9,9, Hb 121, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: extrakce NGS, čaj po lžičkách; překlad na standardní oddělení.</Content>
+EPIKRÍZA: 9. 7. 2025 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: extrakce NGS, čaj po lžičkách; překlad na standardní oddělení.</Content>
     </Document>
     <Document TypDokumentu="INP.HospZprava" Reason="same CisloPripadu" DateStart="D+2 11:30:00" DateEnd="D+2 11:30:00">
       <Metadata>
@@ -434,7 +434,7 @@ MUDr. Renata Bednářová</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+3
+      <Content>EPIKRÍZA: 12. 7. 2025
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -447,7 +447,7 @@ Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání či
 BT 3268/1239, diuréza 1214 ml, z drénů 29 a 103 ml serózní sekrece, amyláza z drénu negativní.
 Doplňková PN (SmofKabiven) do plného zatížení enterální výživou.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 9. 7. 2025 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="same CisloPripadu" DateStart="D+4 06:47:00" DateEnd="D+4 06:47:00">
       <Metadata>
@@ -456,7 +456,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+4
+      <Content>EPIKRÍZA: 13. 7. 2025
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -468,7 +468,7 @@ Epikríza:
 Subj. bez obtíží. Obj.: afebrilní, oběhově stabilní, dýchání čisté bilat., břicho měkké, klidné, peristaltika přítomna, rána hojí se.
 BT 2284/902, diuréza 1575 ml.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: extrakce drénů; pasáž GIT obnovena, tekutá dieta, extrakce epidurálního katetru.</Content>
+EPIKRÍZA: 9. 7. 2025 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: extrakce drénů; pasáž GIT obnovena, tekutá dieta, extrakce epidurálního katetru.</Content>
     </Document>
     <Document TypDokumentu="AMB.Zaznam" Reason="date in window" DateStart="D+4 13:38:00" DateEnd="D+4 13:59:00">
       <Metadata>
@@ -491,7 +491,7 @@ PharmDr.</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+5
+      <Content>EPIKRÍZA: 14. 7. 2025
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -503,7 +503,7 @@ Epikríza:
 Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání bazálně oslabené, břicho měkké, citlivé v okolí rány, peristaltika přítomna, rána klidná.
 BT 1932/1223, diuréza 1800 ml.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 9. 7. 2025 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="same CisloPripadu" DateStart="D+6 07:43:00" DateEnd="D+6 07:43:00">
       <Metadata>
@@ -512,7 +512,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+6
+      <Content>EPIKRÍZA: 15. 7. 2025
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -525,7 +525,7 @@ Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabiln�
 BT 3066/2158, diuréza 1207 ml.
 Bez známek krvácení, drény serózní.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: kašovitá dieta, kontrola glykemií.</Content>
+EPIKRÍZA: 9. 7. 2025 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: kašovitá dieta, kontrola glykemií.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="same CisloPripadu" DateStart="D+7 05:15:00" DateEnd="D+7 05:15:00">
       <Metadata>
@@ -534,7 +534,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+7
+      <Content>EPIKRÍZA: 16. 7. 2025
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -546,7 +546,7 @@ Epikríza:
 Subj. bez obtíží. Obj.: afebrilní, oběhově stabilní, dýchání čisté bilat., břicho měkké, citlivé v okolí rány, peristaltika přítomna, rána hojí se.
 BT 3414/1249, diuréza 2182 ml.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 9. 7. 2025 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="same CisloPripadu" DateStart="D+8 05:45:00" DateEnd="D+8 05:45:00">
       <Metadata>
@@ -555,7 +555,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+8
+      <Content>EPIKRÍZA: 17. 7. 2025
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -569,7 +569,7 @@ BT 2537/2925, diuréza 1354 ml.
 Lab.: CRP 79, leu 10,6, Hb 115, vnitřní prostředí kompenzované.
 NGS ponechána dle zvyklostí pracoviště, odpady minimální.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
+EPIKRÍZA: 9. 7. 2025 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="same CisloPripadu" DateStart="D+9 06:00:00" DateEnd="D+9 06:00:00">
       <Metadata>
@@ -578,7 +578,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+9
+      <Content>EPIKRÍZA: 18. 7. 2025
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -591,7 +591,7 @@ Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání či
 BT 2605/1252, diuréza 1949 ml.
 Lab.: CRP 70, leu 9,8, Hb 119, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 9. 7. 2025 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="same CisloPripadu" DateStart="D+10 06:27:00" DateEnd="D+10 06:27:00">
       <Metadata>
@@ -600,7 +600,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+10
+      <Content>EPIKRÍZA: 19. 7. 2025
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -613,7 +613,7 @@ Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabiln�
 BT 1886/2642, diuréza 1486 ml.
 Lab.: CRP 23, leu 8,7, Hb 128, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
+EPIKRÍZA: 9. 7. 2025 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="same CisloPripadu" DateStart="D+11 07:53:00" DateEnd="D+11 07:53:00">
       <Metadata>
@@ -622,7 +622,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+11
+      <Content>EPIKRÍZA: 20. 7. 2025
 Zákl. dg:D377  Novotvar nejistého chování - jiné trávicí orgány
 
 Dg. souhrn:
@@ -635,7 +635,7 @@ Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, 
 BT 1962/1980, diuréza 2387 ml.
 Lab.: CRP 35, leu 8,0, Hb 109, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 9. 7. 2025 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="RCP.Hlavicka" Reason="date in window" DateStart="D+12 07:25:00" DateEnd="D+12 07:25:00">
       <Metadata>
@@ -687,7 +687,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro NET pankreatu. Pob
 
 Pacient:  HORÁKOVÁ Michaela, RČ 565312/9251, 69 let  Zdr.poj.: 205 (ČPZP)
 bytem:   [ADRESA]
-hospitalizován od: D-3  do: D+12
+hospitalizován od: 6. 7. 2025  do: 21. 7. 2025
 
 Operační výkon: ANO
 
@@ -697,14 +697,14 @@ DG: D377 NET pankreatu
                   ICHS, st.p. PCI
 
 PRŮBĚH HOSPITALIZACE:
- Pacientka přijata plánovaně k operačnímu řešení. Dne D+0 provedena pylorus šetřící pankreatoduodenektomie, peroperačně bez komplikací. Časné pooperační období na ORIM k monitoraci, bez komplikací, D+2 zpět na JIP. Pooperační průběh nekomplikovaný. Pasáž GIT obnovena 4. pooperační den, drény extrahovány, rána klidná, zatížena dietou s uspokojivou tolerancí, plně mobilní.
+ Pacientka přijata plánovaně k operačnímu řešení. Dne 9. 7. 2025 provedena pylorus šetřící pankreatoduodenektomie, peroperačně bez komplikací. Časné pooperační období na ORIM k monitoraci, bez komplikací, 11. 7. 2025 zpět na JIP. Pooperační průběh nekomplikovaný. Pasáž GIT obnovena 4. pooperační den, drény extrahovány, rána klidná, zatížena dietou s uspokojivou tolerancí, plně mobilní.
 
 OPERACE:
-  Datum: D+0
+  Datum: 9. 7. 2025
   Název: Pancreatoduodenectomia - pylorus preserving
 
 DOPORUČENÍ DALŠÍ PÉČE:
-Kontrola u praktického lékaře do 3 dnů. Chirurgická kontrola v ambulanci D+22.
+Kontrola u praktického lékaře do 3 dnů. Chirurgická kontrola v ambulanci 31. 7. 2025.
 Medikace: LMWH profylaxe do 28 dnů od operace, Kreon k jídlu, PPI.
 Dieta: diabetická
 Rehabilitace: plně
@@ -731,7 +731,7 @@ VYŠETŘENÍ:
 VÝSLEDKY BIOCHEMIE/HEMATOLOGIE:
 CRP : Vst.(8) Výst.(60) Min.(7) Max.(128); Leu : Vst.(7,2) Výst.(6,3) Min.(5,4) Max.(14,6); HGB : Vst.(119) Výst.(114) Min.(99) Max.(143); Kreat : Vst.(78) Výst.(65) Min.(77) Max.(115); Bi-cel : Vst.(6) Výst.(19) Min.(5) Max.(35); AMS : Vst.(1,1) Výst.(0,6) Min.(0,2) Max.(3,3); Na : Vst.(136) Výst.(136) Min.(134) Max.(146); K : Vst.(4,7) Výst.(4,4) Min.(3,5) Max.(5,2); Urea : Vst.(8,0) Výst.(6,1) Min.(3,5) Max.(7,5); ALT : Vst.(1,0) Výst.(0,4) Min.(0,3) Max.(1,9); GGT : Vst.(1,8) Výst.(2,4) Min.(0,7) Max.(8,0); Albumin : Vst.(41,2) Výst.(33,8) Min.(28,3) Max.(41,8); PLT : Vst.(285) Výst.(340) Min.(123) Max.(419); INR : Vst.(1,0) Výst.(1,1) Min.(0,9) Max.(1,2); Glukóza : Vst.(5,8) Výst.(7,7) Min.(4,7) Max.(14,9)
 
-Dne: D+12 12:32
+Dne: 21. 7. 2025 12:32
 MUDr. Jitka Králová, Ph.D.     prof. MUDr. Michal Procházka, Ph.D.      MUDr. Libuše Fialová
 zástupce přednosty    ved. lékař    ošetřující lékař</Content>
     </Document>
@@ -743,8 +743,8 @@ zástupce přednosty    ved. lékař    ošetřující lékař</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D+25 08:24
-Kontrola po pylorus šetřící pankreatoduodenektomie D+0.
+      <Content>Počátek vyšetření: 3. 8. 2025 08:24
+Kontrola po pylorus šetřící pankreatoduodenektomie 9. 7. 2025.
 subj.: cítí se dobře
 obj.: břicho klidné, rána hojí se, spodina čistá.
 Histologie benigní.

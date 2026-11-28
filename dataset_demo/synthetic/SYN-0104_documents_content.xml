@@ -28,7 +28,7 @@
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Zápis z multioborové komise D-14
+      <Content>Zápis z multioborové komise 5. 4. 2024
 Pacient 71 let, karcinom distálního choledochu. 
 CT: ložisko 32 mm, bez vzdálených metastáz, drobné uzliny v okolí, nespecifické.
 CA 19-9: 401 kU/l
@@ -72,7 +72,7 @@ Přítomni: chirurgie prof. MUDr. Michal Procházka, Ph.D., onkologie MUDr. Mare
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D-2 09:55
+      <Content>Počátek vyšetření: 17. 4. 2024 09:55
 Pacient s karcinom distálního choledochu přichází plánovaně k pankreatoduodenektomie dle Whipplea.
 Dle CT resekabilní nález.
 OA: Arteriální hypertenze, Diabetes mellitus 2. typu na inzulinu, Gastroezofageální reflux
@@ -157,7 +157,7 @@ MUDr. Libuše Fialová</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D-2 11:13
+      <Content>Počátek vyšetření: 17. 4. 2024 11:13
 Předoperační anesteziologické vyšetření před plánovanou pankreatoduodenektomie dle Whipplea.
 OA: Arteriální hypertenze, Diabetes mellitus 2. typu na inzulinu, Gastroezofageální reflux
 FA: Concor 5 mg 1-0-0, Lantus 14 j. s.c. ve 22h, Controloc 20 mg 1-0-0
@@ -219,7 +219,7 @@ MUDr. Dagmar Ševčíková</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+0
+      <Content>EPIKRÍZA: 19. 4. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -230,7 +230,7 @@ Gastroezofageální reflux
 Epikríza:
 Přivezen z COS po pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu, peroperačně bez komplikací, krevní ztráta 300 ml. Vzbuzen, spontánně ventiluje, oběhově stabilní, z drénů minimální odpady, NGS in situ, diuréza přiměřená.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: Analgezie epidurálním katetrem, LMWH, preventivní dávka somatostatinu.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: Analgezie epidurálním katetrem, LMWH, preventivní dávka somatostatinu.</Content>
     </Document>
     <Document TypDokumentu="OPE.Protokol" Reason="child of hospitalisation" DateStart="D+0 07:00:00" DateEnd="D+0 12:10:00">
       <Metadata>
@@ -327,7 +327,7 @@ Výkony a léčiva:
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+1
+      <Content>EPIKRÍZA: 20. 4. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -340,7 +340,7 @@ Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání či
 BT 3397/1385, diuréza 1324 ml, z drénů 60 a 12 ml serózní sekrece, z NGS 63 ml.
 Lab.: CRP 46, leu 9,0, Hb 120, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: zahájení EV cestou NJS 10 ml/h, vertikalizace, dechová RHB.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: zahájení EV cestou NJS 10 ml/h, vertikalizace, dechová RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+2 06:49:00" DateEnd="D+2 06:49:00">
       <Metadata>
@@ -349,7 +349,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+2
+      <Content>EPIKRÍZA: 21. 4. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -362,7 +362,7 @@ Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabiln�
 BT 3463/2974, diuréza 2093 ml, z drénů 98 a 119 ml serózní sekrece, z NGS 135 ml.
 Lab.: CRP 116, leu 11,5, Hb 112, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+3 06:45:00" DateEnd="D+3 06:45:00">
       <Metadata>
@@ -371,7 +371,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+3
+      <Content>EPIKRÍZA: 22. 4. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -384,7 +384,7 @@ Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, 
 BT 2446/1608, diuréza 1286 ml, z drénů 55 a 89 ml serózní sekrece, amyláza z drénu negativní, z NGS 205 ml.
 Lab.: CRP 63, leu 8,2, Hb 128, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: překlad na standardní oddělení.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: překlad na standardní oddělení.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+4 05:26:00" DateEnd="D+4 05:26:00">
       <Metadata>
@@ -393,7 +393,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+4
+      <Content>EPIKRÍZA: 23. 4. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -406,7 +406,7 @@ Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, 
 BT 3344/1446, diuréza 2223 ml, z drénů 130 a 74 ml serózní sekrece.
 Lab.: CRP 30, leu 11,6, Hb 114, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: extrakce NGS, čaj po lžičkách; pasáž GIT obnovena, tekutá dieta, extrakce epidurálního katetru.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: extrakce NGS, čaj po lžičkách; pasáž GIT obnovena, tekutá dieta, extrakce epidurálního katetru.</Content>
     </Document>
     <Document TypDokumentu="AMB.Zaznam" Reason="date in window" DateStart="D+4 13:38:00" DateEnd="D+4 13:59:00">
       <Metadata>
@@ -429,7 +429,7 @@ PharmDr.</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+5
+      <Content>EPIKRÍZA: 24. 4. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -442,7 +442,7 @@ Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabiln�
 BT 2441/2855, diuréza 1394 ml, z drénů 116 a 83 ml serózní sekrece.
 Peroperačně podána 1 TU erymasy, nyní Hb stabilní.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+6 07:12:00" DateEnd="D+6 07:12:00">
       <Metadata>
@@ -451,7 +451,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+6
+      <Content>EPIKRÍZA: 25. 4. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -464,7 +464,7 @@ Subj. bez větších změn. Obj.: febrilní, oběhově stabilní, dýchání baz
 BT 3436/2760, diuréza 911 ml.
 Teploty do 39,2 °C, CRP 229. CT: v lůžku po resekci kolekce 6,7 cm se sycenou stěnou a plynem. Domluvena perkutánní drenáž radiologem.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="RIS.Zadanka" Reason="date in window" DateStart="D+6 14:10:00" DateEnd="D+6 14:10:00">
       <Metadata>
@@ -515,7 +515,7 @@ MUDr. Renata Bednářová</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+7
+      <Content>EPIKRÍZA: 26. 4. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -528,7 +528,7 @@ Subj. bez větších změn. Obj.: afebrilní, oběhově stabilní, dýchání sk
 BT 2737/1007, diuréza 1944 ml.
 Po drenáži pod CT kontrolou v LA (pigtail 10F) evakuováno 80 ml hnisu, kultivace, ATB (Tazocin 4,5 g i.v. á 8 h, dle citlivosti), z drénu 120 ml.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+8 07:29:00" DateEnd="D+8 07:29:00">
       <Metadata>
@@ -537,7 +537,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+8
+      <Content>EPIKRÍZA: 27. 4. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -550,7 +550,7 @@ Subj. udává bolesti břicha. Obj.: febrilní, oběhově stabilní, dýchání 
 BT 2480/2934, diuréza 2016 ml.
 Po drenáži pod CT kontrolou v LA (pigtail 10F) evakuováno 80 ml hnisu, kultivace, ATB (Tazocin 4,5 g i.v. á 8 h, dle citlivosti), z drénu 200 ml.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+9 06:23:00" DateEnd="D+9 06:23:00">
       <Metadata>
@@ -559,7 +559,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+9
+      <Content>EPIKRÍZA: 28. 4. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -572,7 +572,7 @@ Subj. udává bolesti břicha. Obj.: febrilní, oběhově stabilní, dýchání 
 BT 3406/1861, diuréza 1329 ml.
 Po drenáži pod CT kontrolou v LA (pigtail 10F) evakuováno 250 ml hnisu, kultivace, ATB (Tazocin 4,5 g i.v. á 8 h, dle citlivosti), z drénu 120 ml.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="LAB.Zadanka" Reason="date in window" DateStart="D+9T10:52:00" DateEnd="D+9T10:52:00">
       <Metadata>
@@ -592,7 +592,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain; charset=UTF-8</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Odebráno: D+6-09:50
+      <Content>Odebráno: 25. 4. 2024 09:50
 Materiál: moč
 Kultivace: Escherichia coli 10^5 CFU/ml
 --------------------------------------------------------------------------</Content>
@@ -604,7 +604,7 @@ Kultivace: Escherichia coli 10^5 CFU/ml
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+10
+      <Content>EPIKRÍZA: 29. 4. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -617,7 +617,7 @@ Subj. bez větších změn. Obj.: afebrilní, oběhově stabilní, dýchání ba
 BT 2477/1628, diuréza 2226 ml.
 Po drenáži pod CT kontrolou v LA (pigtail 10F) evakuováno 80 ml hnisu, kultivace, ATB (Tazocin 4,5 g i.v. á 8 h, dle citlivosti), z drénu 350 ml.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+11 07:16:00" DateEnd="D+11 07:16:00">
       <Metadata>
@@ -626,7 +626,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+11
+      <Content>EPIKRÍZA: 30. 4. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -639,7 +639,7 @@ Subj. cítí se slabší. Obj.: febrilní, oběhově stabilní, dýchání čist
 BT 2642/2073, diuréza 2227 ml.
 Po drenáži pod CT kontrolou v LA (pigtail 10F) evakuováno 80 ml hnisu, kultivace, ATB (Tazocin 4,5 g i.v. á 8 h, dle citlivosti), z drénu 200 ml.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+12 05:59:00" DateEnd="D+12 05:59:00">
       <Metadata>
@@ -648,7 +648,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+12
+      <Content>EPIKRÍZA: 1. 5. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -661,7 +661,7 @@ Subj. cítí se slabší. Obj.: subfebrilní, oběhově stabilní, dýchání č
 BT 3335/1763, diuréza 909 ml.
 Po drenáži pod CT kontrolou v LA (pigtail 10F) evakuováno 300 ml hnisu, kultivace, ATB (Tazocin 4,5 g i.v. á 8 h, dle citlivosti), z drénu 200 ml.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+13 06:41:00" DateEnd="D+13 06:41:00">
       <Metadata>
@@ -670,7 +670,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+13
+      <Content>EPIKRÍZA: 2. 5. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -684,7 +684,7 @@ BT 2552/1819, diuréza 929 ml.
 Po drenáži pod CT kontrolou v LA (pigtail 10F) evakuováno 300 ml hnisu, kultivace, ATB (Tazocin 4,5 g i.v. á 8 h, dle citlivosti), z drénu 40 ml.
 Peroperačně podána 1 TU erymasy, nyní Hb stabilní.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+14 05:40:00" DateEnd="D+14 05:40:00">
       <Metadata>
@@ -693,7 +693,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+14
+      <Content>EPIKRÍZA: 3. 5. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -706,7 +706,7 @@ Subj. udává bolesti břicha. Obj.: afebrilní, oběhově stabilní, dýchání
 BT 2081/2832, diuréza 1581 ml.
 Po drenáži pod CT kontrolou v LA (pigtail 10F) evakuováno 450 ml hnisu, kultivace, ATB (Tazocin 4,5 g i.v. á 8 h, dle citlivosti), z drénu 40 ml.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+15 07:41:00" DateEnd="D+15 07:41:00">
       <Metadata>
@@ -715,7 +715,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+15
+      <Content>EPIKRÍZA: 4. 5. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -729,7 +729,7 @@ BT 3539/1749, diuréza 1518 ml.
 Po drenáži pod CT kontrolou v LA (pigtail 10F) evakuováno 450 ml hnisu, kultivace, ATB (Tazocin 4,5 g i.v. á 8 h, dle citlivosti), z drénu 200 ml.
 Pacient udává nauzeu, bez zvracení, bez nutnosti terapie.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+16 05:37:00" DateEnd="D+16 05:37:00">
       <Metadata>
@@ -738,7 +738,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+16
+      <Content>EPIKRÍZA: 5. 5. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -751,7 +751,7 @@ Subj. cítí se slabší. Obj.: subfebrilní, oběhově stabilní, dýchání sk
 BT 1830/1829, diuréza 1255 ml.
 Po drenáži pod CT kontrolou v LA (pigtail 10F) evakuováno 300 ml hnisu, kultivace, ATB (Tazocin 4,5 g i.v. á 8 h, dle citlivosti), z drénu 200 ml.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+17 07:06:00" DateEnd="D+17 07:06:00">
       <Metadata>
@@ -760,7 +760,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+17
+      <Content>EPIKRÍZA: 6. 5. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -773,7 +773,7 @@ Subj. bez větších změn. Obj.: subfebrilní, oběhově stabilní, dýchání 
 BT 2057/1343, diuréza 1968 ml.
 Po drenáži pod CT kontrolou v LA (pigtail 10F) evakuováno 300 ml hnisu, kultivace, ATB (Tazocin 4,5 g i.v. á 8 h, dle citlivosti), z drénu 120 ml.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+18 06:08:00" DateEnd="D+18 06:08:00">
       <Metadata>
@@ -782,7 +782,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+18
+      <Content>EPIKRÍZA: 7. 5. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -795,7 +795,7 @@ Subj. cítí se slabší. Obj.: febrilní, oběhově stabilní, dýchání bazá
 BT 1898/2276, diuréza 1146 ml.
 Po drenáži pod CT kontrolou v LA (pigtail 10F) evakuováno 450 ml hnisu, kultivace, ATB (Tazocin 4,5 g i.v. á 8 h, dle citlivosti), z drénu 350 ml.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+19 06:50:00" DateEnd="D+19 06:50:00">
       <Metadata>
@@ -804,7 +804,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+19
+      <Content>EPIKRÍZA: 8. 5. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -817,7 +817,7 @@ Subj. udává bolesti břicha. Obj.: febrilní, oběhově stabilní, dýchání 
 BT 3550/1656, diuréza 1054 ml.
 Po drenáži pod CT kontrolou v LA (pigtail 10F) evakuováno 300 ml hnisu, kultivace, ATB (Tazocin 4,5 g i.v. á 8 h, dle citlivosti), z drénu 200 ml.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
     </Document>
     <Document TypDokumentu="RIS.Zadanka" Reason="date in window" DateStart="D+19 16:13:00" DateEnd="D+19 16:13:00">
       <Metadata>
@@ -868,7 +868,7 @@ MUDr. Václav Kunc</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+20
+      <Content>EPIKRÍZA: 9. 5. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -881,7 +881,7 @@ Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabiln�
 BT 3382/2216, diuréza 1347 ml.
 Kontrolní CT bez reziduální kolekce, drén extrahován, afebrilní.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+21 06:01:00" DateEnd="D+21 06:01:00">
       <Metadata>
@@ -890,7 +890,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+21
+      <Content>EPIKRÍZA: 10. 5. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -903,7 +903,7 @@ Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabiln�
 BT 2271/1538, diuréza 938 ml.
 Lab.: CRP 45, leu 12,2, Hb 111, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+22 07:13:00" DateEnd="D+22 07:13:00">
       <Metadata>
@@ -912,7 +912,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+22
+      <Content>EPIKRÍZA: 11. 5. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -925,7 +925,7 @@ Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání či
 BT 3349/1293, diuréza 1821 ml.
 Lab.: CRP 58, leu 7,0, Hb 100, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+23 05:51:00" DateEnd="D+23 05:51:00">
       <Metadata>
@@ -934,7 +934,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+23
+      <Content>EPIKRÍZA: 12. 5. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -947,7 +947,7 @@ Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání či
 BT 2671/2535, diuréza 909 ml.
 Lab.: CRP 47, leu 12,4, Hb 115, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+24 05:58:00" DateEnd="D+24 05:58:00">
       <Metadata>
@@ -956,7 +956,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+24
+      <Content>EPIKRÍZA: 13. 5. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -968,7 +968,7 @@ Epikríza:
 Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabilní, dýchání bazálně oslabené, břicho mírně meteoristické, peristaltika přítomna, rána bez sekrece.
 BT 2756/2239, diuréza 1153 ml.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+25 06:16:00" DateEnd="D+25 06:16:00">
       <Metadata>
@@ -977,7 +977,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+25
+      <Content>EPIKRÍZA: 14. 5. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -990,7 +990,7 @@ Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání či
 BT 3600/2397, diuréza 1610 ml.
 Lab.: CRP 50, leu 11,6, Hb 130, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+26 07:13:00" DateEnd="D+26 07:13:00">
       <Metadata>
@@ -999,7 +999,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+26
+      <Content>EPIKRÍZA: 15. 5. 2024
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -1012,7 +1012,7 @@ Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabiln�
 BT 2294/1388, diuréza 1121 ml.
 Lab.: CRP 38, leu 8,4, Hb 117, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
+EPIKRÍZA: 19. 4. 2024 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
     </Document>
     <Document TypDokumentu="RCP.Hlavicka" Reason="date in window" DateStart="D+27 07:35:00" DateEnd="D+27 07:35:00">
       <Metadata>
@@ -1064,7 +1064,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
 
 Pacient:  SKÁLA Miroslav, RČ 520916/722, 71 let  Zdr.poj.: 211 (ZPMV)
 bytem:   [ADRESA]
-hospitalizován od: D-2  do: D+27
+hospitalizován od: 17. 4. 2024  do: 16. 5. 2024
 
 Operační výkon: ANO
 
@@ -1074,14 +1074,14 @@ DG: C240 karcinom distálního choledochu
                   Gastroezofageální reflux
 
 PRŮBĚH HOSPITALIZACE:
- Pacient přijat plánovaně k operačnímu řešení. Dne D+0 provedena pankreatoduodenektomie dle Whipplea, peroperačně bez komplikací. Pooperační průběh komplikován: D+6 absces v subhepatiu, CT navigovaná perkutánní drenáž v LA, ATB. Následně stav stabilizován, rána se hojí, dieta tolerována, mobilní.
+ Pacient přijat plánovaně k operačnímu řešení. Dne 19. 4. 2024 provedena pankreatoduodenektomie dle Whipplea, peroperačně bez komplikací. Pooperační průběh komplikován: 25. 4. 2024 absces v subhepatiu, CT navigovaná perkutánní drenáž v LA, ATB. Následně stav stabilizován, rána se hojí, dieta tolerována, mobilní.
 
 OPERACE:
-  Datum: D+0
+  Datum: 19. 4. 2024
   Název: Pancreatoduodenectomia (Whipple)
 
 DOPORUČENÍ DALŠÍ PÉČE:
-Kontrola u praktického lékaře do 3 dnů. Chirurgická kontrola v ambulanci D+42, kdy výsledek histologie a onkologické konzilium.
+Kontrola u praktického lékaře do 3 dnů. Chirurgická kontrola v ambulanci 31. 5. 2024, kdy výsledek histologie a onkologické konzilium.
 Medikace: LMWH profylaxe do 28 dnů od operace, Kreon k jídlu, PPI.
 Dieta: šetřící, častěji menší porce
 Rehabilitace: plně
@@ -1108,7 +1108,7 @@ VYŠETŘENÍ:
 VÝSLEDKY BIOCHEMIE/HEMATOLOGIE:
 CRP : Vst.(6) Výst.(40) Min.(1) Max.(199); Leu : Vst.(8,1) Výst.(9,8) Min.(5,7) Max.(26,7); HGB : Vst.(138) Výst.(96) Min.(92) Max.(132); Kreat : Vst.(83) Výst.(69) Min.(71) Max.(107); Bi-cel : Vst.(8) Výst.(10) Min.(6) Max.(21); AMS : Vst.(0,3) Výst.(0,3) Min.(0,4) Max.(2,9); Na : Vst.(142) Výst.(145) Min.(132) Max.(144); K : Vst.(4,1) Výst.(4,4) Min.(3,6) Max.(4,6); Urea : Vst.(5,3) Výst.(7,1) Min.(3,7) Max.(10,7); ALT : Vst.(0,9) Výst.(0,7) Min.(0,3) Max.(3,9); GGT : Vst.(2,7) Výst.(3,5) Min.(0,9) Max.(6,9); Albumin : Vst.(42,9) Výst.(27,5) Min.(29,9) Max.(45,6); PLT : Vst.(323) Výst.(304) Min.(145) Max.(352); INR : Vst.(1,0) Výst.(1,0) Min.(0,9) Max.(1,2); Glukóza : Vst.(5,2) Výst.(6,1) Min.(5,2) Max.(12,0)
 
-Dne: D+27 13:30
+Dne: 16. 5. 2024 13:30
 MUDr. Jitka Králová, Ph.D.     prof. MUDr. Michal Procházka, Ph.D.      MUDr. Libuše Fialová
 zástupce přednosty    ved. lékař    ošetřující lékař</Content>
     </Document>

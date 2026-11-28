@@ -3,7 +3,7 @@ import type { Complication, Grade, ReasonCode } from "@/core/api/types";
 import { formatDateTime } from "@/core/domain/format";
 import { GRADES } from "@/core/domain/grades";
 import { HISTORY_ACTION_LABELS, REASON_LABELS } from "@/core/domain/labels";
-import { dayLabel } from "@/core/domain/days";
+import { useDayFormat } from "@/hooks/dates";
 import { Button, Modal } from "./ui";
 
 const REASONS = Object.keys(REASON_LABELS) as ReasonCode[];
@@ -26,12 +26,13 @@ function ReasonFields({ reason, setReason, text, setText }: { reason: ReasonCode
 }
 
 export function RejectDialog({ c, onCancel, onSubmit }: { c: Complication; onCancel: () => void; onSubmit: (reason: ReasonCode, text?: string) => void }) {
+  const fmt = useDayFormat();
   const [reason, setReason] = useState<ReasonCode>("not_a_complication");
   const [text, setText] = useState("");
   return (
     <Modal title="Zamítnout návrh komplikace" onClose={onCancel}
       footer={<><Button onClick={onCancel}>Zrušit</Button><Button variant="danger" onClick={() => onSubmit(reason, text || undefined)}>Zamítnout</Button></>}>
-      <p className="mb-3 text-sm">{dayLabel(c.day)} – „{c.complication_quotes[0]?.text ?? c.description}“</p>
+      <p className="mb-3 text-sm">{fmt.day(c.day)} – „{c.complication_quotes[0]?.text ?? c.description}“</p>
       <ReasonFields reason={reason} setReason={setReason} text={text} setText={setText} />
     </Modal>
   );

@@ -73,7 +73,7 @@
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Zápis z multioborové komise D-20
+      <Content>Zápis z multioborové komise 23. 1. 2025
 Pacient 88 let, stenóza distálního choledochu nejasné etiologie. Pro obstrukční ikterus zaveden biliární stent (ERCP), ikterus regreduje. 
 CT: ložisko 20 mm, bez kontaktu s VMS/VP, bez ascitu.
 CA 19-9: 14 kU/l
@@ -108,7 +108,7 @@ Přítomni: chirurgie MUDr. Luboš Skála, onkologie MUDr. Marek Odehnal, radiol
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D-2 09:28
+      <Content>Počátek vyšetření: 10. 2. 2025 09:28
 Pacient s stenóza distálního choledochu nejasné etiologie přichází plánovaně k pankreatoduodenektomie dle Whipplea.
 Biliární stent in situ, ikterus regredoval. Dle CT resekabilní nález.
 OA: Arteriální hypertenze, Diabetes mellitus 2. typu na PAD
@@ -192,7 +192,7 @@ MUDr. Monika Kučerová</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D-2 10:51
+      <Content>Počátek vyšetření: 10. 2. 2025 10:51
 Předoperační anesteziologické vyšetření před plánovanou pankreatoduodenektomie dle Whipplea.
 OA: Arteriální hypertenze, Diabetes mellitus 2. typu na PAD
 FA: Lozap 50 mg 1-0-0, Gliclazid 60 mg 1-0-0
@@ -254,7 +254,7 @@ MUDr. Hana Benešová</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+0
+      <Content>EPIKRÍZA: 12. 2. 2025
 Zákl. dg:K831  Neprůchodnost žlučovodu
 
 Dg. souhrn:
@@ -266,7 +266,7 @@ St.p. hernioplastice tříselné kýly vpravo
 Epikríza:
 Přivezen z COS po pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie, peroperačně bez komplikací, krevní ztráta 100 ml. Plánovaně předán na ORIM k monitoraci v časném pooperačním období vzhledem k věku a komorbiditám. Vzbuzen, spontánně ventiluje, oběhově stabilní, z drénů minimální odpady, NGS in situ, diuréza přiměřená.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: ORIM. Plán: Analgezie epidurálním katetrem, LMWH, preventivní dávka somatostatinu.</Content>
+EPIKRÍZA: 12. 2. 2025 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: ORIM. Plán: Analgezie epidurálním katetrem, LMWH, preventivní dávka somatostatinu.</Content>
     </Document>
     <Document TypDokumentu="OPE.Protokol" Reason="child of hospitalisation" DateStart="D+0 06:15:00" DateEnd="D+0 12:20:00">
       <Metadata>
@@ -385,7 +385,7 @@ Výkony a léčiva:
         <Item Key="Tep">90</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Příjem na ORIM D+0: plánovaná monitorace po pankreatoduodenektomie dle Whipplea, spontánní ventilace, oběhově stabilní, bez podpory.</Content>
+      <Content>Příjem na ORIM 12. 2. 2025: plánovaná monitorace po pankreatoduodenektomie dle Whipplea, spontánní ventilace, oběhově stabilní, bez podpory.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="same CisloPripadu" DateStart="D+1 07:36:00" DateEnd="D+1 07:36:00">
       <Metadata>
@@ -394,7 +394,7 @@ Výkony a léčiva:
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+1
+      <Content>EPIKRÍZA: 13. 2. 2025
 Zákl. dg:K831  Neprůchodnost žlučovodu
 
 Dg. souhrn:
@@ -407,7 +407,7 @@ Epikríza:
 Subj. bez obtíží. Obj.: afebrilní, na monitoraci, dýchání sklípkové čisté, břicho mírně meteoristické, rána klidná.
 BT 3474/2503, diuréza 1291 ml, z drénů 54 a 109 ml serózní sekrece, z NGS 225 ml.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: ORIM. Plán: zahájení EV cestou NJS 10 ml/h, vertikalizace, dechová RHB.</Content>
+EPIKRÍZA: 12. 2. 2025 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: ORIM. Plán: zahájení EV cestou NJS 10 ml/h, vertikalizace, dechová RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="same CisloPripadu" DateStart="D+2 06:59:00" DateEnd="D+2 06:59:00">
       <Metadata>
@@ -416,7 +416,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+2
+      <Content>EPIKRÍZA: 14. 2. 2025
 Zákl. dg:K831  Neprůchodnost žlučovodu
 
 Dg. souhrn:
@@ -429,7 +429,7 @@ Epikríza:
 Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabilní, dýchání bazálně oslabené, břicho měkké, klidné, peristaltika přítomna, rána hojí se.
 BT 3407/2454, diuréza 1256 ml, z drénů 29 a 26 ml serózní sekrece.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: JIP. Plán: extrakce NGS, čaj po lžičkách.</Content>
+EPIKRÍZA: 12. 2. 2025 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: JIP. Plán: extrakce NGS, čaj po lžičkách.</Content>
     </Document>
     <Document TypDokumentu="INP.HospZprava" Reason="same CisloPripadu" DateStart="D+2 11:30:00" DateEnd="D+2 11:30:00">
       <Metadata>
@@ -500,7 +500,7 @@ MUDr. Vojtěch Štěpánek</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+3
+      <Content>EPIKRÍZA: 15. 2. 2025
 Zákl. dg:K831  Neprůchodnost žlučovodu
 
 Dg. souhrn:
@@ -514,7 +514,7 @@ Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání baz
 BT 2386/2927, diuréza 1293 ml, z drénů 40 a 13 ml serózní sekrece, amyláza z drénu negativní.
 Lab.: CRP 107, leu 9,1, Hb 104, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: překlad na standardní oddělení.</Content>
+EPIKRÍZA: 12. 2. 2025 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: překlad na standardní oddělení.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="same CisloPripadu" DateStart="D+4 06:22:00" DateEnd="D+4 06:22:00">
       <Metadata>
@@ -523,7 +523,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+4
+      <Content>EPIKRÍZA: 16. 2. 2025
 Zákl. dg:K831  Neprůchodnost žlučovodu
 
 Dg. souhrn:
@@ -537,7 +537,7 @@ Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabiln�
 BT 3119/2834, diuréza 2257 ml.
 Lab.: CRP 49, leu 11,7, Hb 103, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: extrakce drénů; pasáž GIT obnovena, tekutá dieta, extrakce epidurálního katetru.</Content>
+EPIKRÍZA: 12. 2. 2025 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: extrakce drénů; pasáž GIT obnovena, tekutá dieta, extrakce epidurálního katetru.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="same CisloPripadu" DateStart="D+5 07:05:00" DateEnd="D+5 07:05:00">
       <Metadata>
@@ -546,7 +546,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+5
+      <Content>EPIKRÍZA: 17. 2. 2025
 Zákl. dg:K831  Neprůchodnost žlučovodu
 
 Dg. souhrn:
@@ -561,7 +561,7 @@ BT 2852/2397, diuréza 2291 ml.
 Lab.: CRP 26, leu 10,7, Hb 109, vnitřní prostředí kompenzované.
 Přechodně subfebrilie 37,6 °C, bez terapie, odeznívá.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 12. 2. 2025 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="same CisloPripadu" DateStart="D+6 05:25:00" DateEnd="D+6 05:25:00">
       <Metadata>
@@ -570,7 +570,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+6
+      <Content>EPIKRÍZA: 18. 2. 2025
 Zákl. dg:K831  Neprůchodnost žlučovodu
 
 Dg. souhrn:
@@ -583,7 +583,7 @@ Epikríza:
 Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání sklípkové čisté, břicho měkké, klidné, peristaltika přítomna, rána hojí se.
 BT 2471/1314, diuréza 2062 ml.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: kašovitá dieta, kontrola glykemií.</Content>
+EPIKRÍZA: 12. 2. 2025 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: kašovitá dieta, kontrola glykemií.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="same CisloPripadu" DateStart="D+7 06:09:00" DateEnd="D+7 06:09:00">
       <Metadata>
@@ -592,7 +592,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+7
+      <Content>EPIKRÍZA: 19. 2. 2025
 Zákl. dg:K831  Neprůchodnost žlučovodu
 
 Dg. souhrn:
@@ -606,7 +606,7 @@ Subj. bez obtíží. Obj.: afebrilní, oběhově stabilní, dýchání sklípkov
 BT 2950/2852, diuréza 1456 ml.
 Lab.: CRP 59, leu 12,0, Hb 107, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 12. 2. 2025 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="same CisloPripadu" DateStart="D+8 07:17:00" DateEnd="D+8 07:17:00">
       <Metadata>
@@ -615,7 +615,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+8
+      <Content>EPIKRÍZA: 20. 2. 2025
 Zákl. dg:K831  Neprůchodnost žlučovodu
 
 Dg. souhrn:
@@ -629,7 +629,7 @@ Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání baz
 BT 2739/1850, diuréza 1160 ml.
 Lab.: CRP 24, leu 8,7, Hb 112, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
+EPIKRÍZA: 12. 2. 2025 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="same CisloPripadu" DateStart="D+9 06:25:00" DateEnd="D+9 06:25:00">
       <Metadata>
@@ -638,7 +638,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+9
+      <Content>EPIKRÍZA: 21. 2. 2025
 Zákl. dg:K831  Neprůchodnost žlučovodu
 
 Dg. souhrn:
@@ -652,7 +652,7 @@ Subj. bez obtíží. Obj.: afebrilní, oběhově stabilní, dýchání sklípkov
 BT 3208/2955, diuréza 2390 ml.
 Pacient udává nauzeu, bez zvracení, bez nutnosti terapie.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 12. 2. 2025 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="same CisloPripadu" DateStart="D+10 05:18:00" DateEnd="D+10 05:18:00">
       <Metadata>
@@ -661,7 +661,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+10
+      <Content>EPIKRÍZA: 22. 2. 2025
 Zákl. dg:K831  Neprůchodnost žlučovodu
 
 Dg. souhrn:
@@ -675,7 +675,7 @@ Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabiln�
 BT 2445/2910, diuréza 1531 ml.
 Lab.: CRP 79, leu 9,7, Hb 108, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 12. 2. 2025 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="same CisloPripadu" DateStart="D+11 06:36:00" DateEnd="D+11 06:36:00">
       <Metadata>
@@ -684,7 +684,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+11
+      <Content>EPIKRÍZA: 23. 2. 2025
 Zákl. dg:K831  Neprůchodnost žlučovodu
 
 Dg. souhrn:
@@ -699,7 +699,7 @@ BT 2144/1050, diuréza 1084 ml.
 Lab.: CRP 25, leu 11,2, Hb 120, vnitřní prostředí kompenzované.
 ATB profylaxe ukončena, bez známek infekce.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 12. 2. 2025 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="same CisloPripadu" DateStart="D+12 06:55:00" DateEnd="D+12 06:55:00">
       <Metadata>
@@ -708,7 +708,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+12
+      <Content>EPIKRÍZA: 24. 2. 2025
 Zákl. dg:K831  Neprůchodnost žlučovodu
 
 Dg. souhrn:
@@ -722,7 +722,7 @@ Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, 
 BT 2761/2351, diuréza 1277 ml.
 Lab.: CRP 24, leu 8,5, Hb 121, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 12. 2. 2025 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="same CisloPripadu" DateStart="D+13 06:34:00" DateEnd="D+13 06:34:00">
       <Metadata>
@@ -731,7 +731,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+13
+      <Content>EPIKRÍZA: 25. 2. 2025
 Zákl. dg:K831  Neprůchodnost žlučovodu
 
 Dg. souhrn:
@@ -745,7 +745,7 @@ Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, 
 BT 3599/1527, diuréza 1523 ml.
 Lab.: CRP 41, leu 10,9, Hb 115, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 12. 2. 2025 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="same CisloPripadu" DateStart="D+14 06:03:00" DateEnd="D+14 06:03:00">
       <Metadata>
@@ -754,7 +754,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+14
+      <Content>EPIKRÍZA: 26. 2. 2025
 Zákl. dg:K831  Neprůchodnost žlučovodu
 
 Dg. souhrn:
@@ -768,7 +768,7 @@ Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, 
 BT 2389/2388, diuréza 2020 ml.
 Lab.: CRP 13, leu 12,4, Hb 113, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 12. 2. 2025 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="same CisloPripadu" DateStart="D+15 07:45:00" DateEnd="D+15 07:45:00">
       <Metadata>
@@ -777,7 +777,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+15
+      <Content>EPIKRÍZA: 27. 2. 2025
 Zákl. dg:K831  Neprůchodnost žlučovodu
 
 Dg. souhrn:
@@ -790,7 +790,7 @@ Epikríza:
 Subj. bez obtíží. Obj.: afebrilní, oběhově stabilní, dýchání čisté bilat., břicho měkké, klidné, peristaltika přítomna, rána hojí se.
 BT 3546/2879, diuréza 1686 ml.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 12. 2. 2025 pankreatoduodenektomie dle Whipplea pro stenóza distálního choledochu nejasné etiologie. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="RCP.Hlavicka" Reason="date in window" DateStart="D+16 07:47:00" DateEnd="D+16 07:47:00">
       <Metadata>
@@ -856,7 +856,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro stenóza distálního cho
 
 Pacient:  KŘÍŽ Martin, RČ 361219/527, 88 let  Zdr.poj.: 211 (ZPMV)
 bytem:   [ADRESA]
-hospitalizován od: D-2  do: D+16
+hospitalizován od: 10. 2. 2025  do: 28. 2. 2025
 
 Operační výkon: ANO
 
@@ -865,14 +865,14 @@ DG: K831 stenóza distálního choledochu nejasné etiologie
                   Diabetes mellitus 2. typu na PAD
 
 PRŮBĚH HOSPITALIZACE:
- Pacient přijat plánovaně k operačnímu řešení. Dne D+0 provedena pankreatoduodenektomie dle Whipplea, peroperačně bez komplikací. Časné pooperační období na ORIM k monitoraci, bez komplikací, D+2 zpět na JIP. Pooperační průběh bez komplikací, zpočátku bolesti zvládnuté standardní analgezií. Pasáž GIT obnovena 4. pooperační den, drény extrahovány, rána klidná, zatížen dietou s uspokojivou tolerancí, plně mobilní.
+ Pacient přijat plánovaně k operačnímu řešení. Dne 12. 2. 2025 provedena pankreatoduodenektomie dle Whipplea, peroperačně bez komplikací. Časné pooperační období na ORIM k monitoraci, bez komplikací, 14. 2. 2025 zpět na JIP. Pooperační průběh bez komplikací, zpočátku bolesti zvládnuté standardní analgezií. Pasáž GIT obnovena 4. pooperační den, drény extrahovány, rána klidná, zatížen dietou s uspokojivou tolerancí, plně mobilní.
 
 OPERACE:
-  Datum: D+0
+  Datum: 12. 2. 2025
   Název: Pancreatoduodenectomia (Whipple)
 
 DOPORUČENÍ DALŠÍ PÉČE:
-Kontrola u praktického lékaře do 3 dnů. Chirurgická kontrola v ambulanci D+26.
+Kontrola u praktického lékaře do 3 dnů. Chirurgická kontrola v ambulanci 10. 3. 2025.
 Medikace: LMWH profylaxe do 28 dnů od operace, Kreon k jídlu, PPI.
 Dieta: diabetická
 Rehabilitace: plně
@@ -898,7 +898,7 @@ VYŠETŘENÍ:
 VÝSLEDKY BIOCHEMIE/HEMATOLOGIE:
 CRP : Vst.(6) Výst.(43) Min.(8) Max.(94); Leu : Vst.(8,9) Výst.(8,4) Min.(5,4) Max.(14,3); HGB : Vst.(135) Výst.(107) Min.(103) Max.(128); Kreat : Vst.(95) Výst.(84) Min.(61) Max.(71); Bi-cel : Vst.(18) Výst.(9) Min.(7) Max.(60); AMS : Vst.(0,6) Výst.(0,8) Min.(0,3) Max.(1,8); Na : Vst.(140) Výst.(137) Min.(131) Max.(143); K : Vst.(4,5) Výst.(4,8) Min.(3,9) Max.(5,3); Urea : Vst.(5,3) Výst.(3,7) Min.(3,0) Max.(7,4); ALT : Vst.(1,2) Výst.(1,1) Min.(0,4) Max.(1,1); GGT : Vst.(6,3) Výst.(0,6) Min.(0,5) Max.(12,5); Albumin : Vst.(40,2) Výst.(31,5) Min.(27,9) Max.(38,6); PLT : Vst.(321) Výst.(314) Min.(119) Max.(333); INR : Vst.(1,0) Výst.(1,0) Min.(0,9) Max.(1,3); Glukóza : Vst.(6,5) Výst.(7,1) Min.(4,5) Max.(15,6)
 
-Dne: D+16 13:08
+Dne: 28. 2. 2025 13:08
 MUDr. Jitka Králová, Ph.D.     prof. MUDr. Michal Procházka, Ph.D.      MUDr. Monika Kučerová
 zástupce přednosty    ved. lékař    ošetřující lékař</Content>
     </Document>

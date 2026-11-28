@@ -7,9 +7,10 @@ For each anonymized case SYN-xxxx it invents a patient (name, sex and age consis
 the documentation, birth date, rodné číslo, address, phone, health insurer, GP), a date of
 the operation, a department and a team (operator, assistants, anesthesiologist, nurses,
 attending physician, radiologists…) and fills them into the anonymization placeholders of
-the XML ("SYN-0001 [ID]", "[žena, 58 let]", "MUDr.", "[ID]", "[ANON]"). Clinical text,
-relative times D±N and the file names (pseudonyms) stay unchanged, so the parser, the LLM
-pipeline and the case IDs keep working. Structured values for FHIR are written to
+the XML ("SYN-0001 [ID]", "[žena, 58 let]", "MUDr.", "[ID]", "[ANON]") and replaces the
+relative days D±N in document texts by calendar dates. Clinical text, D±N in XML attributes
+and metadata (the parser builds all structured times from them) and the file names
+(pseudonyms) stay unchanged, so the parser, the LLM pipeline and the case IDs keep working. Structured values for FHIR are written to
 dataset_demo/identities.csv and applied by scripts/enrich_demo_fhir.py.
 
 Deterministic: the same seed and input give the same output. See documentation/demo_dataset.md.
@@ -52,6 +53,8 @@ IDENTITY_FIELDS = [
 
 _DOC_RE = re.compile(r'(<Document TypDokumentu="([^"]+)"[^>]*>)(.*?)(</Document>)', re.S)
 _HEADER_RE = re.compile(r"\[(muž|žena), (\d{1,3}) let\]")
+_REL_DAY_RE = re.compile(r"(?<![A-Za-z0-9])D([+-]\d{1,3})(?!\d)(?:([ -])(\d{1,2}:\d{2}))?")
+_CONTENT_RE = re.compile(r"(<Content>)(.*?)(</Content>)", re.S)
 _EMPTY_MUDR = re.compile(r"MUDr\.(?![ \t]*[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽa-záčďéěíňóřšťúůýž])")
 
 
@@ -200,10 +203,22 @@ class CaseIdentity:
                 ope["n"] += 1
             return m.group(1) + body + m.group(4)
 
-        return _DOC_RE.sub(doc, xml)
+        xml = _DOC_RE.sub(doc, xml)
+        # relative days in the document texts -> calendar dates (XML attributes and metadata
+        # stay D±N: the parser and all structured relative times are built from them)
+        return _CONTENT_RE.sub(lambda m: m.group(1) + self.dates_in_text(m.group(2)) + m.group(3), xml)
+
+    def dates_in_text(self, text: str) -> str:
+        def rep(m: re.Match) -> str:
+            d = self.op_day + timedelta(days=int(m.group(1)))
+            out = f"{d.day}. {d.month}. {d.year}"
+            return f"{out} {m.group(3)}" if m.group(3) else out
+        return _REL_DAY_RE.sub(rep, text)
 
 
 LEFTOVER = [r"\[ID\]", r"\[ANON\]", r"\[(?:muž|žena), \d+ let\]", r"SYN-\d{4} ", _EMPTY_MUDR.pattern]
+# relative days must not stay in document texts (checked only inside <Content>)
+LEFTOVER_IN_TEXT = [_REL_DAY_RE.pattern]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -235,8 +250,9 @@ def main(argv: list[str] | None = None) -> int:
         xml = f.read_text(encoding="utf-8")
         ident = CaseIdentity(case_id, xml, names, staff, random.Random(f"{args.seed}:{case_id}"), period)
         new = ident.fill(xml)
-        for pat in LEFTOVER:
-            k = len(re.findall(pat, new))
+        texts = "\n".join(m.group(2) for m in _CONTENT_RE.finditer(new))
+        for pat in LEFTOVER + LEFTOVER_IN_TEXT:
+            k = len(re.findall(pat, texts if pat in LEFTOVER_IN_TEXT else new))
             if k:
                 leftovers[pat] = leftovers.get(pat, 0) + k
         (xml_out / f.name).write_text(new, encoding="utf-8")

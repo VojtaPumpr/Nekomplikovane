@@ -104,3 +104,23 @@ describe("analysis notes", () => {
     expect(w.map((x) => x.message)).toEqual(["d", "b"]);
   });
 });
+
+describe("real dates instead of D±N", () => {
+  it("formats days and relative times from the operation date", async () => {
+    const { dayDate, dayText, relativeText } = await import("@/core/domain/days");
+    expect(dayDate(0, "2025-03-12")).toBe("12. 3. 2025");
+    expect(dayDate(20, "2025-03-12")).toBe("1. 4. 2025");
+    expect(dayDate(-3, "2025-01-02")).toBe("30. 12. 2024");
+    expect(dayText(5, null)).toBe("D+5"); // fallback without op date
+    expect(relativeText("D+5 05:43", "2025-03-12")).toBe("17. 3. 2025 05:43");
+    expect(relativeText("D-2 8:05:00", "2025-03-12")).toBe("10. 3. 2025 08:05");
+    expect(relativeText("D+5 05:43", undefined)).toBe("D+5 05:43");
+    expect(relativeText("neznámé", "2025-03-12")).toBe("neznámé");
+  });
+  it("timeline gap label uses dates", () => {
+    const days = Array.from({ length: 14 }, (_, i) => day(i - 1, i === 1 ? { is_operation: true } : {}));
+    const rows = buildTimelineRows(days, new Set(), "2025-03-12");
+    const gap = rows.find((r) => r.kind === "gap");
+    expect(gap && gap.kind === "gap" && gap.label).toMatch(/\(\d+\. 3\. 2025 až \d+\. 3\. 2025\)/);
+  });
+});

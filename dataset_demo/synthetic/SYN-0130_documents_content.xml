@@ -55,7 +55,7 @@
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Zápis z multioborové komise D-17
+      <Content>Zápis z multioborové komise 7. 4. 2025
 Pacient 63 let, adenoCa hlavy pankreatu. 
 CT: ložisko 42 mm, bez kontaktu s VMS/VP, lymfatické uzliny nezvětšeny.
 CA 19-9: 507 kU/l
@@ -90,7 +90,7 @@ Přítomni: chirurgie MUDr. Jitka Králová, Ph.D., onkologie MUDr. Marek Odehna
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D-1 09:26
+      <Content>Počátek vyšetření: 23. 4. 2025 09:26
 Pacient s adenoCa hlavy pankreatu přichází plánovaně k pylorus šetřící pankreatoduodenektomie.
 Dle CT resekabilní nález.
 OA: Hyperlipoproteinémie
@@ -171,7 +171,7 @@ MUDr. Monika Kučerová</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D-1 11:59
+      <Content>Počátek vyšetření: 23. 4. 2025 11:59
 Předoperační anesteziologické vyšetření před plánovanou pylorus šetřící pankreatoduodenektomie.
 OA: Hyperlipoproteinémie
 FA: Rosuvastatin 10 mg 0-0-1
@@ -320,7 +320,7 @@ Výkony a léčiva:
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+0
+      <Content>EPIKRÍZA: 24. 4. 2025
 Zákl. dg:C250  ZN - hlava slinivky břišní [caput pancreatis]
 
 Dg. souhrn:
@@ -331,7 +331,7 @@ St.p. hysterektomii
 Epikríza:
 Přivezen z COS po pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu, peroperačně bez komplikací, krevní ztráta 400 ml. Vzbuzen, spontánně ventiluje, oběhově stabilní, z drénů minimální odpady, NGS in situ, diuréza přiměřená.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu. Pobyt: JIP. Plán: Analgezie epidurálním katetrem, LMWH, preventivní dávka somatostatinu.</Content>
+EPIKRÍZA: 24. 4. 2025 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu. Pobyt: JIP. Plán: Analgezie epidurálním katetrem, LMWH, preventivní dávka somatostatinu.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+1 06:47:00" DateEnd="D+1 06:47:00">
       <Metadata>
@@ -340,7 +340,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pank
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+1
+      <Content>EPIKRÍZA: 25. 4. 2025
 Zákl. dg:C250  ZN - hlava slinivky břišní [caput pancreatis]
 
 Dg. souhrn:
@@ -352,7 +352,7 @@ Epikríza:
 Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabilní, dýchání bazálně oslabené, břicho měkké, klidné, rána klidná.
 BT 2661/2930, diuréza 1913 ml, z drénů 149 a 85 ml serózní sekrece, z NGS 273 ml.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu. Pobyt: JIP. Plán: zahájení EV cestou NJS 10 ml/h, vertikalizace, dechová RHB.</Content>
+EPIKRÍZA: 24. 4. 2025 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu. Pobyt: JIP. Plán: zahájení EV cestou NJS 10 ml/h, vertikalizace, dechová RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+2 07:38:00" DateEnd="D+2 07:38:00">
       <Metadata>
@@ -361,7 +361,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pank
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+2
+      <Content>EPIKRÍZA: 26. 4. 2025
 Zákl. dg:C250  ZN - hlava slinivky břišní [caput pancreatis]
 
 Dg. souhrn:
@@ -375,7 +375,7 @@ BT 1826/1665, diuréza 2103 ml, z drénů 25 a 91 ml serózní sekrece, z NGS 26
 Od noci nauzea, 2x zvracel, opětovně zavedena NGS, odvedeno 250 ml stagnační sekrece, antiemetika (Degan, Torecan).
 Peroperačně podána 1 TU erymasy, nyní Hb stabilní.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu. Pobyt: JIP. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 24. 4. 2025 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu. Pobyt: JIP. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+3 05:41:00" DateEnd="D+3 05:41:00">
       <Metadata>
@@ -384,7 +384,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pank
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+3
+      <Content>EPIKRÍZA: 27. 4. 2025
 Zákl. dg:C250  ZN - hlava slinivky břišní [caput pancreatis]
 
 Dg. souhrn:
@@ -397,7 +397,7 @@ Subj. udává bolesti břicha. Obj.: subfebrilní, oběhově stabilní, dýchán
 BT 2360/2763, diuréza 1165 ml, z drénů 124 a 101 ml serózní sekrece.
 Z NGS klesající odpady (80 ml), nauzea ustupuje, antiemetika dle potřeby.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu. Pobyt: standardní oddělení. Plán: překlad na standardní oddělení.</Content>
+EPIKRÍZA: 24. 4. 2025 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu. Pobyt: standardní oddělení. Plán: překlad na standardní oddělení.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+4 07:28:00" DateEnd="D+4 07:28:00">
       <Metadata>
@@ -406,7 +406,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pank
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+4
+      <Content>EPIKRÍZA: 28. 4. 2025
 Zákl. dg:C250  ZN - hlava slinivky břišní [caput pancreatis]
 
 Dg. souhrn:
@@ -419,7 +419,7 @@ Subj. udává bolesti břicha. Obj.: afebrilní, oběhově stabilní, dýchání
 BT 2029/2348, diuréza 1809 ml, z drénů 148 a 97 ml serózní sekrece.
 Z NGS klesající odpady (150 ml), nauzea ustupuje, antiemetika dle potřeby.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
+EPIKRÍZA: 24. 4. 2025 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+5 07:04:00" DateEnd="D+5 07:04:00">
       <Metadata>
@@ -428,7 +428,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pank
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+5
+      <Content>EPIKRÍZA: 29. 4. 2025
 Zákl. dg:C250  ZN - hlava slinivky břišní [caput pancreatis]
 
 Dg. souhrn:
@@ -442,7 +442,7 @@ BT 3514/2834, diuréza 1794 ml.
 Lab.: CRP 32, leu 12,3, Hb 102, vnitřní prostředí kompenzované.
 NGS extrahována, toleruje čaj a tekutou stravu.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu. Pobyt: standardní oddělení. Plán: extrakce drénů.</Content>
+EPIKRÍZA: 24. 4. 2025 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu. Pobyt: standardní oddělení. Plán: extrakce drénů.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+6 07:08:00" DateEnd="D+6 07:08:00">
       <Metadata>
@@ -451,7 +451,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pank
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+6
+      <Content>EPIKRÍZA: 30. 4. 2025
 Zákl. dg:C250  ZN - hlava slinivky břišní [caput pancreatis]
 
 Dg. souhrn:
@@ -464,7 +464,7 @@ Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, 
 BT 2543/2535, diuréza 1899 ml.
 Diuréza nižší, po doplnění tekutin upravena.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu. Pobyt: standardní oddělení. Plán: kašovitá dieta, kontrola glykemií.</Content>
+EPIKRÍZA: 24. 4. 2025 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu. Pobyt: standardní oddělení. Plán: kašovitá dieta, kontrola glykemií.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+7 07:00:00" DateEnd="D+7 07:00:00">
       <Metadata>
@@ -473,7 +473,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pank
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+7
+      <Content>EPIKRÍZA: 1. 5. 2025
 Zákl. dg:C250  ZN - hlava slinivky břišní [caput pancreatis]
 
 Dg. souhrn:
@@ -486,7 +486,7 @@ Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, 
 BT 3041/1896, diuréza 1534 ml.
 Lab.: CRP 23, leu 10,3, Hb 104, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 24. 4. 2025 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="RIS.Zadanka" Reason="date in window" DateStart="D+7 18:19:00" DateEnd="D+7 18:19:00">
       <Metadata>
@@ -537,7 +537,7 @@ MUDr. Václav Kunc</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+8
+      <Content>EPIKRÍZA: 2. 5. 2025
 Zákl. dg:C250  ZN - hlava slinivky břišní [caput pancreatis]
 
 Dg. souhrn:
@@ -550,7 +550,7 @@ Subj. bez obtíží. Obj.: afebrilní, oběhově stabilní, dýchání bazálně
 BT 3010/1080, diuréza 1495 ml.
 Lab.: CRP 20, leu 12,9, Hb 112, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 24. 4. 2025 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+9 05:47:00" DateEnd="D+9 05:47:00">
       <Metadata>
@@ -559,7 +559,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pank
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+9
+      <Content>EPIKRÍZA: 3. 5. 2025
 Zákl. dg:C250  ZN - hlava slinivky břišní [caput pancreatis]
 
 Dg. souhrn:
@@ -573,7 +573,7 @@ BT 2177/1985, diuréza 1425 ml.
 Lab.: CRP 70, leu 9,3, Hb 129, vnitřní prostředí kompenzované.
 Bez známek krvácení, drény serózní.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 24. 4. 2025 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+10 06:04:00" DateEnd="D+10 06:04:00">
       <Metadata>
@@ -582,7 +582,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pank
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+10
+      <Content>EPIKRÍZA: 4. 5. 2025
 Zákl. dg:C250  ZN - hlava slinivky břišní [caput pancreatis]
 
 Dg. souhrn:
@@ -595,7 +595,7 @@ Subj. bez obtíží. Obj.: afebrilní, oběhově stabilní, dýchání bazálně
 BT 3173/1718, diuréza 1609 ml.
 Lab.: CRP 31, leu 10,1, Hb 119, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 24. 4. 2025 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="RCP.Hlavicka" Reason="date in window" DateStart="D+11 07:09:00" DateEnd="D+11 07:09:00">
       <Metadata>
@@ -661,7 +661,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro adenoCa hlavy pank
 
 Pacient:  KRÁL Dušan, RČ 620410/7910, 63 let  Zdr.poj.: 213 (RBP)
 bytem:   [ADRESA]
-hospitalizován od: D-1  do: D+11
+hospitalizován od: 23. 4. 2025  do: 5. 5. 2025
 
 Operační výkon: ANO
 
@@ -669,14 +669,14 @@ DG: C250 adenoCa hlavy pankreatu
                   Hyperlipoproteinémie
 
 PRŮBĚH HOSPITALIZACE:
- Pacient přijat plánovaně k operačnímu řešení. Dne D+0 provedena pylorus šetřící pankreatoduodenektomie, peroperačně bez komplikací. V pooperačním průběhu: D+2 nauzea a zvracení, opakované zavedení NGS, antiemetika. Následně stav stabilizován, rána se hojí, dieta tolerována, mobilní.
+ Pacient přijat plánovaně k operačnímu řešení. Dne 24. 4. 2025 provedena pylorus šetřící pankreatoduodenektomie, peroperačně bez komplikací. V pooperačním průběhu: 26. 4. 2025 nauzea a zvracení, opakované zavedení NGS, antiemetika. Následně stav stabilizován, rána se hojí, dieta tolerována, mobilní.
 
 OPERACE:
-  Datum: D+0
+  Datum: 24. 4. 2025
   Název: Pancreatoduodenectomia - pylorus preserving
 
 DOPORUČENÍ DALŠÍ PÉČE:
-Kontrola u praktického lékaře do 3 dnů. Chirurgická kontrola v ambulanci D+24, kdy výsledek histologie a onkologické konzilium.
+Kontrola u praktického lékaře do 3 dnů. Chirurgická kontrola v ambulanci 18. 5. 2025, kdy výsledek histologie a onkologické konzilium.
 Medikace: LMWH profylaxe do 28 dnů od operace, Kreon k jídlu, PPI.
 Dieta: šetřící, častěji menší porce
 Rehabilitace: plně
@@ -701,7 +701,7 @@ VYŠETŘENÍ:
 VÝSLEDKY BIOCHEMIE/HEMATOLOGIE:
 CRP : Vst.(6) Výst.(41) Min.(4) Max.(149); Leu : Vst.(5,9) Výst.(9,0) Min.(6,6) Max.(14,2); HGB : Vst.(118) Výst.(100) Min.(95) Max.(143); Kreat : Vst.(70) Výst.(100) Min.(62) Max.(82); Bi-cel : Vst.(8) Výst.(12) Min.(8) Max.(26); AMS : Vst.(0,6) Výst.(1,0) Min.(0,4) Max.(1,1); Na : Vst.(139) Výst.(145) Min.(130) Max.(142); K : Vst.(3,8) Výst.(4,8) Min.(3,5) Max.(4,6); Urea : Vst.(5,7) Výst.(6,3) Min.(4,0) Max.(8,6); ALT : Vst.(1,4) Výst.(0,7) Min.(0,2) Max.(2,3); GGT : Vst.(7,4) Výst.(2,9) Min.(0,7) Max.(7,9); Albumin : Vst.(43,0) Výst.(32,7) Min.(28,0) Max.(41,9); PLT : Vst.(327) Výst.(318) Min.(148) Max.(380); INR : Vst.(1,0) Výst.(1,2) Min.(1,0) Max.(1,4); Glukóza : Vst.(7,1) Výst.(5,2) Min.(5,3) Max.(9,4)
 
-Dne: D+11 9:06
+Dne: 5. 5. 2025 9:06
 MUDr. Jitka Králová, Ph.D.     prof. MUDr. Michal Procházka, Ph.D.      MUDr. Monika Kučerová
 zástupce přednosty    ved. lékař    ošetřující lékař</Content>
     </Document>
@@ -713,8 +713,8 @@ zástupce přednosty    ved. lékař    ošetřující lékař</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D+24 08:38
-Kontrola po pylorus šetřící pankreatoduodenektomie D+0.
+      <Content>Počátek vyšetření: 18. 5. 2025 08:38
+Kontrola po pylorus šetřící pankreatoduodenektomie 24. 4. 2025.
 subj.: cítí se dobře
 obj.: břicho klidné, rána hojí se, spodina čistá.
 Histologie: adenokarcinom pT3 pN2, R1.

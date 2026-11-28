@@ -82,7 +82,7 @@
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Zápis z multioborové komise D-25
+      <Content>Zápis z multioborové komise 24. 6. 2024
 Pacientka 69 let, chronická pankreatitida s pseudotumorem hlavy. Pro obstrukční ikterus zaveden biliární stent (ERCP), ikterus regreduje. 
 CT: ložisko 15 mm, bez vzdálených metastáz, lymfatické uzliny nezvětšeny.
 CA 19-9: 40 kU/l
@@ -126,7 +126,7 @@ Přítomni: chirurgie MUDr. Luboš Skála, onkologie MUDr. Michal Blažek, radio
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D-4 09:17
+      <Content>Počátek vyšetření: 15. 7. 2024 09:17
 Pacientka s chronická pankreatitida s pseudotumorem hlavy přichází plánovaně k pylorus šetřící pankreatoduodenektomie.
 Biliární stent in situ, ikterus regredoval. Dle CT resekabilní nález.
 OA: St.p. COVID-19 bez nutnosti hospitalizace
@@ -208,7 +208,7 @@ MUDr. Libuše Fialová</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D-4 13:28
+      <Content>Počátek vyšetření: 15. 7. 2024 13:28
 Předoperační anesteziologické vyšetření před plánovanou pylorus šetřící pankreatoduodenektomie.
 OA: St.p. COVID-19 bez nutnosti hospitalizace
 FA: 0
@@ -270,7 +270,7 @@ MUDr. Dagmar Ševčíková</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+0
+      <Content>EPIKRÍZA: 19. 7. 2024
 Zákl. dg:K861  Jiná chronická pankreatitida
 
 Dg. souhrn:
@@ -280,7 +280,7 @@ St.p. strumektomii
 Epikríza:
 Přivezena z COS po pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy, peroperačně bez komplikací, krevní ztráta 900 ml. Vzbuzena, spontánně ventiluje, oběhově stabilní, z drénů minimální odpady, NGS in situ, diuréza přiměřená.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: JIP. Plán: Analgezie epidurálním katetrem, LMWH, preventivní dávka somatostatinu.</Content>
+EPIKRÍZA: 19. 7. 2024 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: JIP. Plán: Analgezie epidurálním katetrem, LMWH, preventivní dávka somatostatinu.</Content>
     </Document>
     <Document TypDokumentu="OPE.Protokol" Reason="child of hospitalisation" DateStart="D+0 06:15:00" DateEnd="D+0 11:35:00">
       <Metadata>
@@ -376,7 +376,7 @@ Výkony a léčiva:
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+1
+      <Content>EPIKRÍZA: 20. 7. 2024
 Zákl. dg:K861  Jiná chronická pankreatitida
 
 Dg. souhrn:
@@ -388,7 +388,7 @@ Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabiln�
 BT 2831/2755, diuréza 1858 ml, z drénů 72 a 115 ml serózní sekrece, z NGS 188 ml.
 Lab.: CRP 60, leu 9,5, Hb 104, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: JIP. Plán: zahájení EV cestou NJS 10 ml/h, vertikalizace, dechová RHB.</Content>
+EPIKRÍZA: 19. 7. 2024 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: JIP. Plán: zahájení EV cestou NJS 10 ml/h, vertikalizace, dechová RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+2 06:04:00" DateEnd="D+2 06:04:00">
       <Metadata>
@@ -397,7 +397,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+2
+      <Content>EPIKRÍZA: 21. 7. 2024
 Zákl. dg:K861  Jiná chronická pankreatitida
 
 Dg. souhrn:
@@ -408,7 +408,7 @@ Epikríza:
 Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabilní, dýchání bazálně oslabené, břicho měkké, klidné, peristaltika přítomna, rána klidná.
 BT 1918/2917, diuréza 2288 ml, z drénů 87 a 12 ml serózní sekrece.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: JIP. Plán: extrakce NGS, čaj po lžičkách.</Content>
+EPIKRÍZA: 19. 7. 2024 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: JIP. Plán: extrakce NGS, čaj po lžičkách.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+3 05:16:00" DateEnd="D+3 05:16:00">
       <Metadata>
@@ -417,7 +417,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+3
+      <Content>EPIKRÍZA: 22. 7. 2024
 Zákl. dg:K861  Jiná chronická pankreatitida
 
 Dg. souhrn:
@@ -430,7 +430,7 @@ BT 2306/2353, diuréza 2170 ml, z drénů 66 a 74 ml serózní sekrece, amyláza
 Lab.: CRP 88, leu 9,8, Hb 105, vnitřní prostředí kompenzované.
 Doplňková PN (SmofKabiven) do plného zatížení enterální výživou.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: standardní oddělení. Plán: překlad na standardní oddělení.</Content>
+EPIKRÍZA: 19. 7. 2024 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: standardní oddělení. Plán: překlad na standardní oddělení.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+4 07:12:00" DateEnd="D+4 07:12:00">
       <Metadata>
@@ -439,7 +439,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+4
+      <Content>EPIKRÍZA: 23. 7. 2024
 Zákl. dg:K861  Jiná chronická pankreatitida
 
 Dg. souhrn:
@@ -450,7 +450,7 @@ Epikríza:
 Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání čisté bilat., břicho mírně meteoristické, peristaltika přítomna, rána hojí se.
 BT 3512/1643, diuréza 2021 ml.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: standardní oddělení. Plán: extrakce drénů; pasáž GIT obnovena, tekutá dieta, extrakce epidurálního katetru.</Content>
+EPIKRÍZA: 19. 7. 2024 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: standardní oddělení. Plán: extrakce drénů; pasáž GIT obnovena, tekutá dieta, extrakce epidurálního katetru.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+5 07:17:00" DateEnd="D+5 07:17:00">
       <Metadata>
@@ -459,7 +459,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+5
+      <Content>EPIKRÍZA: 24. 7. 2024
 Zákl. dg:K861  Jiná chronická pankreatitida
 
 Dg. souhrn:
@@ -470,7 +470,7 @@ Epikríza:
 Subj. bez obtíží. Obj.: afebrilní, oběhově stabilní, dýchání sklípkové čisté, břicho měkké, citlivé v okolí rány, peristaltika přítomna, rána bez sekrece.
 BT 2699/2403, diuréza 1980 ml.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 19. 7. 2024 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+6 06:02:00" DateEnd="D+6 06:02:00">
       <Metadata>
@@ -479,7 +479,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+6
+      <Content>EPIKRÍZA: 25. 7. 2024
 Zákl. dg:K861  Jiná chronická pankreatitida
 
 Dg. souhrn:
@@ -491,7 +491,7 @@ Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, 
 BT 2343/1318, diuréza 2285 ml.
 Lab.: CRP 80, leu 8,8, Hb 112, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: standardní oddělení. Plán: kašovitá dieta, kontrola glykemií.</Content>
+EPIKRÍZA: 19. 7. 2024 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: standardní oddělení. Plán: kašovitá dieta, kontrola glykemií.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+7 06:08:00" DateEnd="D+7 06:08:00">
       <Metadata>
@@ -500,7 +500,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+7
+      <Content>EPIKRÍZA: 26. 7. 2024
 Zákl. dg:K861  Jiná chronická pankreatitida
 
 Dg. souhrn:
@@ -511,7 +511,7 @@ Epikríza:
 Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání sklípkové čisté, břicho měkké, citlivé v okolí rány, peristaltika přítomna, rána hojí se.
 BT 1805/927, diuréza 1535 ml.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 19. 7. 2024 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+8 07:23:00" DateEnd="D+8 07:23:00">
       <Metadata>
@@ -520,7 +520,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+8
+      <Content>EPIKRÍZA: 27. 7. 2024
 Zákl. dg:K861  Jiná chronická pankreatitida
 
 Dg. souhrn:
@@ -532,7 +532,7 @@ Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabiln�
 BT 2907/985, diuréza 1937 ml.
 Kontrola rány: klidná, bez prosaku, bez známek infekce.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 19. 7. 2024 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+9 05:33:00" DateEnd="D+9 05:33:00">
       <Metadata>
@@ -541,7 +541,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+9
+      <Content>EPIKRÍZA: 28. 7. 2024
 Zákl. dg:K861  Jiná chronická pankreatitida
 
 Dg. souhrn:
@@ -553,7 +553,7 @@ Subj. bez obtíží. Obj.: afebrilní, oběhově stabilní, dýchání bazálně
 BT 2969/2018, diuréza 2198 ml.
 Diuréza nižší, po doplnění tekutin upravena.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 19. 7. 2024 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+10 05:30:00" DateEnd="D+10 05:30:00">
       <Metadata>
@@ -562,7 +562,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+10
+      <Content>EPIKRÍZA: 29. 7. 2024
 Zákl. dg:K861  Jiná chronická pankreatitida
 
 Dg. souhrn:
@@ -573,7 +573,7 @@ Epikríza:
 Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabilní, dýchání sklípkové čisté, břicho mírně meteoristické, peristaltika přítomna, rána klidná.
 BT 2501/1633, diuréza 1364 ml.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 19. 7. 2024 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+11 05:44:00" DateEnd="D+11 05:44:00">
       <Metadata>
@@ -582,7 +582,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+11
+      <Content>EPIKRÍZA: 30. 7. 2024
 Zákl. dg:K861  Jiná chronická pankreatitida
 
 Dg. souhrn:
@@ -593,7 +593,7 @@ Epikríza:
 Subj. bez obtíží. Obj.: afebrilní, oběhově stabilní, dýchání bazálně oslabené, břicho měkké, klidné, peristaltika přítomna, rána hojí se.
 BT 3199/1221, diuréza 2286 ml.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 19. 7. 2024 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+12 05:14:00" DateEnd="D+12 05:14:00">
       <Metadata>
@@ -602,7 +602,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+12
+      <Content>EPIKRÍZA: 31. 7. 2024
 Zákl. dg:K861  Jiná chronická pankreatitida
 
 Dg. souhrn:
@@ -614,7 +614,7 @@ Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabiln�
 BT 3544/2824, diuréza 1110 ml.
 Lab.: CRP 25, leu 8,3, Hb 113, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 19. 7. 2024 pylorus šetřící pankreatoduodenektomie pro chronická pankreatitida s pseudotumorem hlavy. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="RCP.Hlavicka" Reason="date in window" DateStart="D+13 07:49:00" DateEnd="D+13 07:49:00">
       <Metadata>
@@ -680,7 +680,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro chronická pankrea
 
 Pacient:  KOLÁŘOVÁ Dagmar, RČ 555609/6722, 69 let  Zdr.poj.: 207 (OZP)
 bytem:   [ADRESA]
-hospitalizován od: D-4  do: D+13
+hospitalizován od: 15. 7. 2024  do: 1. 8. 2024
 
 Operační výkon: ANO
 
@@ -688,14 +688,14 @@ DG: K861 chronická pankreatitida s pseudotumorem hlavy
                   St.p. COVID-19 bez nutnosti hospitalizace
 
 PRŮBĚH HOSPITALIZACE:
- Pacientka přijata plánovaně k operačnímu řešení. Dne D+0 provedena pylorus šetřící pankreatoduodenektomie, peroperačně bez komplikací. Pooperační průběh nekomplikovaný. Pasáž GIT obnovena 4. pooperační den, drény extrahovány, rána klidná, zatížena dietou s uspokojivou tolerancí, plně mobilní.
+ Pacientka přijata plánovaně k operačnímu řešení. Dne 19. 7. 2024 provedena pylorus šetřící pankreatoduodenektomie, peroperačně bez komplikací. Pooperační průběh nekomplikovaný. Pasáž GIT obnovena 4. pooperační den, drény extrahovány, rána klidná, zatížena dietou s uspokojivou tolerancí, plně mobilní.
 
 OPERACE:
-  Datum: D+0
+  Datum: 19. 7. 2024
   Název: Pancreatoduodenectomia - pylorus preserving
 
 DOPORUČENÍ DALŠÍ PÉČE:
-Kontrola u praktického lékaře do 3 dnů. Chirurgická kontrola v ambulanci D+24.
+Kontrola u praktického lékaře do 3 dnů. Chirurgická kontrola v ambulanci 12. 8. 2024.
 Medikace: LMWH profylaxe do 28 dnů od operace, Kreon k jídlu, PPI.
 Dieta: šetřící, častěji menší porce
 Rehabilitace: plně
@@ -720,7 +720,7 @@ VYŠETŘENÍ:
 VÝSLEDKY BIOCHEMIE/HEMATOLOGIE:
 CRP : Vst.(11) Výst.(17) Min.(8) Max.(166); Leu : Vst.(7,5) Výst.(7,9) Min.(5,8) Max.(14,9); HGB : Vst.(139) Výst.(124) Min.(114) Max.(125); Kreat : Vst.(80) Výst.(62) Min.(64) Max.(72); Bi-cel : Vst.(23) Výst.(7) Min.(7) Max.(37); AMS : Vst.(0,8) Výst.(0,7) Min.(0,3) Max.(3,2); Na : Vst.(136) Výst.(138) Min.(135) Max.(144); K : Vst.(4,0) Výst.(4,6) Min.(3,8) Max.(4,9); Urea : Vst.(4,9) Výst.(6,2) Min.(3,4) Max.(8,3); ALT : Vst.(0,7) Výst.(0,2) Min.(0,3) Max.(2,0); GGT : Vst.(3,9) Výst.(2,0) Min.(1,0) Max.(6,1); Albumin : Vst.(39,2) Výst.(29,9) Min.(27,4) Max.(38,3); PLT : Vst.(248) Výst.(296) Min.(129) Max.(504); INR : Vst.(1,0) Výst.(1,1) Min.(0,9) Max.(1,4); Glukóza : Vst.(8,6) Výst.(8,3) Min.(4,2) Max.(14,4)
 
-Dne: D+13 11:50
+Dne: 1. 8. 2024 11:50
 MUDr. Jitka Králová, Ph.D.     prof. MUDr. Michal Procházka, Ph.D.      MUDr. Libuše Fialová
 zástupce přednosty    ved. lékař    ošetřující lékař</Content>
     </Document>
@@ -732,8 +732,8 @@ zástupce přednosty    ved. lékař    ošetřující lékař</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D+27 08:22
-Kontrola po pylorus šetřící pankreatoduodenektomie D+0.
+      <Content>Počátek vyšetření: 15. 8. 2024 08:22
+Kontrola po pylorus šetřící pankreatoduodenektomie 19. 7. 2024.
 subj.: bez obtíží
 obj.: břicho klidné, rána zhojená, stehy extrahovány.
 Histologie benigní.

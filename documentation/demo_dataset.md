@@ -4,7 +4,7 @@ Pro ukázky aplikace potřebujeme pacienty, kteří vypadají jako skuteční �
 číslem, adresou, skutečnými daty operací, odděleními a jmény lékařů. Původní dataset
 (`dataset/synthetic/`, 500 případů `SYN-xxxx`) je anonymizovaný: místo jmen má `SYN-0001 [ID]`,
 `MUDr.` bez jména, `[ID]`, `[ANON]`, věk a pohlaví jen jako `[žena, 58 let]` a časy relativně
-`D±N`.
+`D±N` (dny od operace).
 
 `dataset_demo/` je **kopie těchto 500 případů, do které jsou doplněné SMYŠLENÉ osobní údaje**.
 Nejde o odanonymizaci – skutečné osoby za daty neexistují a nedají se zjistit. Všechna jména,
@@ -47,7 +47,7 @@ Skript `scripts/make_demo_dataset.py` (identity a jmenné seznamy v `scripts/dem
 | Údaj | Jak | Kde se objeví |
 |---|---|---|
 | Jméno a příjmení pacienta | náhodně z běžných českých jmen, **pohlaví podle dokumentace** (`[žena, 58 let]`), jména unikátní | hlavička operačního protokolu („SVOBODOVÁ Vlasta“), hlavička epikríz, FHIR `Patient.name` |
-| Datum operace (D+0) | náhodný pracovní den **2022-01-01 – 2025-12-31** | všechna absolutní data ve FHIR (posun z kotvy parseru 2020-01-06) |
+| Datum operace (D+0) | náhodný pracovní den **2022-01-01 – 2025-12-31** | všechna absolutní data ve FHIR (posun z kotvy parseru 2020-01-06); **v textech dokumentů místo `D±N` skutečná data** („EPIKRÍZA: 12. 9. 2023“, „Dne 2. 10. 2023 … exitus“) |
 | Datum narození | aby věk v den operace **přesně odpovídal** věku z dokumentace | FHIR `Patient.birthDate` |
 | Rodné číslo | z data narození, ženy měsíc + 50, od 1954 desetimístné s platným kontrolním součtem (dělitelné 11), před 1954 devítimístné | hlavičky dokumentů, atribut `rc` v XML, FHIR `Patient.identifier` |
 | Adresa, telefon | obce Jihomoravského kraje a Vysočiny s PSČ, obecné názvy ulic; `+420 6xx/7xx …` | FHIR `Patient.address`, `Patient.telecom` |
@@ -65,9 +65,11 @@ pacientů v `dataset_demo/identities.csv` (oddělovač `;`, UTF-8).
 
 ## Co se nemění
 
-- **Klinický text** – mění se jen řádky se zástupnými hodnotami (test to hlídá řádek po řádku).
-- **Relativní časy `D±N`** v textu i atributech XML – parser, LLM modul, časová osa a statistiky
-  s nimi počítají. Absolutní data jsou jen ve FHIR.
+- **Klinický text** – mění se jen řádky se zástupnými hodnotami a s daty (test to hlídá řádek po řádku).
+- **Relativní časy `D±N` v atributech a metadatech XML** (`DateStart`, `DTPrijeti`, …) – parser
+  z nich staví všechny strukturované časy (relativní den zůstává v extension
+  `source-relative-datetime`, absolutní čas ve FHIR poli). V **textech** dokumentů jsou `D±N`
+  nahrazené skutečnými daty.
 - **Názvy souborů a ID případů** (`SYN-xxxx`) – zůstávají ID případu (`Encounter.identifier`),
   takže fungují fixtures analýz, splity a labely.
 - **`dataset/`** se nemění (AGENTS.md pravidlo 5); skript odmítne zapisovat do `dataset/`.
@@ -106,10 +108,33 @@ curl -s -u SuperUser:SYS "http://localhost:52773/fhir/r4/Patient?_summary=count"
 V aplikaci: `lekar` vidí pacienty se jmény, rodnými čísly a daty narození; `vedeni` vidí ve
 Statistikách tři oddělení a roky 2022–2025.
 
+## Skutečná data místo D±N v aplikacích
+
+Interně se všechny časy dál počítají relativně k operaci (den 0) – časová osa, komplikace,
+LLM modul i statistiky. Pro zobrazení posílá API **datum operace** (`op_date`, ISO datum dne
+D+0, = datum příjmu − den příjmu) v `GET /patients/{id}/encounters`, `GET /encounters/{id}/timeline`
+a `GET /encounters/{id}/medication`:
+
+- **Webová aplikace:** `frontend/src/core/domain/days.ts` (`dayDate`, `dayText`, `relativeText`) a
+  `frontend/src/hooks/dates.tsx` (`DayFormatProvider` v `EncounterSection` a `MedicationPage`,
+  `useDayFormat()` v komponentách). Den komplikace, časová osa, sbalené úseky („… 5 dní bez
+  komplikací (14. 3. 2025 až 18. 3. 2025)“), časy dokumentů a citací se ukazují jako data;
+  relativní den („D+3 – 3. den po operaci“) je v tooltipu.
+- **Mobilní aplikace:** `packaging/android/app/src/main/assets/www/app.js` – `dayLabel()` a
+  `relText()` berou `op_date` z timeline.
+- Bez `op_date` (starší server) se ukazuje původní `D±N`.
+- Statistiky čtou z textu dny ve tvaru `D+20` i `2. 10. 2023` (`day_of` ve `stats/facts.py`).
+
+U původního anonymního datasetu je D+0 kotva parseru (6. 1. 2020), takže data v aplikaci jsou
+kolem ledna 2020; skutečná data dávají až demo data.
+
 ## Omezení
 
-- **Statistiky podle lékařů** zatím nejsou – data na ně připravená jsou (`Procedure.performer`
-  operatér, `identities.csv`), rozklik v tabulce je potřeba doimplementovat.
+- **Statistiky podle lékařů:** operatér je ve FHIR `Procedure.performer`; ve Statistikách jde
+  oddělení rozkliknout na operatéry, případně přepnout „Podle lékaře“
+  (`documentation/statistiky_vedeni.md`).
+- **Fixtures analýz** (`backend/tests/fixtures/llm*`) jsou psané pro anonymní texty s `D±N`;
+  nad demo daty je nepoužívejte – analýzy spusťte skutečným LLM.
 - Časové pásmo: posunutá data mají offset kotvy (`+01:00`) i v letním čase. Pro zobrazení data
   je to jedno, hodina může být o hodinu posunutá.
 - Rodná čísla jsou formálně platná (datum + kontrolní součet), takže **mohou náhodně odpovídat

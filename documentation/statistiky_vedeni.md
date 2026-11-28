@@ -54,9 +54,19 @@ ClinicalService.case()  ──►  stats/facts.py: CaseFacts (1 řádek = 1 hosp
    resekci pankreatu.
 3. **Nemocnice celkem**.
 
-Přepínač **„Seskupit podle“**: oddělení (výchozí) / typ výkonu (HPD, LP, TPD, …). Dataset
-hackathonu pochází z jediného pracoviště, takže pohled podle typu výkonu je jediný, kde je
-víc řádků už teď.
+Přepínač **„Seskupit podle“**: oddělení (výchozí) / lékaře / typu výkonu (HPD, LP, TPD, …).
+
+**Rozklik na lékaře:** v pohledu podle oddělení jde každé oddělení rozkliknout (▸) – pod ním se
+zobrazí řádky jeho **operatérů** se stejnými 27 sloupci (standardizace stejným modelem jako
+celá nemocnice, u malých počtů poznámka „malý počet případů“). Operatér = `Procedure.performer`
+s funkcí „operatér“ u primární resekce; případy bez něj jsou v řádku „Operatér neuveden“.
+Pohled „Podle lékaře“ ukazuje všechny operatéry v jedné úrovni. CSV export obsahuje i rozkliknuté
+řádky. Pozor: u jednotlivých lékařů jsou počty malé a výsledky statisticky nespolehlivé –
+KZP výsledkové ukazatele na úrovni jednotlivců nedoporučuje zveřejňovat; jsou jen pro interní
+řízení kvality vedením.
+
+Demo data (`dataset_demo/`, `documentation/demo_dataset.md`) mají tři oddělení a operatéry,
+anonymní dataset hackathonu jedno oddělení bez operatérů.
 
 **Odkud se bere oddělení:** dataset ho neobsahuje (všechny případy jsou z jedné chirurgické
 kliniky). Pořadí zdrojů:
@@ -137,7 +147,7 @@ Rozhodnutí (viz `DECISIONS.md`):
 
 ## 7. API
 
-`GET /api/v1/stats/pancreas-resections?group_by=department|operation&year_from=&year_to=`
+`GET /api/v1/stats/pancreas-resections?group_by=department|operator|operation&year_from=&year_to=`
 (role `management`, `admin`) → `IndicatorTable`:
 
 ```json
@@ -148,7 +158,8 @@ Rozhodnutí (viz `DECISIONS.md`):
   "period": {"year_from": 2020, "year_to": 2020, "available_years": [2020]},
   "columns": [{"key": "cases", "label": "Počet případů", "group": "…"}],
   "reference": {"label": "Referenční hodnoty (ČR, 2022–2024)", "cells": {"cases": {"text": "2334"}}},
-  "rows": [{"label": "Chirurgická klinika", "kind": "group", "cells": {"std_mortality_90": {"text": "…", "value": 0.0, "signal": "orange"}}}],
+  "rows": [{"label": "Chirurgická klinika", "kind": "group", "cells": {"std_mortality_90": {"text": "…", "value": 0.0, "signal": "orange"}},
+            "children": [{"label": "MUDr. Jan Novák", "kind": "subgroup", "cells": {}, "children": []}]}],
   "total": {"label": "Nemocnice celkem", "kind": "total", "cells": {}},
   "notes": ["…"],
   "legend": [{"abbr": "TPD", "text": "Totální pankreatoduodenektomie"}],

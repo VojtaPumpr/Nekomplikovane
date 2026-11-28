@@ -82,7 +82,7 @@
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Zápis z multioborové komise D-28
+      <Content>Zápis z multioborové komise 22. 10. 2024
 Pacientka 60 let, IPMN hlavy pankreatu. 
 CT: ložisko 21 mm, bez kontaktu s VMS/VP, bez ascitu.
 CA 19-9: 10 kU/l
@@ -117,7 +117,7 @@ Přítomni: chirurgie MUDr. Libuše Fialová, onkologie MUDr. Michal Blažek, ra
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D-1 09:13
+      <Content>Počátek vyšetření: 18. 11. 2024 09:13
 Pacientka s IPMN hlavy pankreatu přichází plánovaně k pylorus šetřící pankreatoduodenektomie.
 Dle CT resekabilní nález.
 OA: Arteriální hypertenze, Hyperlipoproteinémie, Dna
@@ -244,7 +244,7 @@ MUDr. Monika Kučerová</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D-1 13:58
+      <Content>Počátek vyšetření: 18. 11. 2024 13:58
 Předoperační anesteziologické vyšetření před plánovanou pylorus šetřící pankreatoduodenektomie.
 OA: Arteriální hypertenze, Hyperlipoproteinémie, Dna
 FA: Tritace 2,5 mg 1-0-0, Atorvastatin 20 mg 0-0-1, Milurit 100 mg 1-0-0
@@ -264,7 +264,7 @@ Premedikace: chron. medikace, večer před výkonem LMWH, ráno bandáže DKK.</
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+0
+      <Content>EPIKRÍZA: 19. 11. 2024
 Zákl. dg:D136  Nezhoubný novotvar - slinivka břišní
 
 Dg. souhrn:
@@ -276,7 +276,7 @@ St.p. hysterektomii
 Epikríza:
 Přivezena z COS po pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu, peroperačně bez komplikací, krevní ztráta 700 ml. Vzbuzena, spontánně ventiluje, oběhově stabilní, z drénů minimální odpady, NGS in situ, diuréza přiměřená.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: JIP. Plán: Analgezie epidurálním katetrem, LMWH, preventivní dávka somatostatinu.</Content>
+EPIKRÍZA: 19. 11. 2024 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: JIP. Plán: Analgezie epidurálním katetrem, LMWH, preventivní dávka somatostatinu.</Content>
     </Document>
     <Document TypDokumentu="OPE.Protokol" Reason="child of hospitalisation" DateStart="D+0 08:45:00" DateEnd="D+0 13:50:00">
       <Metadata>
@@ -372,7 +372,7 @@ Výkony a léčiva:
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+1
+      <Content>EPIKRÍZA: 20. 11. 2024
 Zákl. dg:D136  Nezhoubný novotvar - slinivka břišní
 
 Dg. souhrn:
@@ -385,7 +385,7 @@ Epikríza:
 Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, dýchání bazálně oslabené, břicho měkké, klidné, rána bez sekrece.
 BT 2180/2759, diuréza 1158 ml, z drénů 129 a 30 ml serózní sekrece, z NGS 279 ml.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: zahájení EV cestou NJS 10 ml/h, vertikalizace, dechová RHB; překlad na standardní oddělení.</Content>
+EPIKRÍZA: 19. 11. 2024 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: zahájení EV cestou NJS 10 ml/h, vertikalizace, dechová RHB; překlad na standardní oddělení.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+2 05:08:00" DateEnd="D+2 05:08:00">
       <Metadata>
@@ -394,7 +394,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+2
+      <Content>EPIKRÍZA: 21. 11. 2024
 Zákl. dg:D136  Nezhoubný novotvar - slinivka břišní
 
 Dg. souhrn:
@@ -407,7 +407,7 @@ Epikríza:
 Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání sklípkové čisté, břicho měkké, citlivé v okolí rány, peristaltika přítomna, rána bez sekrece.
 BT 3260/1918, diuréza 1465 ml, z drénů 147 a 16 ml serózní sekrece.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: extrakce NGS, čaj po lžičkách.</Content>
+EPIKRÍZA: 19. 11. 2024 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: extrakce NGS, čaj po lžičkách.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+3 05:52:00" DateEnd="D+3 05:52:00">
       <Metadata>
@@ -416,7 +416,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+3
+      <Content>EPIKRÍZA: 22. 11. 2024
 Zákl. dg:D136  Nezhoubný novotvar - slinivka břišní
 
 Dg. souhrn:
@@ -429,7 +429,7 @@ Epikríza:
 Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání bazálně oslabené, břicho měkké, klidné, peristaltika přítomna, rána hojí se.
 BT 2307/2190, diuréza 1953 ml, z drénů 91 a 64 ml serózní sekrece, amyláza z drénu negativní.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
+EPIKRÍZA: 19. 11. 2024 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+4 05:24:00" DateEnd="D+4 05:24:00">
       <Metadata>
@@ -438,7 +438,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+4
+      <Content>EPIKRÍZA: 23. 11. 2024
 Zákl. dg:D136  Nezhoubný novotvar - slinivka břišní
 
 Dg. souhrn:
@@ -451,7 +451,7 @@ Epikríza:
 Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, dýchání sklípkové čisté, břicho měkké, citlivé v okolí rány, peristaltika přítomna, rána hojí se.
 BT 3545/2040, diuréza 1369 ml.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: extrakce drénů; pasáž GIT obnovena, tekutá dieta, extrakce epidurálního katetru.</Content>
+EPIKRÍZA: 19. 11. 2024 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: extrakce drénů; pasáž GIT obnovena, tekutá dieta, extrakce epidurálního katetru.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+5 05:42:00" DateEnd="D+5 05:42:00">
       <Metadata>
@@ -460,7 +460,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+5
+      <Content>EPIKRÍZA: 24. 11. 2024
 Zákl. dg:D136  Nezhoubný novotvar - slinivka břišní
 
 Dg. souhrn:
@@ -474,7 +474,7 @@ Subj. bez větších změn. Obj.: subfebrilní, oběhově stabilní, dýchání 
 BT 3370/2358, diuréza 1881 ml, z drénů 34 a 15 ml serózní sekrece.
 Večer subfebrilie 38,6 °C, fyzikálně bez nálezu, hemokultury odebrány, antipyretika, RHB dechová.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 19. 11. 2024 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="RIS.Zadanka" Reason="date in window" DateStart="D+5 18:24:00" DateEnd="D+5 18:24:00">
       <Metadata>
@@ -525,7 +525,7 @@ MUDr. Václav Kunc</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+6
+      <Content>EPIKRÍZA: 25. 11. 2024
 Zákl. dg:D136  Nezhoubný novotvar - slinivka břišní
 
 Dg. souhrn:
@@ -539,7 +539,7 @@ Subj. bez větších změn. Obj.: afebrilní, oběhově stabilní, dýchání ba
 BT 3382/2254, diuréza 1586 ml, z drénů 119 a 103 ml serózní sekrece.
 Subfebrilie odeznívají, hemokultury zatím negativní, CRP 185.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 19. 11. 2024 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+7 05:43:00" DateEnd="D+7 05:43:00">
       <Metadata>
@@ -548,7 +548,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+7
+      <Content>EPIKRÍZA: 26. 11. 2024
 Zákl. dg:D136  Nezhoubný novotvar - slinivka břišní
 
 Dg. souhrn:
@@ -562,7 +562,7 @@ Subj. udává bolesti břicha. Obj.: subfebrilní, oběhově stabilní, dýchán
 BT 2185/2823, diuréza 906 ml, z drénů 48 a 31 ml serózní sekrece.
 Subfebrilie odeznívají, hemokultury zatím negativní, CRP 215.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 19. 11. 2024 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+8 06:48:00" DateEnd="D+8 06:48:00">
       <Metadata>
@@ -571,7 +571,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+8
+      <Content>EPIKRÍZA: 27. 11. 2024
 Zákl. dg:D136  Nezhoubný novotvar - slinivka břišní
 
 Dg. souhrn:
@@ -587,7 +587,7 @@ Lab.: CRP 54, leu 9,6, Hb 117, vnitřní prostředí kompenzované.
 Afebrilní, hemokultury negativní.
 Pacienta udává nauzeu, bez zvracení, bez nutnosti terapie.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 19. 11. 2024 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+9 05:14:00" DateEnd="D+9 05:14:00">
       <Metadata>
@@ -596,7 +596,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+9
+      <Content>EPIKRÍZA: 28. 11. 2024
 Zákl. dg:D136  Nezhoubný novotvar - slinivka břišní
 
 Dg. souhrn:
@@ -609,7 +609,7 @@ Epikríza:
 Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání sklípkové čisté, břicho měkké, klidné, peristaltika přítomna, rána bez sekrece.
 BT 2806/1429, diuréza 1186 ml.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 19. 11. 2024 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+10 07:35:00" DateEnd="D+10 07:35:00">
       <Metadata>
@@ -618,7 +618,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+10
+      <Content>EPIKRÍZA: 29. 11. 2024
 Zákl. dg:D136  Nezhoubný novotvar - slinivka břišní
 
 Dg. souhrn:
@@ -632,7 +632,7 @@ Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabiln�
 BT 3126/2948, diuréza 1329 ml.
 Lab.: CRP 19, leu 7,7, Hb 102, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 19. 11. 2024 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+11 05:51:00" DateEnd="D+11 05:51:00">
       <Metadata>
@@ -641,7 +641,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+11
+      <Content>EPIKRÍZA: 30. 11. 2024
 Zákl. dg:D136  Nezhoubný novotvar - slinivka břišní
 
 Dg. souhrn:
@@ -655,7 +655,7 @@ Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání skl
 BT 2084/2769, diuréza 1562 ml.
 Lab.: CRP 74, leu 10,7, Hb 98, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 19. 11. 2024 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+12 07:50:00" DateEnd="D+12 07:50:00">
       <Metadata>
@@ -664,7 +664,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+12
+      <Content>EPIKRÍZA: 1. 12. 2024
 Zákl. dg:D136  Nezhoubný novotvar - slinivka břišní
 
 Dg. souhrn:
@@ -678,7 +678,7 @@ Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, 
 BT 2593/1547, diuréza 1252 ml.
 Lab.: CRP 66, leu 8,0, Hb 113, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 19. 11. 2024 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+13 06:24:00" DateEnd="D+13 06:24:00">
       <Metadata>
@@ -687,7 +687,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+13
+      <Content>EPIKRÍZA: 2. 12. 2024
 Zákl. dg:D136  Nezhoubný novotvar - slinivka břišní
 
 Dg. souhrn:
@@ -701,7 +701,7 @@ Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání skl
 BT 3473/2157, diuréza 1649 ml.
 Kontrola rány: klidná, bez prosaku, bez známek infekce.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 19. 11. 2024 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+14 05:28:00" DateEnd="D+14 05:28:00">
       <Metadata>
@@ -710,7 +710,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankrea
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+14
+      <Content>EPIKRÍZA: 3. 12. 2024
 Zákl. dg:D136  Nezhoubný novotvar - slinivka břišní
 
 Dg. souhrn:
@@ -723,7 +723,7 @@ Epikríza:
 Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabilní, dýchání bazálně oslabené, břicho měkké, citlivé v okolí rány, peristaltika přítomna, rána klidná.
 BT 2126/1893, diuréza 2151 ml.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
+EPIKRÍZA: 19. 11. 2024 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankreatu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
     </Document>
     <Document TypDokumentu="RCP.Hlavicka" Reason="date in window" DateStart="D+15 07:56:00" DateEnd="D+15 07:56:00">
       <Metadata>
@@ -775,7 +775,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro IPMN hlavy pankrea
 
 Pacient:  ŠIMKOVÁ Lucie, RČ 645118/4707, 60 let  Zdr.poj.: 205 (ČPZP)
 bytem:   [ADRESA]
-hospitalizován od: D-1  do: D+15
+hospitalizován od: 18. 11. 2024  do: 4. 12. 2024
 
 Operační výkon: ANO
 
@@ -785,14 +785,14 @@ DG: D136 IPMN hlavy pankreatu
                   Dna
 
 PRŮBĚH HOSPITALIZACE:
- Pacientka přijata plánovaně k operačnímu řešení. Dne D+0 provedena pylorus šetřící pankreatoduodenektomie, peroperačně bez komplikací. Pooperační průběh celkově příznivý, D+5 přechodné subfebrilie bez průkazu infekčního fokusu. Následně stav stabilizován, rána se hojí, dieta tolerována, mobilní.
+ Pacientka přijata plánovaně k operačnímu řešení. Dne 19. 11. 2024 provedena pylorus šetřící pankreatoduodenektomie, peroperačně bez komplikací. Pooperační průběh celkově příznivý, 24. 11. 2024 přechodné subfebrilie bez průkazu infekčního fokusu. Následně stav stabilizován, rána se hojí, dieta tolerována, mobilní.
 
 OPERACE:
-  Datum: D+0
+  Datum: 19. 11. 2024
   Název: Pancreatoduodenectomia - pylorus preserving
 
 DOPORUČENÍ DALŠÍ PÉČE:
-Kontrola u praktického lékaře do 3 dnů. Chirurgická kontrola v ambulanci D+28.
+Kontrola u praktického lékaře do 3 dnů. Chirurgická kontrola v ambulanci 17. 12. 2024.
 Medikace: LMWH profylaxe do 28 dnů od operace, Kreon k jídlu, PPI.
 Dieta: šetřící, častěji menší porce
 Rehabilitace: plně
@@ -819,7 +819,7 @@ VYŠETŘENÍ:
 VÝSLEDKY BIOCHEMIE/HEMATOLOGIE:
 CRP : Vst.(7) Výst.(33) Min.(5) Max.(164); Leu : Vst.(7,4) Výst.(8,1) Min.(4,7) Max.(12,6); HGB : Vst.(141) Výst.(109) Min.(108) Max.(142); Kreat : Vst.(84) Výst.(107) Min.(61) Max.(114); Bi-cel : Vst.(19) Výst.(7) Min.(9) Max.(58); AMS : Vst.(0,4) Výst.(0,5) Min.(0,5) Max.(3,0); Na : Vst.(138) Výst.(142) Min.(135) Max.(146); K : Vst.(4,0) Výst.(4,3) Min.(3,8) Max.(5,3); Urea : Vst.(6,7) Výst.(4,8) Min.(3,9) Max.(8,2); ALT : Vst.(2,3) Výst.(1,3) Min.(0,3) Max.(2,1); GGT : Vst.(10,0) Výst.(0,6) Min.(0,8) Max.(7,1); Albumin : Vst.(36,8) Výst.(32,6) Min.(26,6) Max.(38,4); PLT : Vst.(361) Výst.(386) Min.(157) Max.(492); INR : Vst.(1,1) Výst.(1,1) Min.(1,0) Max.(1,3); Glukóza : Vst.(7,7) Výst.(5,1) Min.(4,5) Max.(12,4)
 
-Dne: D+15 8:11
+Dne: 4. 12. 2024 8:11
 MUDr. Jitka Králová, Ph.D.     prof. MUDr. Michal Procházka, Ph.D.      MUDr. Monika Kučerová
 zástupce přednosty    ved. lékař    ošetřující lékař</Content>
     </Document>

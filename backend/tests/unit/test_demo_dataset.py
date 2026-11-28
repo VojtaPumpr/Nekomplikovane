@@ -56,12 +56,15 @@ def test_generator_fills_all_placeholders_and_keeps_clinical_text(demo):
         ET.fromstring(new.encode("utf-8"))  # still valid XML
         for pat in make_demo_dataset.LEFTOVER:
             assert not re.search(pat, new), (f.name, pat)
+        texts = "".join(re.findall(r"<Content>(.*?)</Content>", new, re.S))
+        assert not re.search(make_demo_dataset._REL_DAY_RE.pattern, texts)  # dates instead of D±N in texts
+        assert 'DateStart="D' in new  # structured relative times for the parser stay
         old = (src / f.name).read_text(encoding="utf-8")
         assert len(old.splitlines()) == len(new.splitlines())
         # only placeholder lines changed
         for a, b in zip(old.splitlines(), new.splitlines()):
             if a != b:
-                assert re.search(r"MUDr\.|\[ID\]|\[ANON\]|let\]|SYN-\d{4}|[Ss]estra|rc=\"\"", a), a
+                assert re.search(r"MUDr\.|\[ID\]|\[ANON\]|let\]|SYN-\d{4}|[Ss]estra|rc=\"\"|D[+-]\d", a), a
 
 
 def test_identities_consistent_with_documentation(demo):
@@ -76,6 +79,8 @@ def test_identities_consistent_with_documentation(demo):
     xml = (out / "synthetic" / "SYN-0001_documents_content.xml").read_text(encoding="utf-8")
     assert f"Operatér    : {r['operater']}" in xml
     assert f'rc="{r["rodne_cislo"]}"' in xml
+    op = date.fromisoformat(r["datum_operace"])
+    assert f"{op.day}. {op.month}. {op.year}" in xml  # D+0 in texts -> operation date
     assert json.loads((out / "dataset_demo.json").read_text(encoding="utf-8"))["_synthetic"] is True
 
 

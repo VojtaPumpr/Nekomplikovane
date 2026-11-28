@@ -107,3 +107,8 @@
 - Neověřeno: nahrání do IRIS (`make load-demo`) – v prostředí agenta IRIS neběží.
 - Otevřené: statistiky podle lékařů (data připravená v `Procedure.performer`).
 
+## Skutečná data místo D±N + statistiky podle lékařů — HOTOVO (2026-11-28)
+- Hotovo: `op_date` v API (encounters, timeline, medication); web (`core/domain/days.ts`, `hooks/dates.tsx`, komponenty) a mobil (`app.js`) ukazují data, `D±N` v tooltipu; demo data mají v textech data místo `D±N`; statistiky čtou dny z textu v obou podobách; rozklik oddělení na operatéry + seskupení „Podle lékaře“, CSV export s rozkliknutými řádky.
+- Ověřeno: frontend na zařízení vývojáře – vitest 38/38 (nové `tests/dates.test.tsx`, rozklik ve `tests/stats.test.tsx`), `tsc -b` bez chyb, `vite build`, Android smoke test (`packaging/android/tests/smoke.js`, kontroluje datum na časové ose a u dokumentu); backend unit testy statistik a demo datasetu (31); služby nad demo seedem (`op_date`, timeline, medikace, tabulka s `children`, schémata).
+- Neověřeno: backend API testy (`backend/tests/api`) a `make openapi` – v prostředí agenta chybí `fastapi`; `frontend/src/core/api/schema.d.ts` doplněn ručně (`op_date`, `StatsRow.children`, `subgroup`, `group_by: operator`). **Spustit `make openapi && make test`.**
+

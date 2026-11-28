@@ -152,7 +152,7 @@ def encounters(patient_id: str, user=Depends(current_user), c=Depends(container)
             id=e["id"], case_id=case.case_id if case else e["id"], period_start=period.get("start"), period_end=period.get("end"),
             reason=c.clinical.admission_reason(case) if case else None, operation_name=case.operation_name if case else None,
             is_current=i == 0, overall_grade=c.results.overall_grade(e["id"], user["role"]),
-            analysis_state=c.results.analysis_info(e["id"]).state,
+            analysis_state=c.results.analysis_info(e["id"]).state, op_date=c.clinical.op_date(e["id"]),
         ))
     return out
 
@@ -366,7 +366,8 @@ def import_status(import_id: str, user=Depends(require_roles("admin", "doctor"))
 
 @router.get("/stats/pancreas-resections", response_model=s.IndicatorTable, tags=["stats"])
 def pancreas_resections(
-    group_by: str = Query("department", pattern="^(department|operation)$", description="řádky podle oddělení nebo typu výkonu"),
+    group_by: str = Query("department", pattern="^(department|operation|operator)$",
+                          description="řádky podle oddělení (s rozpadem na operatéry), typu výkonu nebo lékaře"),
     year_from: int | None = Query(None, ge=1900, le=2100),
     year_to: int | None = Query(None, ge=1900, le=2100),
     user=Depends(require_roles(*MANAGEMENT)),

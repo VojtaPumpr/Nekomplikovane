@@ -1,3 +1,4 @@
+import { Fragment, useState } from "react";
 import type { CdcDistribution, IndicatorTable as Table, StatsCell, StatsRow } from "@/core/api/types";
 import { SIGNAL_LABELS, columnGroups, tableRows } from "@/core/domain/stats";
 import { Card } from "./ui";
@@ -11,12 +12,14 @@ const SIGNAL_CLASS = {
 const ROW_CLASS: Record<StatsRow["kind"], string> = {
   reference: "bg-stats-reference-bg font-semibold text-stats-reference",
   group: "bg-surface",
+  subgroup: "bg-surface-muted text-sm",
   total: "bg-stats-total font-semibold",
 };
 
 const LABEL_CLASS: Record<StatsRow["kind"], string> = {
   reference: "bg-stats-reference-bg text-stats-reference",
   group: "bg-stats-group",
+  subgroup: "bg-surface-muted pl-8 font-semibold",
   total: "bg-stats-total",
 };
 
@@ -36,6 +39,9 @@ function Cell({ cell, emphasize }: { cell: StatsCell | undefined; emphasize: boo
 /** The table "Porovnání výstupů dle oddělení" – same columns and formatting as the KZP portal. */
 export function IndicatorTable({ table }: { table: Table }) {
   const groups = columnGroups(table);
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const toggleRow = (label: string) =>
+    setOpen((s) => { const n = new Set(s); if (n.has(label)) n.delete(label); else n.add(label); return n; });
   return (
     <div className="overflow-x-auto rounded-lg border border-surface-border">
       <table className="min-w-full border-collapse text-sm" aria-label={table.title}>
@@ -59,14 +65,30 @@ export function IndicatorTable({ table }: { table: Table }) {
           </tr>
         </thead>
         <tbody>
-          {tableRows(table).map((r) => (
-            <tr key={`${r.kind}-${r.label}`} className={ROW_CLASS[r.kind]} data-kind={r.kind}>
-              <th scope="row" className={`sticky left-0 z-10 border-b border-r-2 border-surface-border px-3 py-2 text-left font-bold ${LABEL_CLASS[r.kind]}`}>
-                {r.label}
-              </th>
-              {table.columns.map((c) => <Cell key={c.key} cell={r.cells[c.key]} emphasize={c.key === "std_mortality_90"} />)}
-            </tr>
-          ))}
+          {tableRows(table).map((r) => {
+            const kids = r.children ?? [];
+            const isOpen = open.has(r.label);
+            const row = (x: StatsRow, toggle: boolean) => (
+              <tr key={`${x.kind}-${x.label}`} className={ROW_CLASS[x.kind]} data-kind={x.kind}>
+                <th scope="row" className={`sticky left-0 z-10 border-b border-r-2 border-surface-border px-3 py-2 text-left font-bold ${LABEL_CLASS[x.kind]}`}>
+                  {toggle ? (
+                    <button type="button" aria-expanded={isOpen} onClick={() => toggleRow(x.label)}
+                      title={isOpen ? "Skrýt lékaře" : "Zobrazit lékaře (operatéry) oddělení"}
+                      className="flex items-center gap-1 text-left font-bold underline decoration-dotted underline-offset-2">
+                      <span aria-hidden className="inline-block w-3">{isOpen ? "▾" : "▸"}</span>{x.label}
+                    </button>
+                  ) : x.label}
+                </th>
+                {table.columns.map((c) => <Cell key={c.key} cell={x.cells[c.key]} emphasize={c.key === "std_mortality_90"} />)}
+              </tr>
+            );
+            return (
+              <Fragment key={`${r.kind}-${r.label}`}>
+                {row(r, kids.length > 0)}
+                {isOpen && kids.map((k) => row(k, false))}
+              </Fragment>
+            );
+          })}
         </tbody>
       </table>
     </div>

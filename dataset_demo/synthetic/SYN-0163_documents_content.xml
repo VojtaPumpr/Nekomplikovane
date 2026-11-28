@@ -64,7 +64,7 @@
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Zápis z multioborové komise D-14
+      <Content>Zápis z multioborové komise 18. 8. 2025
 Pacient 69 let, karcinom distálního choledochu. Pro obstrukční ikterus zaveden biliární stent (ERCP), ikterus regreduje. Po 6 cyklech neoadjuvantní CHT, restaging CT bez progrese. 
 CT: ložisko 36 mm, bez kontaktu s VMS/VP, lymfatické uzliny nezvětšeny.
 CA 19-9: 548 kU/l
@@ -108,7 +108,7 @@ Přítomni: chirurgie MUDr. Monika Kučerová, onkologie MUDr. Michal Blažek, r
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D-1 09:25
+      <Content>Počátek vyšetření: 31. 8. 2025 09:25
 Pacient s karcinom distálního choledochu přichází plánovaně k pankreatoduodenektomie dle Whipplea.
 Biliární stent in situ, ikterus regredoval. Dle CT resekabilní nález.
 OA: Arteriální hypertenze, Benigní hyperplazie prostaty
@@ -191,7 +191,7 @@ MUDr. Luboš Skála</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D-1 10:09
+      <Content>Počátek vyšetření: 31. 8. 2025 10:09
 Předoperační anesteziologické vyšetření před plánovanou pankreatoduodenektomie dle Whipplea.
 OA: Arteriální hypertenze, Benigní hyperplazie prostaty
 FA: Tritace 2,5 mg 1-0-0, Tamsulosin 0,4 mg 0-0-1
@@ -340,7 +340,7 @@ Výkony a léčiva:
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+0
+      <Content>EPIKRÍZA: 1. 9. 2025
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -350,7 +350,7 @@ Benigní hyperplazie prostaty
 Epikríza:
 Přivezen z COS po pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu, peroperačně bez komplikací, krevní ztráta 100 ml. Vzbuzen, spontánně ventiluje, oběhově stabilní, z drénů minimální odpady, NGS in situ, diuréza přiměřená.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: Analgezie epidurálním katetrem, LMWH, preventivní dávka somatostatinu.</Content>
+EPIKRÍZA: 1. 9. 2025 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: Analgezie epidurálním katetrem, LMWH, preventivní dávka somatostatinu.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+1 05:15:00" DateEnd="D+1 05:15:00">
       <Metadata>
@@ -359,7 +359,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+1
+      <Content>EPIKRÍZA: 2. 9. 2025
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -370,7 +370,7 @@ Epikríza:
 Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, dýchání bazálně oslabené, břicho měkké, citlivé v okolí rány, rána klidná.
 BT 3478/2067, diuréza 937 ml, z drénů 148 a 104 ml serózní sekrece, z NGS 292 ml.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: zahájení EV cestou NJS 10 ml/h, vertikalizace, dechová RHB.</Content>
+EPIKRÍZA: 1. 9. 2025 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: JIP. Plán: zahájení EV cestou NJS 10 ml/h, vertikalizace, dechová RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+2 05:58:00" DateEnd="D+2 05:58:00">
       <Metadata>
@@ -379,7 +379,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+2
+      <Content>EPIKRÍZA: 3. 9. 2025
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -391,7 +391,7 @@ Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, 
 BT 2740/1261, diuréza 1133 ml, z drénů 25 a 106 ml serózní sekrece, z NGS 108 ml.
 Glykemie vyšší, korekce inzulinem dle schématu.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: překlad na standardní oddělení.</Content>
+EPIKRÍZA: 1. 9. 2025 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: překlad na standardní oddělení.</Content>
     </Document>
     <Document TypDokumentu="RIS.Zadanka" Reason="date in window" DateStart="D+2 19:30:00" DateEnd="D+2 19:30:00">
       <Metadata>
@@ -442,7 +442,7 @@ MUDr. Václav Kunc</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+3
+      <Content>EPIKRÍZA: 4. 9. 2025
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -454,7 +454,7 @@ Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabiln�
 BT 2025/1991, diuréza 2281 ml, z drénů 39 a 76 ml serózní sekrece, amyláza z drénu negativní.
 Lab.: CRP 78, leu 10,9, Hb 118, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: extrakce NGS, čaj po lžičkách.</Content>
+EPIKRÍZA: 1. 9. 2025 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: extrakce NGS, čaj po lžičkách.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+4 05:26:00" DateEnd="D+4 05:26:00">
       <Metadata>
@@ -463,7 +463,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+4
+      <Content>EPIKRÍZA: 5. 9. 2025
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -476,7 +476,7 @@ BT 1902/2246, diuréza 1674 ml, z drénů 103 a 34 ml serózní sekrece.
 Lab.: CRP 64, leu 7,0, Hb 99, vnitřní prostředí kompenzované.
 Doplňková PN (SmofKabiven) do plného zatížení enterální výživou.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: pasáž GIT obnovena, tekutá dieta, extrakce epidurálního katetru.</Content>
+EPIKRÍZA: 1. 9. 2025 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: pasáž GIT obnovena, tekutá dieta, extrakce epidurálního katetru.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+5 06:35:00" DateEnd="D+5 06:35:00">
       <Metadata>
@@ -485,7 +485,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+5
+      <Content>EPIKRÍZA: 6. 9. 2025
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -496,7 +496,7 @@ Epikríza:
 Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabilní, dýchání čisté bilat., břicho mírně meteoristické, peristaltika přítomna, rána bez sekrece.
 BT 3384/2369, diuréza 1893 ml.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: extrakce drénů.</Content>
+EPIKRÍZA: 1. 9. 2025 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: extrakce drénů.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+6 07:24:00" DateEnd="D+6 07:24:00">
       <Metadata>
@@ -505,7 +505,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+6
+      <Content>EPIKRÍZA: 7. 9. 2025
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -518,7 +518,7 @@ BT 3534/1495, diuréza 1249 ml.
 Lab.: CRP 55, leu 9,3, Hb 123, vnitřní prostředí kompenzované.
 Diuréza nižší, po doplnění tekutin upravena.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: kašovitá dieta, kontrola glykemií.</Content>
+EPIKRÍZA: 1. 9. 2025 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: kašovitá dieta, kontrola glykemií.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+7 07:29:00" DateEnd="D+7 07:29:00">
       <Metadata>
@@ -527,7 +527,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+7
+      <Content>EPIKRÍZA: 8. 9. 2025
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -538,7 +538,7 @@ Epikríza:
 Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabilní, dýchání sklípkové čisté, břicho měkké, klidné, peristaltika přítomna, rána bez sekrece.
 BT 1880/2970, diuréza 1900 ml.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 1. 9. 2025 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+8 07:02:00" DateEnd="D+8 07:02:00">
       <Metadata>
@@ -547,7 +547,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+8
+      <Content>EPIKRÍZA: 9. 9. 2025
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -559,7 +559,7 @@ Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabiln�
 BT 1913/1844, diuréza 1796 ml.
 Lab.: CRP 33, leu 10,5, Hb 123, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 1. 9. 2025 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+9 06:03:00" DateEnd="D+9 06:03:00">
       <Metadata>
@@ -568,7 +568,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+9
+      <Content>EPIKRÍZA: 10. 9. 2025
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -580,7 +580,7 @@ Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabiln�
 BT 2024/2682, diuréza 1030 ml.
 Lab.: CRP 60, leu 8,3, Hb 102, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 1. 9. 2025 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+10 06:24:00" DateEnd="D+10 06:24:00">
       <Metadata>
@@ -589,7 +589,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+10
+      <Content>EPIKRÍZA: 11. 9. 2025
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -600,7 +600,7 @@ Epikríza:
 Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, dýchání sklípkové čisté, břicho měkké, citlivé v okolí rány, peristaltika přítomna, rána bez sekrece.
 BT 3278/1430, diuréza 1349 ml.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 1. 9. 2025 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+11 07:52:00" DateEnd="D+11 07:52:00">
       <Metadata>
@@ -609,7 +609,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+11
+      <Content>EPIKRÍZA: 12. 9. 2025
 Zákl. dg:C240  ZN - extrahepatální žlučovod
 
 Dg. souhrn:
@@ -620,7 +620,7 @@ Epikríza:
 Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabilní, dýchání bazálně oslabené, břicho měkké, klidné, peristaltika přítomna, rána hojí se.
 BT 3158/2677, diuréza 1307 ml.
 
-EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
+EPIKRÍZA: 1. 9. 2025 pankreatoduodenektomie dle Whipplea pro karcinom distálního choledochu. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
     </Document>
     <Document TypDokumentu="RCP.Hlavicka" Reason="date in window" DateStart="D+12 07:03:00" DateEnd="D+12 07:03:00">
       <Metadata>
@@ -672,7 +672,7 @@ EPIKRÍZA: D+0 pankreatoduodenektomie dle Whipplea pro karcinom distálního cho
 
 Pacient:  KRATOCHVÍL František, RČ 560504/1233, 69 let  Zdr.poj.: 111 (VZP)
 bytem:   [ADRESA]
-hospitalizován od: D-1  do: D+12
+hospitalizován od: 31. 8. 2025  do: 13. 9. 2025
 
 Operační výkon: ANO
 
@@ -681,14 +681,14 @@ DG: C240 karcinom distálního choledochu
                   Benigní hyperplazie prostaty
 
 PRŮBĚH HOSPITALIZACE:
- Pacient přijat plánovaně k operačnímu řešení. Dne D+0 provedena pankreatoduodenektomie dle Whipplea, peroperačně bez komplikací. Pooperační průběh nekomplikovaný. Pasáž GIT obnovena 3. pooperační den, drény extrahovány, rána klidná, zatížen dietou s uspokojivou tolerancí, plně mobilní.
+ Pacient přijat plánovaně k operačnímu řešení. Dne 1. 9. 2025 provedena pankreatoduodenektomie dle Whipplea, peroperačně bez komplikací. Pooperační průběh nekomplikovaný. Pasáž GIT obnovena 3. pooperační den, drény extrahovány, rána klidná, zatížen dietou s uspokojivou tolerancí, plně mobilní.
 
 OPERACE:
-  Datum: D+0
+  Datum: 1. 9. 2025
   Název: Pancreatoduodenectomia (Whipple)
 
 DOPORUČENÍ DALŠÍ PÉČE:
-Kontrola u praktického lékaře do 3 dnů. Chirurgická kontrola v ambulanci D+28, kdy výsledek histologie a onkologické konzilium.
+Kontrola u praktického lékaře do 3 dnů. Chirurgická kontrola v ambulanci 29. 9. 2025, kdy výsledek histologie a onkologické konzilium.
 Medikace: LMWH profylaxe do 28 dnů od operace, Kreon k jídlu, PPI.
 Dieta: šetřící, častěji menší porce
 Rehabilitace: plně
@@ -714,7 +714,7 @@ VYŠETŘENÍ:
 VÝSLEDKY BIOCHEMIE/HEMATOLOGIE:
 CRP : Vst.(1) Výst.(18) Min.(6) Max.(167); Leu : Vst.(7,1) Výst.(7,4) Min.(6,8) Max.(12,9); HGB : Vst.(133) Výst.(106) Min.(95) Max.(140); Kreat : Vst.(60) Výst.(65) Min.(69) Max.(71); Bi-cel : Vst.(33) Výst.(18) Min.(6) Max.(56); AMS : Vst.(0,7) Výst.(0,3) Min.(0,3) Max.(1,4); Na : Vst.(135) Výst.(137) Min.(133) Max.(142); K : Vst.(4,6) Výst.(4,0) Min.(3,5) Max.(5,1); Urea : Vst.(5,2) Výst.(8,1) Min.(3,6) Max.(8,1); ALT : Vst.(2,0) Výst.(0,5) Min.(0,2) Max.(4,0); GGT : Vst.(11,1) Výst.(0,7) Min.(0,8) Max.(12,2); Albumin : Vst.(38,4) Výst.(26,5) Min.(26,2) Max.(42,0); PLT : Vst.(352) Výst.(173) Min.(133) Max.(480); INR : Vst.(1,0) Výst.(1,1) Min.(1,0) Max.(1,5); Glukóza : Vst.(5,2) Výst.(5,8) Min.(4,5) Max.(13,6)
 
-Dne: D+12 9:29
+Dne: 13. 9. 2025 9:29
 MUDr. Jitka Králová, Ph.D.     prof. MUDr. Michal Procházka, Ph.D.      MUDr. Luboš Skála
 zástupce přednosty    ved. lékař    ošetřující lékař</Content>
     </Document>
@@ -726,8 +726,8 @@ zástupce přednosty    ved. lékař    ošetřující lékař</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D+27 08:54
-Kontrola po pankreatoduodenektomie dle Whipplea D+0.
+      <Content>Počátek vyšetření: 28. 9. 2025 08:54
+Kontrola po pankreatoduodenektomie dle Whipplea 1. 9. 2025.
 subj.: bez obtíží
 obj.: břicho klidné, rána zhojená, stehy extrahovány.
 Histologie: duktální adenokarcinom pT3 pN1, R0.

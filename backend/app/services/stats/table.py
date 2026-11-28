@@ -59,10 +59,27 @@ def _mean(values: list[float | None]) -> float | None:
     return sum(v) / len(v) if v else None
 
 
+NO_OPERATOR = "Operatér neuveden"
+TITLES = {
+    "department": "Porovnání výstupů dle oddělení",
+    "operation": "Porovnání výstupů dle typu výkonu",
+    "operator": "Porovnání výstupů dle lékaře (operatéra)",
+}
+
+
 def _group_key(f: CaseFacts, group_by: str, labels: dict[str, str]) -> str:
     if group_by == "operation":
         return labels.get(f.procedure_type or "", f.procedure_type or "Jiný výkon")
+    if group_by == "operator":
+        return f.operator or NO_OPERATOR
     return f.department
+
+
+def _by_operator(items: list[CaseFacts]) -> list[tuple[str, list[CaseFacts]]]:
+    groups: dict[str, list[CaseFacts]] = {}
+    for f in items:
+        groups.setdefault(f.operator or NO_OPERATOR, []).append(f)
+    return sorted(groups.items(), key=lambda kv: (kv[0] == NO_OPERATOR, -len(kv[1]), kv[0]))
 
 
 def build_table(
@@ -137,9 +154,16 @@ def build_table(
     if group_by == "operation":
         order = [pt_labels[p["key"]] for p in cfg["procedure_types"]]
         keys = sorted(groups, key=lambda g: (order.index(g) if g in order else 99, g))
+    elif group_by == "operator":
+        keys = [k for k, _ in _by_operator(sel)]
     else:
         keys = sorted(groups)
     rows = [row(k, "group", groups[k]) for k in keys]
+    # drill-down: department -> operating surgeons
+    children: dict[str, list[Row]] = {}
+    if group_by == "department":
+        for k in keys:
+            children[k] = [row(op, "subgroup", items) for op, items in _by_operator(groups[k])]
     total = row("Nemocnice celkem", "total", sel)
 
     reference = Row(label=ref.get("label", "Referenční hodnoty"), kind="reference", n=int(ref.get("cases", 0)))
@@ -189,13 +213,14 @@ def build_table(
                  "rozložení podle Clavien–Dindo je pod tabulkou.")
 
     def ser(r: Row) -> dict:
-        return {"label": r.label, "kind": r.kind, "n": r.n, "cells": {k: v.as_dict() for k, v in r.cells.items()}}
+        return {"label": r.label, "kind": r.kind, "n": r.n, "cells": {k: v.as_dict() for k, v in r.cells.items()},
+                "children": [ser(ch) for ch in children.get(r.label, [])] if r.kind == "group" else []}
 
     return {
         "indicator_code": cfg.get("code"),
         "indicator_title": cfg.get("title"),
         "source_url": cfg.get("source_url"),
-        "title": "Porovnání výstupů dle oddělení" if group_by == "department" else "Porovnání výstupů dle typu výkonu",
+        "title": TITLES.get(group_by, TITLES["department"]),
         "group_by": group_by,
         "period": {"year_from": year_from, "year_to": year_to, "available_years": years},
         "columns": [{"key": k, "label": label, "group": g} for k, label, g in COLUMNS],

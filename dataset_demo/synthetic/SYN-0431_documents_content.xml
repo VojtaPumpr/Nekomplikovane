@@ -91,7 +91,7 @@
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Zápis z multioborové komise D-14
+      <Content>Zápis z multioborové komise 12. 8. 2025
 Pacient 62 let, karcinom Vaterské papily. Pro obstrukční ikterus zaveden biliární stent (ERCP), ikterus regreduje. 
 CT: ložisko 17 mm, bez kontaktu s VMS/VP, drobné uzliny v okolí, nespecifické.
 CA 19-9: 210 kU/l
@@ -126,7 +126,7 @@ Přítomni: chirurgie prof. MUDr. Drahomíra Horáková, Ph.D., onkologie MUDr. 
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D-1 09:45
+      <Content>Počátek vyšetření: 25. 8. 2025 09:45
 Pacient s karcinom Vaterské papily přichází plánovaně k pylorus šetřící pankreatoduodenektomie.
 Biliární stent in situ, ikterus regredoval. Dle CT resekabilní nález.
 OA: Hyperlipoproteinémie, Obezita
@@ -209,7 +209,7 @@ MUDr. Ludmila Vlčková, Ph.D.</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>Počátek vyšetření: D-1 14:00
+      <Content>Počátek vyšetření: 25. 8. 2025 14:00
 Předoperační anesteziologické vyšetření před plánovanou pylorus šetřící pankreatoduodenektomie.
 OA: Hyperlipoproteinémie, Obezita
 FA: Atorvastatin 20 mg 0-0-1
@@ -271,7 +271,7 @@ MUDr. Vojtěch Štěpánek</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+0
+      <Content>EPIKRÍZA: 26. 8. 2025
 Zákl. dg:C241  ZN - Vaterská ampula
 
 Dg. souhrn:
@@ -282,7 +282,7 @@ St.p. hernioplastice tříselné kýly vpravo
 Epikríza:
 Přivezen z COS po pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily, peroperačně bez komplikací, krevní ztráta 0 ml. Vzbuzen, spontánně ventiluje, oběhově stabilní, z drénů minimální odpady, NGS in situ, diuréza přiměřená.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: JIP. Plán: Analgezie epidurálním katetrem, LMWH, preventivní dávka somatostatinu.</Content>
+EPIKRÍZA: 26. 8. 2025 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: JIP. Plán: Analgezie epidurálním katetrem, LMWH, preventivní dávka somatostatinu.</Content>
     </Document>
     <Document TypDokumentu="OPE.Protokol" Reason="child of hospitalisation" DateStart="D+0 06:30:00" DateEnd="D+0 11:50:00">
       <Metadata>
@@ -379,7 +379,7 @@ Výkony a léčiva:
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+1
+      <Content>EPIKRÍZA: 27. 8. 2025
 Zákl. dg:C241  ZN - Vaterská ampula
 
 Dg. souhrn:
@@ -393,7 +393,7 @@ BT 2202/2168, diuréza 972 ml, z drénů 55 a 103 ml serózní sekrece, z NGS 28
 Lab.: CRP 99, leu 8,3, Hb 125, vnitřní prostředí kompenzované.
 Pacient udává nauzeu, bez zvracení, bez nutnosti terapie.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: JIP. Plán: zahájení EV cestou NJS 10 ml/h, vertikalizace, dechová RHB.</Content>
+EPIKRÍZA: 26. 8. 2025 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: JIP. Plán: zahájení EV cestou NJS 10 ml/h, vertikalizace, dechová RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+2 06:20:00" DateEnd="D+2 06:20:00">
       <Metadata>
@@ -402,7 +402,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+2
+      <Content>EPIKRÍZA: 28. 8. 2025
 Zákl. dg:C241  ZN - Vaterská ampula
 
 Dg. souhrn:
@@ -416,7 +416,7 @@ BT 3357/954, diuréza 1150 ml, z drénů 113 a 107 ml serózní sekrece, z NGS 2
 Lab.: CRP 125, leu 9,9, Hb 123, vnitřní prostředí kompenzované.
 NGS ponechána dle zvyklostí pracoviště, odpady minimální.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: překlad na standardní oddělení.</Content>
+EPIKRÍZA: 26. 8. 2025 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: překlad na standardní oddělení.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+3 06:53:00" DateEnd="D+3 06:53:00">
       <Metadata>
@@ -425,7 +425,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+3
+      <Content>EPIKRÍZA: 29. 8. 2025
 Zákl. dg:C241  ZN - Vaterská ampula
 
 Dg. souhrn:
@@ -438,7 +438,7 @@ Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabiln�
 BT 2003/976, diuréza 1610 ml, z drénů 89 a 96 ml serózní sekrece, amyláza z drénu negativní, z NGS 47 ml.
 Lab.: CRP 81, leu 7,7, Hb 110, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 26. 8. 2025 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+4 06:19:00" DateEnd="D+4 06:19:00">
       <Metadata>
@@ -447,7 +447,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+4
+      <Content>EPIKRÍZA: 30. 8. 2025
 Zákl. dg:C241  ZN - Vaterská ampula
 
 Dg. souhrn:
@@ -461,7 +461,7 @@ BT 2138/2368, diuréza 2080 ml, z drénů 80 a 80 ml serózní sekrece.
 Lab.: CRP 46, leu 7,1, Hb 115, vnitřní prostředí kompenzované.
 Diuréza nižší, po doplnění tekutin upravena.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: extrakce NGS, čaj po lžičkách; pasáž GIT obnovena, tekutá dieta, extrakce epidurálního katetru.</Content>
+EPIKRÍZA: 26. 8. 2025 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: extrakce NGS, čaj po lžičkách; pasáž GIT obnovena, tekutá dieta, extrakce epidurálního katetru.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+5 07:29:00" DateEnd="D+5 07:29:00">
       <Metadata>
@@ -470,7 +470,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+5
+      <Content>EPIKRÍZA: 31. 8. 2025
 Zákl. dg:C241  ZN - Vaterská ampula
 
 Dg. souhrn:
@@ -483,7 +483,7 @@ Subj. bez obtíží. Obj.: afebrilní, oběhově stabilní, dýchání sklípkov
 BT 3489/2854, diuréza 1097 ml, z drénů 120 a 120 ml serózní sekrece.
 Lab.: CRP 73, leu 9,1, Hb 127, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 26. 8. 2025 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+6 05:36:00" DateEnd="D+6 05:36:00">
       <Metadata>
@@ -492,7 +492,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+6
+      <Content>EPIKRÍZA: 1. 9. 2025
 Zákl. dg:C241  ZN - Vaterská ampula
 
 Dg. souhrn:
@@ -505,7 +505,7 @@ Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabiln�
 BT 2620/1978, diuréza 1270 ml.
 Lab.: CRP 78, leu 7,8, Hb 123, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: extrakce drénů; kašovitá dieta, kontrola glykemií.</Content>
+EPIKRÍZA: 26. 8. 2025 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: extrakce drénů; kašovitá dieta, kontrola glykemií.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+7 05:37:00" DateEnd="D+7 05:37:00">
       <Metadata>
@@ -514,7 +514,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+7
+      <Content>EPIKRÍZA: 2. 9. 2025
 Zákl. dg:C241  ZN - Vaterská ampula
 
 Dg. souhrn:
@@ -526,7 +526,7 @@ Epikríza:
 Subj. bez obtíží. Obj.: afebrilní, oběhově stabilní, dýchání sklípkové čisté, břicho mírně meteoristické, peristaltika přítomna, rána bez sekrece.
 BT 2695/2495, diuréza 1022 ml.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 26. 8. 2025 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+8 06:23:00" DateEnd="D+8 06:23:00">
       <Metadata>
@@ -535,7 +535,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+8
+      <Content>EPIKRÍZA: 3. 9. 2025
 Zákl. dg:C241  ZN - Vaterská ampula
 
 Dg. souhrn:
@@ -547,7 +547,7 @@ Epikríza:
 Subj. bez obtíží. Obj.: afebrilní, oběhově stabilní, dýchání sklípkové čisté, břicho měkké, klidné, peristaltika přítomna, rána hojí se.
 BT 2349/2908, diuréza 941 ml.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
+EPIKRÍZA: 26. 8. 2025 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: nadále sledování, RHB.</Content>
     </Document>
     <Document TypDokumentu="AMB.Zaznam" Reason="date in window" DateStart="D+8 13:57:00" DateEnd="D+8 13:59:00">
       <Metadata>
@@ -570,7 +570,7 @@ PharmDr.</Content>
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+9
+      <Content>EPIKRÍZA: 4. 9. 2025
 Zákl. dg:C241  ZN - Vaterská ampula
 
 Dg. souhrn:
@@ -582,7 +582,7 @@ Epikríza:
 Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání čisté bilat., břicho mírně meteoristické, peristaltika přítomna, rána bez sekrece.
 BT 2201/1340, diuréza 1484 ml.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 26. 8. 2025 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+10 07:38:00" DateEnd="D+10 07:38:00">
       <Metadata>
@@ -591,7 +591,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+10
+      <Content>EPIKRÍZA: 5. 9. 2025
 Zákl. dg:C241  ZN - Vaterská ampula
 
 Dg. souhrn:
@@ -603,7 +603,7 @@ Epikríza:
 Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabilní, dýchání sklípkové čisté, břicho mírně meteoristické, peristaltika přítomna, rána hojí se.
 BT 3061/2061, diuréza 2054 ml.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 26. 8. 2025 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+11 06:53:00" DateEnd="D+11 06:53:00">
       <Metadata>
@@ -612,7 +612,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+11
+      <Content>EPIKRÍZA: 6. 9. 2025
 Zákl. dg:C241  ZN - Vaterská ampula
 
 Dg. souhrn:
@@ -624,7 +624,7 @@ Epikríza:
 Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, dýchání čisté bilat., břicho měkké, citlivé v okolí rány, peristaltika přítomna, rána klidná.
 BT 3099/2815, diuréza 1632 ml.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 26. 8. 2025 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+12 06:40:00" DateEnd="D+12 06:40:00">
       <Metadata>
@@ -633,7 +633,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+12
+      <Content>EPIKRÍZA: 7. 9. 2025
 Zákl. dg:C241  ZN - Vaterská ampula
 
 Dg. souhrn:
@@ -646,7 +646,7 @@ Subj. bolesti v ráně tlumené analgetiky. Obj.: afebrilní, oběhově stabiln�
 BT 2340/1959, diuréza 2178 ml.
 Lab.: CRP 67, leu 8,4, Hb 106, vnitřní prostředí kompenzované.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
+EPIKRÍZA: 26. 8. 2025 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: terapie beze změn.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+13 06:30:00" DateEnd="D+13 06:30:00">
       <Metadata>
@@ -655,7 +655,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+13
+      <Content>EPIKRÍZA: 8. 9. 2025
 Zákl. dg:C241  ZN - Vaterská ampula
 
 Dg. souhrn:
@@ -668,7 +668,7 @@ Subj. cítí se dobře, bolesti mírné. Obj.: afebrilní, oběhově stabilní, 
 BT 3036/911, diuréza 2193 ml.
 Glykemie vyšší, korekce inzulinem dle schématu.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
+EPIKRÍZA: 26. 8. 2025 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: mobilizace, RHB, postupná perorální zátěž.</Content>
     </Document>
     <Document TypDokumentu="INP.Epikriza" Reason="child of hospitalisation" DateStart="D+14 06:45:00" DateEnd="D+14 06:45:00">
       <Metadata>
@@ -677,7 +677,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské
         <Item Key="MimeType">text/plain</Item>
       </Metadata>
       <Note>decoded utf-8</Note>
-      <Content>EPIKRÍZA: D+14
+      <Content>EPIKRÍZA: 9. 9. 2025
 Zákl. dg:C241  ZN - Vaterská ampula
 
 Dg. souhrn:
@@ -689,7 +689,7 @@ Epikríza:
 Subj. zcela bez potíží. Obj.: afebrilní, oběhově stabilní, dýchání čisté bilat., břicho mírně meteoristické, peristaltika přítomna, rána bez sekrece.
 BT 3128/2321, diuréza 2146 ml.
 
-EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
+EPIKRÍZA: 26. 8. 2025 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské papily. Pobyt: standardní oddělení. Plán: pokračovat v nastavené terapii.</Content>
     </Document>
     <Document TypDokumentu="RCP.Hlavicka" Reason="date in window" DateStart="D+15 07:36:00" DateEnd="D+15 07:36:00">
       <Metadata>
@@ -741,7 +741,7 @@ EPIKRÍZA: D+0 pylorus šetřící pankreatoduodenektomie pro karcinom Vaterské
 
 Pacient:  SEDLÁČEK Tomáš, RČ 630625/2766, 62 let  Zdr.poj.: 111 (VZP)
 bytem:   [ADRESA]
-hospitalizován od: D-1  do: D+15
+hospitalizován od: 25. 8. 2025  do: 10. 9. 2025
 
 Operační výkon: ANO
 
@@ -750,14 +750,14 @@ DG: C241 karcinom Vaterské papily
                   Obezita
 
 PRŮBĚH HOSPITALIZACE:
- Pacient přijat plánovaně k operačnímu řešení. Dne D+0 provedena pylorus šetřící pankreatoduodenektomie, peroperačně bez komplikací. Pooperační průběh bez komplikací, D+2 mírná nauzea, odezněla spontánně. Pasáž GIT obnovena 3. pooperační den, drény extrahovány, rána klidná, zatížen dietou s uspokojivou tolerancí, plně mobilní.
+ Pacient přijat plánovaně k operačnímu řešení. Dne 26. 8. 2025 provedena pylorus šetřící pankreatoduodenektomie, peroperačně bez komplikací. Pooperační průběh bez komplikací, 28. 8. 2025 mírná nauzea, odezněla spontánně. Pasáž GIT obnovena 3. pooperační den, drény extrahovány, rána klidná, zatížen dietou s uspokojivou tolerancí, plně mobilní.
 
 OPERACE:
-  Datum: D+0
+  Datum: 26. 8. 2025
   Název: Pancreatoduodenectomia - pylorus preserving
 
 DOPORUČENÍ DALŠÍ PÉČE:
-Kontrola u praktického lékaře do 3 dnů. Chirurgická kontrola v ambulanci D+29, kdy výsledek histologie a onkologické konzilium.
+Kontrola u praktického lékaře do 3 dnů. Chirurgická kontrola v ambulanci 24. 9. 2025, kdy výsledek histologie a onkologické konzilium.
 Medikace: LMWH profylaxe do 28 dnů od operace, Kreon k jídlu, PPI.
 Dieta: šetřící, častěji menší porce
 Rehabilitace: plně
@@ -783,7 +783,7 @@ VYŠETŘENÍ:
 VÝSLEDKY BIOCHEMIE/HEMATOLOGIE:
 CRP : Vst.(5) Výst.(55) Min.(12) Max.(149); Leu : Vst.(5,4) Výst.(9,1) Min.(6,1) Max.(11,6); HGB : Vst.(122) Výst.(116) Min.(106) Max.(143); Kreat : Vst.(66) Výst.(89) Min.(68) Max.(92); Bi-cel : Vst.(31) Výst.(9) Min.(5) Max.(31); AMS : Vst.(0,7) Výst.(0,7) Min.(0,3) Max.(3,7); Na : Vst.(135) Výst.(135) Min.(132) Max.(149); K : Vst.(3,9) Výst.(3,7) Min.(3,6) Max.(4,7); Urea : Vst.(7,2) Výst.(7,9) Min.(3,4) Max.(8,7); ALT : Vst.(2,4) Výst.(1,1) Min.(0,4) Max.(1,1); GGT : Vst.(9,5) Výst.(2,6) Min.(0,9) Max.(2,3); Albumin : Vst.(40,1) Výst.(33,7) Min.(29,6) Max.(40,6); PLT : Vst.(319) Výst.(230) Min.(167) Max.(501); INR : Vst.(1,1) Výst.(1,1) Min.(0,9) Max.(1,3); Glukóza : Vst.(8,0) Výst.(5,3) Min.(4,3) Max.(13,5)
 
-Dne: D+15 9:28
+Dne: 10. 9. 2025 9:28
 MUDr. Jiří Vávra, Ph.D.     prof. MUDr. Drahomíra Horáková, Ph.D.      MUDr. Ludmila Vlčková, Ph.D.
 zástupce přednosty    ved. lékař    ošetřující lékař</Content>
     </Document>

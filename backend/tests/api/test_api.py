@@ -363,3 +363,19 @@ def test_management_sees_no_patients(client, management):
     assert client.get(f"{API}/patients", headers=management).status_code == 403
     assert client.get(f"{API}/patients/pat-01", headers=management).status_code == 403
     assert client.get(f"{API}/patients/pat-01/encounters", headers=management).status_code == 403
+
+
+def test_op_date_for_real_dates_in_ui(client, doctor):
+    encs = client.get(f"{API}/patients/pat-01/encounters", headers=doctor).json()
+    assert encs[0]["op_date"] == "2020-01-06"  # parser anchor D+0
+    eid = encs[0]["id"]
+    assert client.get(f"{API}/encounters/{eid}/timeline", headers=doctor).json()["op_date"] == "2020-01-06"
+    assert client.get(f"{API}/encounters/{eid}/medication", headers=doctor).json()["op_date"] == "2020-01-06"
+
+
+def test_stats_operator_drill_down(client, management):
+    t = client.get(f"{API}/stats/pancreas-resections", headers=management).json()
+    assert all("children" in r for r in t["rows"])  # demo seed has no operators -> "Operatér neuveden"
+    assert t["rows"][0]["children"][0]["kind"] == "subgroup"
+    by_op = client.get(f"{API}/stats/pancreas-resections", params={"group_by": "operator"}, headers=management).json()
+    assert by_op["group_by"] == "operator" and by_op["rows"]

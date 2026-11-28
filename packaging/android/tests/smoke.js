@@ -58,6 +58,7 @@ const timeline = {
   discharge_day: 11,
   period_start: iso(-3, 8, 0),
   period_end: iso(11, 11, 0),
+  op_date: "2025-03-12",
   days: [
     { day: -3, section: "hospital", document_types: ["Přijímací zpráva"], is_admission: true, is_operation: false, is_discharge: false, complication_tone: null, complication_ids: [], complication_quote: null, summary: "Přijímací zpráva", summary_source: "documents" },
     { day: 0, section: "hospital", document_types: ["Operační protokol", "Epikríza"], is_admission: false, is_operation: true, is_discharge: false, complication_tone: null, complication_ids: [], complication_quote: null, summary: "Pylorus šetřící pankreatoduodenektomie", summary_source: "documents" },
@@ -209,6 +210,8 @@ async function main() {
   assert(doc.querySelectorAll(".tl-day").length === 4, "four timeline days");
   const opDay = doc.querySelector('.tl-day[data-timeline-day="0"]');
   assert(!!opDay, "operation day row present");
+  // real dates instead of D±N (op_date from the timeline API)
+  assert(opDay.querySelector(".tl-label").textContent === "12. 3. 2025", "operation day shown as date, got " + opDay.querySelector(".tl-label").textContent);
 
   // expandable day
   const d5 = doc.querySelector('.tl-day[data-timeline-day="5"]');
@@ -216,6 +219,7 @@ async function main() {
   d5.dispatchEvent(new window.Event("toggle"));
   await waitFor(() => doc.querySelector('#tlBody-5 .doc'), 5000, "day docs");
   assert(doc.querySelector('#tlBody-5 .doc').textContent.includes("EPIKRÍZA"), "day document text");
+  assert(doc.querySelector('#tlBody-5 .doc-time').textContent === "17. 3. 2025 05:43", "document time as date");
 
   // visit mode + plan + auto-save
   doc.querySelector(".visit-btn").click();

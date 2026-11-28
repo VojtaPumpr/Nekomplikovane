@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AnalysisNotes } from "./AnalysisNotes";
 import type { Complication, ComplicationsResponse, Quote } from "@/core/api/types";
-import { dayLabel } from "@/core/domain/days";
+import { useDayFormat } from "@/hooks/dates";
 import { complicationTone, gradeCellText, isPhysicianConfirmed } from "@/core/domain/grades";
 import { IconCheck, IconChevron, IconMore, IconVerified, IconWarning } from "./Icons";
 import { Button, Card, Spinner } from "./ui";
@@ -27,13 +27,14 @@ const CELL = {
 function Quotes({ quotes, onClick, c, kind, h }: {
   quotes: Quote[]; onClick?: (q: Quote, c: Complication) => void; c: Complication; kind: string; h?: ReviewHandlers;
 }) {
+  const fmt = useDayFormat();
   if (!quotes.length) return <span className="text-ink-muted">—</span>;
   const canRemove = !!(h?.canReview && h.onRemoveCitation && c.status !== "rejected");
   return (
     <ul className="space-y-1">
       {quotes.map((q) => (
         <li key={q.citation_id} className="group flex items-start gap-1">
-          <button type="button" onClick={() => onClick?.(q, c)} title={`${q.document_type} ${q.relative_time ?? ""}`}
+          <button type="button" onClick={() => onClick?.(q, c)} title={`${q.document_type} ${fmt.rel(q.relative_time)}`.trim()}
             className="text-left underline decoration-dotted underline-offset-2 hover:decoration-solid" data-testid={`quote-${kind}`}>
             {q.text}
           </button>
@@ -138,11 +139,12 @@ export function ReviewButtons({ c, h }: { c: Complication; h: ReviewHandlers }) 
 /** Card used on mobile and above documents of a complication day. */
 export function ComplicationCard({ c, h, onQuoteClick }: { c: Complication; h: ReviewHandlers; onQuoteClick?: (q: Quote, c: Complication) => void }) {
   const tone = complicationTone(c);
+  const fmt = useDayFormat();
   return (
     <article className={`rounded-lg border p-3 ${ROW_BG[tone]} ${tone === "certain" ? "border-complication-certain-border" : "border-complication-suspected-border"}`}
       data-testid="complication-card" data-status={c.status}>
       <header className="mb-2 flex items-center justify-between gap-2">
-        <span className="rounded-md bg-surface px-2 py-0.5 text-sm font-bold">{dayLabel(c.day)}</span>
+        <span className="whitespace-nowrap rounded-md bg-surface px-2 py-0.5 text-sm font-bold" title={fmt.hint(c.day)}>{fmt.day(c.day)}</span>
         <span className="flex items-center gap-1"><GradeCell c={c} /><RowMenu c={c} h={h} /></span>
       </header>
       <div className="mb-2"><ConfirmCell c={c} h={h} /></div>
@@ -166,6 +168,7 @@ export interface ComplicationsTableProps extends ReviewHandlers {
 }
 
 export function ComplicationsTable(props: ComplicationsTableProps) {
+  const fmt = useDayFormat();
   const { data, onQuoteClick, onStartAnalysis, startingAnalysis, showAnalysisNotes, ...h } = props;
   const [showRejected, setShowRejected] = useState(false);
   const st = data.analysis.state;
@@ -213,7 +216,7 @@ export function ComplicationsTable(props: ComplicationsTableProps) {
               const tone = complicationTone(c);
               return (
                 <tr key={c.id} className={ROW_BG[tone]} data-testid="complication-row" data-status={c.status} data-tone={tone}>
-                  <td className="rounded-l-md px-3 py-2 align-top"><span className="rounded-md bg-surface px-2 py-0.5 font-bold">{dayLabel(c.day)}</span></td>
+                  <td className="rounded-l-md px-3 py-2 align-top"><span className="whitespace-nowrap rounded-md bg-surface px-2 py-0.5 font-bold" title={fmt.hint(c.day)}>{fmt.day(c.day)}</span></td>
                   <td className="px-3 py-2 align-top">
                     <Quotes quotes={c.complication_quotes} c={c} onClick={onQuoteClick} kind="complication" h={h} />
                     <RemovedQuotes c={c} h={h} />
@@ -255,7 +258,7 @@ export function ComplicationsTable(props: ComplicationsTableProps) {
             <ul className="mt-2 space-y-1 text-sm text-ink-muted" data-testid="rejected-list">
               {data.rejected.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded bg-surface-muted px-3 py-2">
-                  <span>{dayLabel(c.day)} – <s>{c.complication_quotes[0]?.text ?? c.description}</s></span>
+                  <span>{fmt.day(c.day)} – <s>{c.complication_quotes[0]?.text ?? c.description}</s></span>
                   <span className="flex gap-2">
                     {h.onHistory && <Button variant="ghost" onClick={() => h.onHistory!(c)}>Historie</Button>}
                     {h.canReview && c.can_undo && <Button variant="ghost" onClick={() => h.onUndo(c)}>Vrátit</Button>}

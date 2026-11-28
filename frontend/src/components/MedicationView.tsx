@@ -1,15 +1,16 @@
 import type { MedicationResponse, Quote } from "@/core/api/types";
-import { dayLabel } from "@/core/domain/days";
+import { useDayFormat } from "@/hooks/dates";
 import { groupMedication } from "@/core/domain/medication";
 import { IconWarning } from "./Icons";
 import { Card } from "./ui";
 
 /** Name of a drug / allergen; when it comes from the text, a click opens the original document. */
 function SourceName({ name, quote, onQuote }: { name: string; quote: Quote | null; onQuote: (q: Quote) => void }) {
+  const fmt = useDayFormat();
   if (!quote) return <strong>{name}</strong>;
   return (
     <button type="button" onClick={() => onQuote(quote)} data-testid="source-name"
-      title={`Zobrazit v dokumentu ${quote.document_type} ${quote.relative_time ?? ""}`.trim()}
+      title={`Zobrazit v dokumentu ${quote.document_type} ${fmt.rel(quote.relative_time)}`.trim()}
       className="text-left font-bold underline decoration-dotted underline-offset-2 hover:decoration-solid">
       {name}
     </button>
@@ -19,6 +20,7 @@ function SourceName({ name, quote, onQuote }: { name: string; quote: Quote | nul
 export function MedicationView({
   data, monitoredOnly, onToggleMonitored, onQuote,
 }: { data: MedicationResponse; monitoredOnly: boolean; onToggleMonitored: (v: boolean) => void; onQuote: (q: Quote) => void }) {
+  const fmt = useDayFormat();
   const phases = groupMedication(data.items, monitoredOnly);
   return (
     <div className="space-y-3">
@@ -52,7 +54,7 @@ export function MedicationView({
                     <li key={m.id} className="flex flex-wrap items-baseline gap-x-3 py-1">
                       <SourceName name={m.name} quote={m.quote} onQuote={onQuote} />
                       {m.dose && <span>{m.dose}</span>}
-                      {m.day != null && <span className="text-ink-muted">{dayLabel(m.day)}</span>}
+                      {m.day != null && <span className="text-ink-muted" title={fmt.hint(m.day)}>{fmt.day(m.day)}</span>}
                       {m.atc && <span className="text-xs text-ink-muted">ATC {m.atc}{m.atc_is_guess ? " (odhad)" : ""}</span>}
                       {m.source === "eRecept" && <span className="rounded bg-surface-muted px-1.5 text-xs" data-testid="erecept-label">eRecept</span>}
                     </li>
