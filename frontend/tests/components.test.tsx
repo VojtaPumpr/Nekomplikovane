@@ -201,16 +201,13 @@ describe("MedicationView", () => {
     expect(opened).toEqual(["cit-9", "cit-10", "rx-med-1"]);
     expect(screen.getByTestId("erecept-label").tagName).toBe("SPAN");
 
-    // eRecept badge comes before the drug name; ATC is collapsed only for discharge medication
+    // eRecept badge is at the end of the row; ATC is not shown at all
     const clexaneRow = screen.getByRole("button", { name: "CLEXANE" }).closest("li")!;
-    expect(clexaneRow.textContent).toMatch(/^eRecept\s*CLEXANE/);
-    const atcDetails = within(clexaneRow).getByTestId("atc-details") as HTMLDetailsElement;
-    expect(atcDetails.open).toBe(false);
-    expect(within(atcDetails).getByText("ATC")).toBeInTheDocument();
-    expect(within(atcDetails).getByText(/B01AB05/)).toBeInTheDocument();
+    expect(clexaneRow.textContent?.trim()).toMatch(/^CLEXANE.*eRecept$/);
+    expect(within(clexaneRow).queryByTestId("atc-details")).toBeNull();
+    expect(screen.queryByText(/ATC/)).toBeNull();
     const cefazolinRow = screen.getByRole("button", { name: "cefazolin" }).closest("li")!;
-    expect(within(cefazolinRow).queryByTestId("atc-details")).toBeNull();
-    expect(cefazolinRow.textContent).toContain("J01DB04");
+    expect(cefazolinRow.textContent).not.toContain("J01DB04");
   });
 });
 

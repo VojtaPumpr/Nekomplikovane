@@ -46,18 +46,10 @@ export function MedicationView({
               <ul className="divide-y divide-surface-border text-sm">
                 {ph.items.map((m) => (
                   <li key={m.id} className="flex flex-wrap items-baseline gap-x-3 py-1">
-                    {m.source === "eRecept" && <span className="rounded bg-surface-muted px-1.5 text-xs" data-testid="erecept-label">eRecept</span>}
                     <SourceName name={m.name} quote={m.quote} onQuote={onQuote} />
                     {m.dose && <span>{m.dose}</span>}
                     {m.day != null && <span className="text-ink-muted" title={fmt.hint(m.day)}>{fmt.day(m.day)}</span>}
-                    {m.atc && (ph.phase === "discharge" ? (
-                      <details className="text-xs text-ink-muted" data-testid="atc-details">
-                        <summary className="cursor-pointer select-none underline decoration-dotted underline-offset-2">ATC</summary>
-                        <span>ATC {m.atc}{m.atc_is_guess ? " (odhad)" : ""}</span>
-                      </details>
-                    ) : (
-                      <span className="text-xs text-ink-muted">ATC {m.atc}{m.atc_is_guess ? " (odhad)" : ""}</span>
-                    ))}
+                    {m.source === "eRecept" && <span className="ml-auto rounded bg-surface-muted px-1.5 text-xs" data-testid="erecept-label">eRecept</span>}
                   </li>
                 ))}
               </ul>

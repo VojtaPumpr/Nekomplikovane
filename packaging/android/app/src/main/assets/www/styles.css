@@ -1220,23 +1220,7 @@ details.section[open] > summary { border-bottom: 1px solid var(--border); }
   font-weight: 750;
 }
 
-.atc-inline {
-  color: var(--ink-muted);
-  font-size: 11px;
-}
-
-.atc-inline > summary {
-  display: inline;
-  cursor: pointer;
-  list-style: none;
-  font-weight: 750;
-  text-decoration: underline dotted;
-  text-underline-offset: 2px;
-}
-
-.atc-inline > summary::-webkit-details-marker { display: none; }
-
-.atc-inline[open] > summary { margin-right: 4px; }
+.med-erecept { margin-left: auto; }
 
 .hl-intraoperative-info {
   background: var(--info-bg);
