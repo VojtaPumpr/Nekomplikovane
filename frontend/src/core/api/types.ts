@@ -31,3 +31,17 @@ export type ReasonCode = RejectRequest["reason_code"];
 export type Grade = RegradeRequest["grade"];
 export type MedicationPhase = MedicationEntry["phase"];
 export type MedicationCategory = MedicationEntry["category"];
+export type IndicatorTable = S["IndicatorTable"];
+export type StatsRow = S["StatsRow"];
+export type StatsCell = S["StatsCell"];
+export type StatsColumn = S["StatsColumn"];
+export type CdcDistribution = S["CdcDistribution"];
+export type StatsGroupBy = IndicatorTable["group_by"];
+export type StatsSignal = NonNullable<StatsCell["signal"]>;
+
+export interface StatsQuery {
+  group_by?: StatsGroupBy;
+  year_from?: number | null;
+  year_to?: number | null;
+}
+

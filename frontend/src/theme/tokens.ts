@@ -13,6 +13,8 @@ export const colors = {
   unavailable: { DEFAULT: "#55607a", bg: "#eceff4", border: "#cfd5e1" },
   adverse: { DEFAULT: "#9a3d00", bg: "#ffe8d6", border: "#f8c39b" },
   info: { DEFAULT: "#1f4f99", bg: "#e4edfb" },
+  // management statistics table (header in the orange of the KZP portal, darkened for AA contrast)
+  stats: { header: "#b45309", "header-ink": "#ffffff", reference: "#b42318", "reference-bg": "#f3f5fa", group: "#fff4e0", total: "#fef9c3" },
 } as const;
 
 export type ToneName = "certain" | "suspected" | "none" | "unavailable" | "running" | "pending_review";

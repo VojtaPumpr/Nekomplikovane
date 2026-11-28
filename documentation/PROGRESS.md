@@ -24,6 +24,11 @@
 | 11 | **Few-shot nad IRIS:** pokud index obsahuje záznamy a není nainstalováno `sentence-transformers`, retriever se vypne s chybou v logu a analýza běží bez few-shot. | chování záměrné; pro few-shot `pip install sentence-transformers` |
 | 13 | **Můj kód (první běh se skutečným LLM, 2026-11-28):** `OpenAICompatClient._log` používal `context.__dict__`, ale `CallContext` má `slots=True` → každé skutečné volání LLM spadlo na `AttributeError`. Testy to nezachytily (používají `FakeLLMClient`). | opraveno (`asdict`) + regresní test |
 | 14 | **Citace (gpt-oss-120b-local, SYN-0001):** model uvedl `D13:L8`, text je na `D13:L10` → mimo ±1 řádek → `CITATION_NOT_FOUND`, léčba se nezapočítala do stupně. | opraveno – záložní hledání v celém citovaném dokumentu (jen exact/normalized, nejbližší řádek první) + testy |
+| 15 | **Data (statistiky vedení):** `<Operation DTPropusteni>` obsahuje jen první úsek pobytu. Po překladu v rámci nemocnice (SYN-0008: hlavička D+4, závěrečná zpráva „hospitalizován od: D-2 do: D+20“; SYN-0137 obdobně) je propuštění v hlavičce dřív než úmrtí. | statistiky obejity (pobyt ze závěrečné zprávy); **otevřené** pro zbytek aplikace (časová osa / den propuštění) – ověřit |
+| 16 | **Parser:** `Patient` nemá `gender`, `birthDate` ani `deceasedDateTime`. | statistiky obejity (hlavička „[žena, 58 let]“, text závěrečné zprávy); otevřené – doplnit v parseru |
+| 17 | **Data:** dataset nemá TNM, laparoskopické výkony, vedlejší MKN-10 kódy komplikací ani kódy výkonů → sloupce TNM 1–4, laparoskopie a „Ostatní komplikace“ vycházejí 0 % (TNM „Neznámé“/„Nevyplněno“). | záměrně nezměněno – nic se nedopočítává; popsáno v poznámkách tabulky |
+| 18 | **Prostředí agenta (2026-11-28, statistiky):** chybí `fastapi`, `bcrypt`, `rapidfuzz`, `httpx` a `frontend/node_modules`, instalace balíčků je zablokovaná. Neproběhly: API testy, frontend testy/typecheck/build, `make openapi`. `frontend/src/core/api/schema.d.ts` je doplněný ručně podle Pydantic schémat. Ověřeno jen: nové unit testy (19), výpočet nad 500 XML a nad demo seedem (s náhradou bcrypt), typecheck `src/core`. | **otevřené – spustit `make openapi && make test` (a `npm run build`)** |
+| 19 | **Můj kód:** statistiky se cachují 120 s → potvrzení/zamítnutí komplikace by se v rozložení Clavien–Dindo projevilo až po vypršení cache. | opraveno – review akce cache zneplatní; nová analýza se projeví do 120 s |
 
 ---
 
@@ -90,3 +95,9 @@
 - Backend: `ward`, `room_number` v `PatientSummary`/`PatientDetail`; `GET/PUT /encounters/{id}/visit-note` (verzovaně v AppRepository); testy (22 unit/API nových, celkem 72 passed).
 - Testy: `make test-android` (jsdom smoke test mobilního frontendu). Vizuálně ověřeno ve Waydroidu.
 - Problémy/otázky: `documentation/mobile_isseues.md`.
+## Statistiky pro vedení – VUK_CHI_003_21 — IMPLEMENTOVÁNO, ČÁSTEČNĚ OVĚŘENO (2026-11-28)
+- Hotovo: návrh `documentation/statistiky_vedeni.md`; role `management` + účet `vedeni`; konfigurace ukazatele `backend/rules/vuk_chi_003_21.yaml`; `backend/app/services/stats/` (fakta o případu, logistická regrese, O/E·α, 95% IS dle KZP, tabulka 27 sloupců jako na portálu, rozložení Clavien–Dindo); `GET /api/v1/stats/pancreas-resections`; frontend stránka `/statistiky` (tabulka, semafor, legenda, poznámky, filtr roků, seskupení, export CSV); Android odmítne účet vedení.
+- Nad 500 případy datasetu: 500 resekcí (452 HPD, 48 LP), 2 úmrtí do 90 dní (SYN-0008, SYN-0137, obě v nemocnici), průměrný věk 67,57, průměrná délka hospitalizace 16,43 dne, chirurgické komplikace 7,40 % (37 reoperací).
+- Neověřeno v prostředí agenta: viz chyba 18.
+- Jak ověřit: `make openapi && make test`; `make seed && make dev-backend && make dev-frontend` → přihlásit `vedeni` / `demo`.
+

@@ -1,0 +1,81 @@
+# Quality indicator VUK_CHI_003_21 – 90-day mortality after pancreatic resection.
+# Source: Portál ukazatelů kvality KZP
+#   https://puk.kancelarzp.cz/90denni-mortalita-pacientu-po-resekcnim-vykonu-na-pankreatu/
+# Used by backend/app/services/stats (management dashboard, documentation/statistiky_vedeni.md).
+# When the portal publishes a new period, update `reference` only.
+
+code: VUK_CHI_003_21
+title: "90denní mortalita pacientů po resekčním výkonu na pankreatu"
+source_url: "https://puk.kancelarzp.cz/90denni-mortalita-pacientu-po-resekcnim-vykonu-na-pankreatu/"
+followup_days: 90
+
+# National reference values (row "Referenční hodnoty") as published on the portal.
+reference:
+  label: "Referenční hodnoty ČR (2022–2024)"
+  period: "2022–2024"
+  cases: 2334
+  std_mortality_90: 0.0664     # alpha for the traffic light
+  std_hospital_mortality: 0.0506
+  surgical_complications: 0.3616
+  other_complications: 0.1992
+
+# Where the department of a hospitalization comes from (first match wins):
+#   1. Encounter.serviceProvider.display (filled by a future NIS import)
+#   2. assignments below (case id / pseudonym -> department)
+#   3. default
+departments:
+  default: "Chirurgická klinika"
+  assignments: {}
+  # assignments:
+  #   SYN-0001: "Chirurgická klinika"
+
+# Primary resection = surgical procedure whose name matches one of these (case-insensitive,
+# diacritics-insensitive regexes). Order matters: the first matching type wins.
+# Portal codes: 51321 LP, 51323 HPD (Whipple), 51327 TPD, 91795 central resection,
+# 91979 robotic LP, 90881 laparoscopic splenectomy with C25.1/C25.2.
+procedure_types:
+  - key: DTP
+    label: "Dokončená totální pankreatoduodenektomie"
+    patterns: ["(dokoncen|completion|komplet)\\w*.*pan[ck]reat", "pan[ck]reat\\w*e[ck]tom\\w*.*(complet|dokoncen)", "pan[ck]reatektomie po predchozi resekci"]
+  - key: TPD
+    label: "Totální pankreatoduodenektomie"
+    patterns: ["pan[ck]reat\\w*duoden\\w*e[ck]tom\\w* total", "total\\w* pan[ck]reat", "pan[ck]reat\\w*e[ck]tomia totalis"]
+  - key: LP
+    label: "Levostranná pankreatektomie"
+    patterns: ["pan[ck]reat\\w*e[ck]tom\\w* (distalis|caudalis|sinistra)", "levostrann\\w* pan[ck]reat\\w*e[ck]tom", "distal\\w* pan[ck]reat\\w*e[ck]tom", "splen\\w*e[ck]tom\\w* laparosk"]
+  - key: HPD
+    label: "Pravostranná hemipankreatoduodenektomie"
+    patterns: ["pan[ck]reat\\w*duoden\\w*e[ck]tom", "whipple", "hemipan[ck]reatoduoden"]
+  - key: CR
+    label: "Centrální resekce pankreatu"
+    patterns: ["central\\w* rese[ck]\\w* pan[ck]rea", "pan[ck]reat\\w*e[ck]tom\\w* (centralis|media)", "resectio pancreatis centralis"]
+
+laparoscopic_patterns: ["laparosk", "laparosc", "robot"]
+
+# ICD-10 (MKN-10) groups; prefixes without dots, matched on the start of the code.
+icd:
+  exclude: ["K85"]                         # acute pancreatitis -> case excluded
+  surgical_complications: ["T81", "K65", "K66", "K56", "K632"]
+  other_complications: ["A40", "A41", "U049", "J952", "J960", "J969", "R65"]
+  diabetes: ["E10", "E11", "E12", "E13", "E14"]
+  pancreas_cancer: ["C25"]
+  any_cancer: ["C"]
+
+# ATC prefixes (prescriptions before the operation).
+atc:
+  chemotherapy: ["L01", "L02"]
+  anticoagulants: ["B01"]
+  hypertension: ["C02"]
+  diabetes: ["A10"]
+
+# Free-text fallbacks, searched only in the personal history (OA / FA blocks) of documents
+# written before the operation – never in family history (RA).
+text:
+  diabetes: ["diabetes mellitus", "\\bdm ?[12]\\b", "\\bdm\\b", "inzulin"]
+  hypertension: ["hypertenz"]
+  chemotherapy: ["chemoterap", "\\bcht\\b", "folfirinox", "gemcitabin"]
+  radiotherapy: ["radioterap", "\\brt\\b", "chemoradiot", "\\bcrt\\b", "ozar"]
+  anticoagulants: ["xarelto", "rivaroxaban", "eliquis", "apixaban", "pradaxa", "dabigatran", "warfarin", "lixiana",
+                   "edoxaban", "anopyrin", "godasal", "stacyl", "aspirin", "clopidogrel", "plavix", "trombex",
+                   "brilique", "ticagrelor", "clexane", "fraxiparin", "enoxaparin"]
+  negation: ["bez ", "neprodelal", "neguje", "nebyl", "nebyla", "neindikovan"]

@@ -10,6 +10,7 @@ Webová aplikace pro lékaře: z hospitalizační dokumentace (XML → HL7 FHIR 
 | Úložiště | `backend/storage/` | rozhraní + `memory` (testy, demo, JSON perzistence) a `iris` (FHIR REST + SQL `VECTOR`) |
 | Frontend | `frontend/` | React + TypeScript, responzivní (desktop i mobil), PWA; platformně nezávislé jádro `src/core` |
 | Android aplikace | `packaging/android/` | samostatný mobilní frontend v tenkém WebView shellu, režim vizity (pokoje, pacienti, plán z Epikrízy), APK |
+| Statistiky pro vedení | `backend/app/services/stats/`, `frontend/src/pages/StatsPage.tsx` | ukazatel KZP VUK_CHI_003_21 (90denní mortalita po resekci pankreatu) – tabulka „Porovnání výstupů dle oddělení“ pro roli vedení, viz **`documentation/statistiky_vedeni.md`** |
 | Dokumentace | `documentation/` | zadání, `AGENTS.md`, `PROGRESS.md`, `DECISIONS.md`, `llm_modul.md` |
 
 ## Rychlý start (bez Dockeru, bez LLM klíče)
@@ -24,7 +25,7 @@ make dev-backend      # http://localhost:8000  (OpenAPI: /docs)
 make dev-frontend     # http://localhost:5173
 ```
 
-Demo uživatelé (heslo `demo`, lze změnit v `.env`): `lekar`, `lekar2` (lékaři), `sestra` (personál – jen čtení), `pacient` (vidí jen sebe a jen potvrzené komplikace), `admin`.
+Demo uživatelé (heslo `demo`, lze změnit v `.env`): `lekar`, `lekar2` (lékaři), `sestra` (personál – jen čtení), `pacient` (vidí jen sebe a jen potvrzené komplikace), `admin`, `vedeni` (vedení nemocnice – jen agregované statistiky, viz `documentation/statistiky_vedeni.md`).
 
 Demo pacienti (všechny osobní údaje jsou **smyšlené**, rodná čísla začínají `99`), napojení na případy datasetu:
 

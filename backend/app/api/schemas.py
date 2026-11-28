@@ -13,7 +13,7 @@ class BaseModel(_PydanticBase):
 
     model_config = ConfigDict(json_schema_serialization_defaults_required=True)
 
-Role = Literal["doctor", "staff", "patient", "admin"]
+Role = Literal["doctor", "staff", "patient", "admin", "management"]
 Tone = Literal["certain", "suspected", "none", "unavailable", "running", "pending_review"]
 ComplicationStatus = Literal["ai_certain", "ai_suspected", "confirmed", "rejected", "regraded"]
 ReasonCode = Literal["not_a_complication", "planned_care", "wrong_day", "wrong_severity", "missed_information", "other"]
@@ -334,3 +334,71 @@ class ImportRecord(BaseModel):
 
 class ImportResponse(BaseModel):
     imports: list[ImportRecord]
+
+
+# ---------------------------------------------------------------- management statistics
+
+
+class StatsCell(BaseModel):
+    text: str = Field(description="formatted exactly like the KZP portal (Czech decimal comma)")
+    value: float | None = None
+    count: int | None = None
+    signal: Literal["red", "orange", "green"] | None = None
+    note: str | None = None
+
+
+class StatsRow(BaseModel):
+    label: str
+    kind: Literal["reference", "group", "total"]
+    n: int
+    cells: dict[str, StatsCell]
+
+
+class StatsColumn(BaseModel):
+    key: str
+    label: str
+    group: str
+
+
+class StatsPeriod(BaseModel):
+    year_from: int | None = None
+    year_to: int | None = None
+    available_years: list[int] = Field(default_factory=list)
+
+
+class StatsLegendItem(BaseModel):
+    abbr: str
+    text: str
+
+
+class CdcDistribution(BaseModel):
+    label: str
+    n: int
+    counts: dict[str, int]
+    pending_review: int
+    not_analysed: int
+
+
+class StatsModelInfo(BaseModel):
+    fitted: bool
+    deaths_90: int
+    deaths_hospital: int
+    alpha_90: float
+    alpha_hospital: float
+
+
+class IndicatorTable(BaseModel):
+    indicator_code: str
+    indicator_title: str
+    source_url: str
+    title: str
+    group_by: Literal["department", "operation"]
+    period: StatsPeriod
+    columns: list[StatsColumn]
+    reference: StatsRow
+    rows: list[StatsRow]
+    total: StatsRow
+    notes: list[str]
+    legend: list[StatsLegendItem]
+    cdc_distribution: list[CdcDistribution]
+    model: StatsModelInfo

@@ -76,7 +76,7 @@ up:  ## backend + frontend (http://localhost:8080); IRIS needs --profile iris
 	@echo ""
 	@echo "Aplikace     http://localhost:8080"
 	@echo "Backend API  http://localhost:8000/api/health   (OpenAPI: http://localhost:8000/docs)"
-	@echo "Přihlášení   lekar / demo   (po make seed-users i lekar2, sestra, pacient, admin)"
+	@echo "Přihlášení   lekar / demo   (po make seed-users i lekar2, sestra, pacient, admin, vedeni)"
 	@echo "IRIS         ne – spusť: docker compose --profile iris up -d"
 	@echo "Logy         docker compose logs -f backend"
 	@echo ""
@@ -88,7 +88,7 @@ up-iris:  ## backend + frontend against a separate IRIS (`make docker-up`)
 	@echo ""
 	@echo "Aplikace     http://localhost:8080"
 	@echo "Backend API  http://localhost:8000/api/health   (OpenAPI: http://localhost:8000/docs)"
-	@echo "Přihlášení   lekar / demo   (po make seed-users i lekar2, sestra, pacient, admin)"
+	@echo "Přihlášení   lekar / demo   (po make seed-users i lekar2, sestra, pacient, admin, vedeni)"
 	@echo "IRIS FHIR    http://localhost:52773/fhir/r4"
 	@echo "IRIS DB      localhost:1972   (namespace FHIRSERVER, SuperUser/SYS)"
 	@echo "Logy         docker compose logs -f backend"
@@ -108,9 +108,9 @@ seed:  ## demo data (in-memory store with JSON persistence in data/store)
 seed-users:  ## demo accounts only (real patients come from IRIS FHIR)
 	$(PYTHON) scripts/seed_demo.py --users-only
 
-seed-doctor:  ## one test doctor in IRIS (login lekar / demo), no demo patients
+seed-doctor:  ## test doctor + management account in IRIS (lekar / demo, vedeni / demo), no demo patients
 	docker compose -f docker-compose.yml -f docker-compose.iris.yml run --rm --no-deps backend \
-		python /app/scripts/seed_demo.py --users-only --only-user lekar
+		python /app/scripts/seed_demo.py --users-only --only-user lekar --only-user vedeni
 
 dev-backend:
 	cd backend && $(PYTHON) -m uvicorn --factory app.main:create_app --reload --port 8000

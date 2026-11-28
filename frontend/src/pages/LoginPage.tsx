@@ -30,6 +30,7 @@ export function LoginPage() {
 export function HomePage() {
   const { user } = useAuth();
   if (user?.role === "patient" && user.patient_id) return <Navigate to={`/patients/${user.patient_id}`} replace />;
+  if (user?.role === "management") return <Navigate to="/statistiky" replace />;
   return (
     <div className="mx-auto mt-16 max-w-md text-center text-ink-muted">
       <h1 className="mb-2 text-xl font-bold text-primary">Vyberte pacienta</h1>

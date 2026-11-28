@@ -65,3 +65,8 @@ def patient(client):
 @pytest.fixture(scope="module")
 def admin(client):
     return _login(client, "admin")
+
+
+@pytest.fixture(scope="module")
+def management(client):
+    return _login(client, "vedeni")

@@ -324,3 +324,42 @@ def test_erecept_item_opens_its_source_record(client, doctor):
     assert doc["document_type"] == "RCP.Lek" and doc["document_type_label"] == "eRecept"
     assert doc["text"][q["start"]:q["end"]] == q["text"]  # exact position in the record
     assert "ATC: " in doc["text"] and "Davkovani: " in doc["text"]
+
+
+# ---------------------------------------------------------------- management statistics
+
+
+def test_stats_only_for_management_and_admin(client, management, admin, doctor, staff, patient):
+    url = f"{API}/stats/pancreas-resections"
+    for h in (doctor, staff, patient):
+        assert client.get(url, headers=h).status_code == 403
+    assert client.get(url).status_code == 401
+    assert client.get(url, headers=admin).status_code == 200
+    t = client.get(url, headers=management).json()
+    assert t["indicator_code"] == "VUK_CHI_003_21"
+    assert t["title"] == "Porovnání výstupů dle oddělení"
+    assert len(t["columns"]) == 27
+    assert t["reference"]["cells"]["std_mortality_90"]["text"] == "6,64 %"
+    # 7 demo patients, pat-02 has two hospitalizations -> only the first one counts
+    assert t["total"]["n"] == 7
+    assert [r["label"] for r in t["rows"]] == ["Chirurgická klinika"]
+    assert any("opakovaná hospitalizace" in n for n in t["notes"])
+    dist = t["cdc_distribution"][-1]
+    assert dist["n"] == 7 and dist["not_analysed"] >= 1  # Karel Veselý has no analysis
+
+
+def test_stats_filters(client, management):
+    url = f"{API}/stats/pancreas-resections"
+    t = client.get(url, params={"group_by": "operation"}, headers=management).json()
+    assert t["group_by"] == "operation" and t["rows"]
+    assert client.get(url, params={"group_by": "nesmysl"}, headers=management).status_code == 422
+    assert client.get(url, params={"year_from": 2021, "year_to": 2020}, headers=management).status_code == 422
+    empty = client.get(url, params={"year_from": 2099}, headers=management).json()
+    assert empty["total"]["n"] == 0 and empty["rows"] == []
+
+
+def test_management_sees_no_patients(client, management):
+    assert client.get(f"{API}/me", headers=management).json()["role"] == "management"
+    assert client.get(f"{API}/patients", headers=management).status_code == 403
+    assert client.get(f"{API}/patients/pat-01", headers=management).status_code == 403
+    assert client.get(f"{API}/patients/pat-01/encounters", headers=management).status_code == 403

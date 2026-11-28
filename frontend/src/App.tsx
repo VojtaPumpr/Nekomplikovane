@@ -5,6 +5,7 @@ import { AppLayout } from "@/pages/AppLayout";
 import { HomePage, LoginPage } from "@/pages/LoginPage";
 import { MedicationPage } from "@/pages/MedicationPage";
 import { PatientPage } from "@/pages/PatientPage";
+import { StatsPage } from "@/pages/StatsPage";
 import { ToastProvider } from "@/pages/toast";
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
@@ -23,6 +24,7 @@ export function App() {
           <Route index element={<HomePage />} />
           <Route path="/patients/:patientId" element={<PatientPage />} />
           <Route path="/patients/:patientId/encounters/:encounterId/medication" element={<MedicationPage />} />
+          <Route path="/statistiky" element={<StatsPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

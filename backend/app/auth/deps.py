@@ -39,7 +39,9 @@ def require_roles(*roles: str):
 
 
 def ensure_patient_access(user: dict, patient_id: str | None) -> None:
-    """Patients see only themselves; other roles see everyone."""
+    """Patients see only themselves; management sees no patient; clinical roles see everyone."""
+    if user["role"] == "management":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Vedení má přístup jen k agregovaným statistikám.")
     if patient_id is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Nenalezeno.")
     if user["role"] == "patient" and user.get("patient_id") != patient_id:
