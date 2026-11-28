@@ -56,7 +56,7 @@ Ke každému běhu vznikne i **`errors.csv`** – chybné případy seřazené p
 ## Pevná konfigurace pro srovnávání
 
 Výchozí (`backend/config.yaml`): model `gpt-oss-120b-local`, prompt `extract_v1`,
-pravidla `cdc_v1`, plný režim N = 5 běhů (od 2026-11-28 výchozí 3, pro srovnání se staršími běhy `--n-runs 5`), teplota 0,7. Few-shot jen pokud je naplněný index.
+pravidla `cdc_v1`, plný režim N = 5 běhů, teplota 0,7. Few-shot jen pokud je naplněný index.
 
 - Během ladění měňte **jen jednu věc** mezi dvěma běhy a uveďte ji v `NAME=`.
 - Každý běh má vlastní složku `runs/<datum_čas>_dev_<NAME>` a v ní kopii promptů, pravidel,

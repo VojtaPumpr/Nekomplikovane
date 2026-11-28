@@ -89,8 +89,8 @@ make analyze-demo              # zbytek výběru
 - Běží `scripts/seed_test_analyses.py --real-llm --skip-existing --require-few-shot --cases …`
   nad IRIS (`STORAGE_BACKEND=iris`), výsledky se ukládají průběžně, hned jak je hotový pacient.
 - **Přerušení (Ctrl+C, výpadek)**: stačí `make analyze-demo` znovu – hotoví pacienti se přeskočí.
-- Paralelní pacienti: `ANALYZE_WORKERS=2` (výchozí); každý pacient = 3 běhy extrakce + medikace (`runs.n` v `backend/config.yaml`, přepis `ANALYSIS_RUNS=5`).
-- Odhad z dosavadních logů (`runs/llm_logs/calls.jsonl`): ~5–6 volání na pacienta při 5 bězích (teď 3 běhy → ~4), ~25 s
+- Paralelní pacienti: `ANALYZE_WORKERS=2` (výchozí); každý pacient = 5 běhů extrakce + medikace (`runs.n` v `backend/config.yaml`, přepis env `ANALYSIS_RUNS`).
+- Odhad z dosavadních logů (`runs/llm_logs/calls.jsonl`): ~5–6 volání na pacienta, ~25 s
   a ~12 tis. vstupních / ~1,7 tis. výstupních tokenů na volání → 50 pacientů ≈ 280 volání,
   řádově 0,5–1,5 hodiny podle limitů serveru.
 - Logy volání (celé prompty) jsou v `runs/llm_logs/` – nejsou v gitu a na server se nekopírují.

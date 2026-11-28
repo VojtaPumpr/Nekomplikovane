@@ -78,7 +78,7 @@ def analyze_case(
         temperature = float(runs_cfg.get("fast_temperature", 0.0))
     else:
         # ANALYSIS_RUNS overrides config.yaml (e.g. cheaper runs on the server)
-        n_runs = int(os.environ.get("ANALYSIS_RUNS") or runs_cfg.get("n", 3))
+        n_runs = int(os.environ.get("ANALYSIS_RUNS") or runs_cfg.get("n", 5))
         temperature = float(llm_cfg.get("temperature", 0.7))
     rules = CdcRules.load(cfg.path(cfg["rules"]))
     extract_prompt, extract_version = load_prompt(cfg.path(cfg["prompt"]["extract"]))

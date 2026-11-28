@@ -14,7 +14,7 @@ llm:
   max_tokens: 8000
   context_tokens: 32000             # prompt budget (tokens) before truncation
   log_dir: "../runs/llm_logs"
-runs: { n: 3, fast_mode_n: 1, fast_temperature: 0.0, workers: 4 }   # n: env ANALYSIS_RUNS overrides (5 until 2026-11-28)
+runs: { n: 5, fast_mode_n: 1, fast_temperature: 0.0, workers: 4 }   # n: env ANALYSIS_RUNS overrides
 prompt:
   extract: "prompts/extract_v1.md"
   medication: "prompts/medication_v1.md"
