@@ -1,0 +1,12 @@
+vytvoř zobrazení pro telefon.
+
+Na horní liště chci logo FN Brno a vpravo ikonku přihlášeného doktora
+
+Nahoře bude vyhledávání pacientů podle Jména, ID pacienta a rodného čísla. Pacienti budou rozděleni podle toho, na jakém oddělení budou. Buď na standartním oddělení, na JIP, na ARO, nebo na ORIM. Zároveň budou rozděleni po jednotlivých pokojích. Jestliže nebudou data o jednotlivých pokojích tak je dej dohromady. Pacienti, které má daný lékař vedené jako "moji pacienti" budou označeni hvězdičkou. Po rozkliknutí se objeví jejich další informace ohledně hospitalizace. Nahoře bude šipka zpět, vedoucí zpátky na seznam pacientů a tlačítko "režim vizity". Pod těmito tlačítky budou informace pacienta, důvod hospitalizace a varování ohledně komplikací stejně jako je ve webové aplikaci. Pod nimi bude opět svislá časová osa, kde bude možné si vše rozkliknout. 
+
+Režim vizity povede na novou obrazovku, nahoře budou informace pacienta a jeho umístění na oddělení, důvod hospitalizace a veškeré komplikace. Pod tím bude textové pole "Dnešek:" kde budou informace co je naplánováno z předchozího dne (v předchozí epikríze jako text za "plán:", pokud v předchozí epikríze zmíněno. Lékař bude moct psát do pole dnešní epikrízi a dělat si poznámky, které se budou automaticky průběžně ukládat. 
+
+Dále bude dole časová osa, kde budou jednotlivé dny a výsledky laboratorních vyšetření, radiologických vyšetření a podobně. Ty bude možné rozkliknout a zobrazí se jednotlivé rozepsané soubory. Stejně jako ve webové aplikaci zvýrazni dny operace a s komplikacemi.
+
+
+
