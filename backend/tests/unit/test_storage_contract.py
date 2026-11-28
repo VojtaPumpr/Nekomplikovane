@@ -1,5 +1,7 @@
 """Shared contract tests for storage implementations (memory always, IRIS with -m iris)."""
 
+import uuid
+
 import pytest
 
 from storage.interfaces import FewShotRecord
@@ -48,18 +50,23 @@ def test_fhir_search_by_encounter(repos):
 
 def test_app_repository(repos):
     _, app, _ = repos
-    u = app.add_user({"login": "contract", "display_name": "X", "role": "doctor", "password_hash": "h"})
-    assert app.get_user_by_login("contract")["id"] == u["id"]
+    # IRIS persists between runs – use unique IDs so the contract test is isolated
+    suffix = uuid.uuid4().hex[:8]
+    login = f"contract-{suffix}"
+    eid = f"contract-e-{suffix}"
+    analysis = f"contract-a-{suffix}"
+    u = app.add_user({"login": login, "display_name": "X", "role": "doctor", "password_hash": "h"})
+    assert app.get_user_by_login(login)["id"] == u["id"]
     app.add_favorite(u["id"], "p1")
     app.add_favorite(u["id"], "p2")
     app.remove_favorite(u["id"], "p1")
     assert app.list_favorites(u["id"]) == ["p2"]
-    app.save_result("e1", {"analysis_id": "a1"})
-    app.save_result("e1", {"analysis_id": "a2"})
-    assert app.latest_result("e1")["analysis_id"] == "a2" and len(app.list_results("e1")) == 2  # never overwritten
-    assert app.encounter_of_analysis("a1") == "e1"
-    app.add_review_action({"complication_id": "a2.C1", "encounter_id": "e1", "user_id": u["id"], "action": "confirm"})
-    assert len(app.list_review_actions(complication_id="a2.C1")) == 1
+    app.save_result(eid, {"analysis_id": f"{analysis}-1"})
+    app.save_result(eid, {"analysis_id": f"{analysis}-2"})
+    assert app.latest_result(eid)["analysis_id"] == f"{analysis}-2" and len(app.list_results(eid)) == 2  # never overwritten
+    assert app.encounter_of_analysis(f"{analysis}-1") == eid
+    app.add_review_action({"complication_id": f"{analysis}-2.C1", "encounter_id": eid, "user_id": u["id"], "action": "confirm"})
+    assert len(app.list_review_actions(complication_id=f"{analysis}-2.C1")) == 1
 
 
 def test_vector_index(repos):

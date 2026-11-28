@@ -46,7 +46,6 @@ je vždy v extension `source-relative-datetime`.
 |---|---|
 | `spec/document_types.json` | všechny `TypDokumentu` a jejich FHIR resource |
 | `spec/item_keys.json` | všechny `Metadata/Item@Key` a jejich cíle |
-| `spec/code_mappings.json` | jediné explicitní převody hodnot, zatím `neguje` |
 | `spec/fhir_defaults.json` | povinné strukturální minimum FHIR |
 | `spec/dataset.json` | anchor, timezone, base URL, verze |
 

@@ -33,8 +33,10 @@ Projekt: webová aplikace pro lékaře, která z hospitalizační dokumentace (F
 ## Příkazy
 
 ```
-make up          # docker compose (IRIS, backend, frontend)
+make up          # docker compose (backend, frontend; IRIS jen s --profile iris)
+make up-iris     # aplikace nad samostatným IRIS z `make docker-up`
 make seed        # demo data
+make seed-users  # jen demo účty (reální pacienti z IRIS FHIR)
 make test        # výchozí testy – bez IRIS, sítě a stahování modelů
 make test-iris   # testy proti IRIS (jen když běží)
 make test-e2e    # Playwright

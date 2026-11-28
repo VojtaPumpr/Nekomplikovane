@@ -1,0 +1,21 @@
+# Aplikace (`make up`) nad IRIS, který běží samostatně z `make docker-up`.
+#
+#   make docker-up && make build && make load
+#   make up-iris          # http://localhost:8080
+#
+# Backend mluví s kontejnerem `iris-fhir` přes publikované porty na hostiteli
+# (`host.docker.internal`, na Linuxu díky extra_hosts host-gateway).
+# Data (pacienti, dokumenty, výsledky review) jsou v IRIS; při prvním startu se
+# založí jen demo uživatelské účty, reální pacienti se čtou z IRIS FHIR.
+services:
+  backend:
+    environment:
+      STORAGE_BACKEND: iris
+      IRIS_HOST: ${IRIS_DOCKER_HOST:-host.docker.internal}
+      IRIS_PORT: ${IRIS_PORT:-1972}
+      IRIS_NAMESPACE: ${IRIS_NAMESPACE:-FHIRSERVER}
+      IRIS_USER: ${IRIS_USER:-SuperUser}
+      IRIS_PASSWORD: ${IRIS_PASSWORD:-SYS}
+      IRIS_FHIR_URL: ${IRIS_FHIR_URL_DOCKER:-http://host.docker.internal:52773/fhir/r4}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

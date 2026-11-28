@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+import time
 import unicodedata
 from datetime import date
 
@@ -78,17 +79,44 @@ def format_icd(code: str | None) -> str | None:
 
 
 class ClinicalService:
+    #: How long the patient/encounter indexes are reused (FHIR searches are expensive,
+    #: listing 500 patients must not do 500 follow-up requests). Imports invalidate.
+    CACHE_TTL_SECONDS = 60.0
+
     def __init__(self, fhir):
         self.fhir = fhir
         self._case_cache: dict[str, CaseInput] = {}
         self._lock = threading.Lock()
+        self._patients: list[dict] | None = None
+        self._patients_by_id: dict[str, dict] = {}
+        self._patients_at = 0.0
+        self._encounters: dict[str, list[dict]] | None = None
+        self._encounters_at = 0.0
+
+    def _fresh(self, at: float) -> bool:
+        return at > 0 and (time.monotonic() - at) < self.CACHE_TTL_SECONDS
 
     # ---- patients
     def patients(self) -> list[dict]:
-        return sorted(self.fhir.search("Patient"), key=lambda p: fold(patient_name(p)))
+        with self._lock:
+            if self._patients is not None and self._fresh(self._patients_at):
+                return list(self._patients)
+        patients = sorted(self.fhir.search("Patient"), key=lambda p: fold(patient_name(p)))
+        with self._lock:
+            self._patients = patients
+            self._patients_by_id = {p["id"]: p for p in patients}
+            self._patients_at = time.monotonic()
+        return list(patients)
+
+    def _cached_patient(self, pid: str) -> dict | None:
+        with self._lock:
+            if self._patients is None or not self._fresh(self._patients_at):
+                return None
+            return self._patients_by_id.get(pid)
 
     def patient(self, pid: str) -> dict | None:
-        return self.fhir.get("Patient", pid)
+        cached = self._cached_patient(pid)
+        return cached if cached is not None else self.fhir.get("Patient", pid)
 
     def search(self, q: str) -> list[dict]:
         """Prefix match on name parts, RČ (with or without slash), patient ID or case ID."""
@@ -108,9 +136,25 @@ class ClinicalService:
         return out
 
     # ---- encounters
+    def _encounter_index(self) -> dict[str, list[dict]]:
+        """All encounters grouped by patient (one FHIR search instead of N)."""
+        with self._lock:
+            if self._encounters is not None and self._fresh(self._encounters_at):
+                return self._encounters
+        index: dict[str, list[dict]] = {}
+        for enc in self.fhir.search("Encounter"):
+            pid = (enc.get("subject") or {}).get("reference", "").removeprefix("Patient/")
+            if pid:
+                index.setdefault(pid, []).append(enc)
+        for encs in index.values():
+            encs.sort(key=lambda e: (e.get("period") or {}).get("start", ""), reverse=True)
+        with self._lock:
+            self._encounters = index
+            self._encounters_at = time.monotonic()
+        return index
+
     def encounters(self, pid: str) -> list[dict]:
-        encs = self.fhir.search("Encounter", patient=f"Patient/{pid}")
-        return sorted(encs, key=lambda e: (e.get("period") or {}).get("start", ""), reverse=True)
+        return list(self._encounter_index().get(pid, []))
 
     def encounter(self, eid: str) -> dict | None:
         return self.fhir.get("Encounter", eid)
@@ -163,6 +207,12 @@ class ClinicalService:
                 self._case_cache.clear()
             else:
                 self._case_cache.pop(eid, None)
+            # a new/updated encounter can also change the patient/encounter lists
+            self._patients = None
+            self._patients_by_id = {}
+            self._patients_at = 0.0
+            self._encounters = None
+            self._encounters_at = 0.0
 
     def record_allergies(self, pid: str) -> list[str]:
         out = []
