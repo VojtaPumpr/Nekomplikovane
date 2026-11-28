@@ -40,6 +40,7 @@ export function PatientPage() {
           key={current}
           encounterId={current}
           title="Současná hospitalizace"
+          showPeriod={false}
           between={
             <>
               <MedicationTeaser onOpen={() => navigate(`/patients/${p.id}/encounters/${current}/medication`)} />

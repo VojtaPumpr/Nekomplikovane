@@ -72,6 +72,7 @@ describe("Režim vizity on the web", () => {
     expect(visitButton).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("textbox", { name: "Text dnešního záznamu" })).toBeNull();
     expect(screen.queryByText(/přesná citace/)).toBeNull();
+    expect(screen.queryByText(/příjem:/)).toBeNull();
     const teaserText = teaser.textContent ?? "";
     expect(teaserText).toContain("Farmakoterapie");
     expect(teaserText).not.toContain("Předoperační");

@@ -16,7 +16,12 @@ import { useToast } from "./toast";
 type Dialog = { kind: "reject" | "regrade" | "history" | "confirmGrade"; c: Complication } | null;
 
 /** Complication table + timeline of one hospitalization (current or previous). */
-export function EncounterSection({ encounterId, title, between }: { encounterId: string; title: string; between?: React.ReactNode }) {
+export function EncounterSection({ encounterId, title, between, showPeriod = true }: {
+  encounterId: string;
+  title: string;
+  between?: React.ReactNode;
+  showPeriod?: boolean;
+}) {
   const { user } = useAuth();
   const toast = useToast();
   const comps = useComplications(encounterId);
@@ -76,7 +81,7 @@ export function EncounterSection({ encounterId, title, between }: { encounterId:
       <Card className="p-3 md:p-4" aria-label={title}>
         <h2 className="mb-3 flex flex-wrap items-center gap-2 text-lg font-bold text-primary">
           <IconClipboard width="1.4em" height="1.4em" /> {title}
-          {timeline.data && (
+          {showPeriod && timeline.data && (
             <span className="text-sm font-normal text-ink-muted">
               (příjem: {formatDate(timeline.data.period_start)} – {timeline.data.period_end ? formatDate(timeline.data.period_end) : "dosud"})
             </span>
