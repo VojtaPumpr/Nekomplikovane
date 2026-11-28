@@ -4,13 +4,13 @@
   "response": {
     "medications": [
       {
-        "name": "Prestarium",
+        "name": "Rosuvastatin",
         "dose": "",
         "phase": "preoperative",
         "category": "other",
         "atc_guess": null,
-        "segment_id": "D02:L9",
-        "quote": "FA: Prestarium Neo 5 mg 1-0-0, Eliquis 5 mg 1-0-1 (vysazeno před výkonem), Sertralin 50 mg 1-0-0"
+        "segment_id": "D02:L8",
+        "quote": "FA: Rosuvastatin 10 mg 0-0-1, Controloc 20 mg 1-0-0"
       },
       {
         "name": "cefazolin",
@@ -27,7 +27,7 @@
         "phase": "discharge",
         "category": "anticoagulant",
         "atc_guess": null,
-        "segment_id": "D23:L24",
+        "segment_id": "D20:L23",
         "quote": "LMWH profylaxe do 28 dnů od operace"
       }
     ],

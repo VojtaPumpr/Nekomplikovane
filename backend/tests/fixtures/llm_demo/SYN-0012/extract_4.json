@@ -5,10 +5,16 @@
     "complications": [],
     "intraoperative": {
       "no_complications_stated": {
-        "segment_id": "D07:L10",
+        "segment_id": "D07:L12",
         "quote": "peroperačně bez komplikací"
       },
-      "events": []
+      "events": [
+        {
+          "description": "peroperační transfuze",
+          "segment_id": "D16:L14",
+          "quote": "Peroperačně podána 1 TU erymasy"
+        }
+      ]
     }
   }
 }

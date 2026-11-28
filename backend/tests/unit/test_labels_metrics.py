@@ -49,3 +49,32 @@ def test_atc_categories():
     assert category_from_atc("N02BB02") == "analgesic"
     assert category_from_atc("A02BC02") == "other"
     assert category_from_atc(None) is None
+
+
+def test_detection_and_distance():
+    from cdc_harness.eval.metrics import detection_and_distance, error_type
+
+    gold = ["none", "none", "I", "IIIa", "II", "IVa", "II"]
+    pred = ["none", "II", "none", "IIIa", "I", "II", "not_assigned"]
+    d = detection_and_distance(gold, pred)
+    assert d["missed_complications"] == 1 and d["false_alarms"] == 1
+    assert d["detection_sensitivity"] == round(3 / 4, 4) and d["detection_specificity"] == 0.5
+    # distances on assigned cases (none<I<II<IIIa<IIIb<IVa): 0, +2, -1, 0, -1, -3  -> mean |d| = 7/6
+    assert d["mean_abs_grade_error"] == round(7 / 6, 4)
+    assert d["under_graded"] == 3 and d["over_graded"] == 1 and d["off_by_2_plus"] == 2
+    assert [error_type(g, p) for g, p in zip(gold, pred)] == [
+        "ok", "2_off_by_2_plus", "1_missed", "ok", "4_off_by_1", "2_off_by_2_plus", "0_not_assigned"]
+    assert error_type("none", "I") == "3_false_alarm"
+    rep = full_report([{"gold": g, "pred": p} for g, p in zip(gold, pred)])
+    assert rep["missed_complications"] == 1
+
+
+def test_error_sheet(tmp_path):
+    from cdc_harness.eval.runner import write_error_sheet
+
+    rows = [{"case_id": "A", "gold": "II", "pred": "none"}, {"case_id": "B", "gold": "I", "pred": "I"},
+            {"case_id": "C", "gold": "I", "pred": "II"}]
+    write_error_sheet(rows, tmp_path)
+    lines = (tmp_path / "errors.csv").read_text(encoding="utf-8").splitlines()
+    assert lines[0].startswith("# cause:") and lines[1].startswith("priority;case_id")
+    assert lines[2].startswith("1_missed;A;") and lines[3].startswith("4_off_by_1;C;") and len(lines) == 4

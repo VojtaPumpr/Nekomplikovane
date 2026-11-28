@@ -11,10 +11,10 @@ RENEW_DATASET ?= dataset/synthetic
 
 .PHONY: all parse build validate load stats spec test test-parser test-backend test-frontend test-iris test-e2e \
         install install-backend install-frontend up up-iris down seed seed-users seed-doctor dev-backend dev-frontend openapi demo-fixtures \
-        splits labels-stats index-train eval baseline ablation iris-check clean docker-up docker-down reset-iris renew_all jdbc-driver \
+        splits labels-stats index-train eval baseline ablation dev-set eval-dev-smoke baseline-dev eval-dev ablation-dev guard-final iris-check clean docker-up docker-down reset-iris renew_all jdbc-driver \
         test-cases fixtures-test build-test seed-test-analyses renew_test \
         split-cases fixtures-split build-split seed-split-analyses renew_split renew_demo \
-        fixtures-split-force build-split-force ensure-iris load-split seed-split-analyses-run
+        fixtures-split-force build-split-force ensure-iris load-split seed-split-analyses-run guard-split
 
 all: build
 
@@ -131,14 +131,50 @@ labels-stats:
 index-train:
 	$(CDC) index-train
 
-baseline:
-	$(CDC) baseline --split test --out runs/baseline_test
+# ---- Testování (návod: documentation/testovani.md)
+# Ladí se na DEV sadě (eval/dev_cases.txt, 50 případů z trainu). Test (151) jen jednou na konci: FINAL=1.
+TS := $(shell date +%Y%m%d_%H%M)
+DEV_CASES_FILE := eval/dev_cases.txt
+DEV_CASES = $(shell grep -v '^[#]' $(DEV_CASES_FILE) | sed 's/ .*//' | paste -sd, -)
+SMOKE_CASES = $(shell grep -v '^[#]' $(DEV_CASES_FILE) | sed 's/ .*//' | awk 'NR%5==1' | paste -sd, -)
+NAME ?= run
+PREV ?=
+WORKERS ?= 2
+RUN ?=
+EVAL_ARGS ?=
 
-eval:
-	$(CDC) eval --split test --baseline runs/baseline_test --out runs/eval_test
+dev-set:  ## jednou: pevná dev sada z trainu -> eval/dev_cases.txt
+	$(PYTHON) scripts/make_dev_set.py
 
-ablation:
-	$(CDC) ablation --split test --out runs/ablation_test
+eval-dev-smoke:  ## 10 dev případů, rychlý režim (1 běh), bez few-shot – ověří běh, čas a tokeny
+	$(CDC) eval --split train --cases $(SMOKE_CASES) --mode fast --no-few-shot --workers $(WORKERS) --out runs/$(TS)_dev_smoke $(EVAL_ARGS)
+
+baseline-dev:  ## zero-shot baseline na dev sadě (srovnávací bod pro ladění)
+	$(CDC) baseline --split train --cases $(DEV_CASES) --workers $(WORKERS) --out runs/baseline_dev
+
+eval-dev:  ## pipeline na dev sadě: make eval-dev NAME=popis_zmeny PREV=runs/<předchozí běh>
+	$(CDC) eval --split train --cases $(DEV_CASES) --workers $(WORKERS) \
+		$(if $(wildcard runs/baseline_dev/metrics.json),--baseline runs/baseline_dev,) \
+		$(if $(PREV),--previous $(PREV),) --out runs/$(TS)_dev_$(NAME) $(EVAL_ARGS)
+
+ablation-dev:  ## ablace na dev sadě (full / bez few-shot / N=1)
+	$(CDC) ablation --split train --cases $(DEV_CASES) --workers $(WORKERS) --out runs/$(TS)_ablation_dev
+
+guard-final:
+	@if [ "$(FINAL)" != "1" ]; then \
+		echo "STOP: tohle běží na TEST splitu – ten je jen pro finální měření se zmrazenou konfigurací." >&2; \
+		echo "      Ladění: make eval-dev. Finální měření: make baseline FINAL=1 / make eval FINAL=1 / make ablation FINAL=1" >&2; \
+		exit 1; \
+	fi
+
+baseline: guard-final
+	$(CDC) baseline --split test --workers $(WORKERS) --out runs/baseline_test
+
+eval: guard-final  ## finální měření; 2. opakování: make eval FINAL=1 RUN=2
+	$(CDC) eval --split test --workers $(WORKERS) --baseline runs/baseline_test --out runs/eval_test$(if $(RUN),_$(RUN),) $(EVAL_ARGS)
+
+ablation: guard-final
+	$(CDC) ablation --split test --workers $(WORKERS) --baseline runs/baseline_test --out runs/ablation_test
 
 iris-check:
 	$(PYTHON) scripts/iris_check.py
@@ -186,7 +222,16 @@ BUILD_FP := $(STATE_DIR)/$(SPLIT).build
 LOADED_FP := $(STATE_DIR)/$(SPLIT).loaded
 ANALYSES_FP := $(STATE_DIR)/$(SPLIT).analyses
 
-split-cases:
+# Test split se do aplikace nenahrává, dokud neproběhne finální evaluace (test je held-out).
+# Vědomé přebití: make renew_test ALLOW_TEST_SHOWCASE=1
+guard-split:
+	@if [ "$(SPLIT)" = "test" ] && [ "$(ALLOW_TEST_SHOWCASE)" != "1" ]; then \
+		echo "STOP: SPLIT=test nahraje testové případy (s odpověďmi odvozenými z labelů) do aplikace." >&2; \
+		echo "      Test je vyhrazený pro finální evaluaci (make eval). Až po ní: ALLOW_TEST_SHOWCASE=1" >&2; \
+		exit 1; \
+	fi
+
+split-cases: guard-split
 	$(PYTHON) scripts/cases_for_split.py --split $(SPLIT) --out out/$(SPLIT)_cases.txt
 
 fixtures-split: split-cases  ## fixtures pro SPLIT; přegeneruje jen při změně labels/splits/XML
@@ -256,6 +301,7 @@ seed-split-analyses-run:
 		backend python /app/scripts/seed_test_analyses.py --timeout 1800 $(ARGS)
 
 renew_split:  ## inkrementální obnova splitu: změní jen to, co se skutečně změnilo
+	$(MAKE) guard-split SPLIT=$(SPLIT)
 	$(MAKE) ensure-iris SPLIT=$(SPLIT)
 	$(MAKE) fixtures-split SPLIT=$(SPLIT)
 	$(MAKE) build-split SPLIT=$(SPLIT)
@@ -267,7 +313,7 @@ renew_split:  ## inkrementální obnova splitu: změní jen to, co se skutečně
 renew_demo:  ## !!! demo nad train splitem (test zůstává čistý pro evaluaci)
 	$(MAKE) renew_split SPLIT=train
 
-renew_test:  ## !!! test showcase (label-derived fixtures; NENÍ evaluace)
+renew_test:  ## !!! test showcase (label-derived fixtures; NENÍ evaluace; jen s ALLOW_TEST_SHOWCASE=1 po finální evaluaci)
 	$(MAKE) renew_split SPLIT=test
 
 # aliasy pro starší názvy

@@ -31,11 +31,11 @@ Demo pacienti (všechny osobní údaje jsou **smyšlené**, rodná čísla zač�
 |---|---|---|
 | Jana Nováková | SYN-0001 | komplikace I potvrzená lékařem, alergie PNC, souhlasy |
 | Petr Dvořák | SYN-0004 + SYN-0006 | IIIa (absces, CT drenáž v LA) + předchozí hospitalizace bez komplikací |
-| Marie Svobodová | SYN-0003 | bez komplikací (zelené pole) |
+| Marie Svobodová | SYN-0012 | bez komplikací (zelené pole) |
 | Josef Černý | SYN-0010 | jistá II + **suspektní IIIb** (žlutá, „II, suspektně IIIb“) |
 | Eva Procházková | SYN-0002 | IVa (renální selhání, ORIM, CVVHDF) |
 | Karel Veselý | SYN-0005 | analýza neproběhla („Analýza nedostupná“, „Spustit analýzu“) |
-| Alena Horáková | SYN-0009 | I (paralytický ileus) |
+| Alena Horáková | SYN-0272 | I (paralytický ileus) |
 
 ## Celé demo v Dockeru
 
@@ -75,9 +75,12 @@ Demo stojí na **train** splitu, test zůstává čistý pro evaluaci (viz `docu
 
 ```bash
 make renew_demo                 # čistá IRIS + 349 train případů + lékaři + analýzy s citacemi + aplikace
-make renew_test                 # test showcase (151 případů, label-derived fixtures – NENÍ evaluace)
+make renew_test ALLOW_TEST_SHOWCASE=1  # test showcase (151 případů, label-derived fixtures – NENÍ evaluace)
 make renew_all                  # všech 500 případů, bez rozdělení na splity
 ```
+
+> **Pozor:** výsledky analýz v demu (`renew_demo`, `make seed`) **nejsou výstup modelu** – jsou to syntetické fixtures odvozené z labelů / ručně napsané. Neprezentovat je jako přesnost klasifikace; tu měří jen `make eval`.
+> `make renew_test` (a cokoli se `SPLIT=test`) bez `ALLOW_TEST_SHOWCASE=1` skončí chybou: testové případy se do aplikace nenahrávají, dokud neproběhne finální evaluace – jinak by je tým viděl i s „odpověďmi“ a test by přestal být nezávislý.
 
 `renew_demo` i `renew_test` jsou zkratky nad `make renew_split SPLIT=train|test`:
 
@@ -233,19 +236,12 @@ cd ~/mezi_radky_hledej_drozdi && make dev-frontend   # http://localhost:5173
 
 ### 8. Evaluace
 
-Nejdřív malý vzorek:
+Postup je v **`documentation/testovani.md`**. Ladí se na dev sadě (50 případů z trainu), test se spouští jen jednou na konci:
 
 ```bash
-python3 -m cdc_harness eval --split test --limit 10 --no-few-shot --out runs/eval_10
-# výsledek: runs/eval_10/report.md
-```
-
-Celý test split (151 případů × 5 běhů – dlouho a hodně tokenů):
-
-```bash
-make baseline      # zero-shot baseline → runs/baseline_test
-make eval          # pipeline → runs/eval_test/report.md (srovnání s baseline)
-make ablation      # full vs. bez few-shot vs. N = 1
+make eval-dev-smoke   # 10 dev případů, rychlý režim – ověří běh, čas a tokeny
+make baseline-dev     # zero-shot baseline na dev
+make eval-dev NAME=v1 # celá pipeline na dev → runs/<datum>_dev_v1/report.md + errors.csv
 ```
 
 Few-shot navíc potřebuje lokální embedding model (stahuje se, klíč nepotřebuje):
@@ -315,12 +311,17 @@ Lékař nebo admin: menu uživatele → **Importovat XML** (nebo `POST /api/v1/i
 
 ## Evaluace (spouští člověk s klíčem)
 
+Podrobný plán a návod: **`documentation/testovani.md`**. Ladí se na dev sadě (`eval/dev_cases.txt`, 50 případů z trainu), test (151) jen jednou na konci:
+
 ```bash
-make labels-stats     # rozložení tříd v train/test (dataset/splits.csv)
-make index-train      # few-shot index z train splitu (stáhne embedding model e5)
-make baseline         # zero-shot baseline → runs/baseline_test
-make eval             # pipeline na test splitu → runs/eval_test/report.md (srovnání s baseline)
-make ablation         # full vs. bez few-shot vs. N = 1
+make labels-stats     # rozložení tříd v train/test
+make eval-dev-smoke   # 10 dev případů, rychlý režim – ověří běh, čas, tokeny
+make baseline-dev     # zero-shot baseline na dev
+make eval-dev NAME=v1 # pipeline na dev → runs/<datum>_dev_v1/report.md + errors.csv
+make index-train      # volitelně few-shot index z train splitu (stáhne embedding model e5)
+make baseline FINAL=1 # finální měření na testu (bez FINAL=1 skončí chybou)
+make eval FINAL=1
+make ablation FINAL=1
 ```
 
 Bez klíče lze ověřit, že vše běží: `cd backend && python -m cdc_harness eval --split test --fake-llm tests/fixtures/llm --fake-embedder`.

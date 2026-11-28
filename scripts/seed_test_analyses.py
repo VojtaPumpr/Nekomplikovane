@@ -26,10 +26,21 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--timeout", type=float, default=1800, help="Max. čekání na analýzy (s)")
     ap.add_argument("--skip-existing", action="store_true", help="Přeskočit hospitalizace, které už mají výsledek")
+    ap.add_argument(
+        "--real-llm",
+        action="store_true",
+        help="Analyzovat skutečným modelem (LLM_API_KEY). Bez přepínače vždy jen syntetické fixtures – "
+        "jinak by jedno spuštění poslalo na model stovky případů.",
+    )
     args = ap.parse_args()
 
     _load_dotenv()
-    os.environ.setdefault("LLM_MODE", "fake")
+    if args.real_llm:
+        os.environ["LLM_MODE"] = "real"
+    else:
+        # .env typically contains LLM_MODE=auto -> with an exported key it would call the real model
+        os.environ["LLM_MODE"] = "fake"
+    print(f"LLM_MODE={os.environ['LLM_MODE']}", flush=True)
 
     from app.container import Container
 

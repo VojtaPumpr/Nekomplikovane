@@ -47,6 +47,46 @@ def within_one(gold: list[str], pred: list[str]) -> float:
     return round(sum(ok) / len(ok), 4) if ok else 0.0
 
 
+def detection_and_distance(gold: list[str], pred: list[str]) -> dict:
+    """Clinically oriented view: was a complication found at all, and how far off is the grade.
+
+    Only cases with an assigned grade (``pred`` in PATIENT_GRADES) count; ``not_assigned``
+    is reported by ``coverage``. Distance = difference of ordinal ranks (none < I < … < V).
+    """
+    pairs = [(g, p) for g, p in zip(gold, pred) if p in PATIENT_GRADES and g in PATIENT_GRADES]
+    pos = [(g, p) for g, p in pairs if g != "none"]
+    neg = [(g, p) for g, p in pairs if g == "none"]
+    missed = sum(p == "none" for _, p in pos)
+    false_alarm = sum(p != "none" for _, p in neg)
+    dist = [grade_rank(p) - grade_rank(g) for g, p in pairs]
+    return {
+        "missed_complications": missed,  # gold has a complication, prediction "none"
+        "false_alarms": false_alarm,  # gold "none", prediction a complication
+        "detection_sensitivity": round((len(pos) - missed) / len(pos), 4) if pos else None,
+        "detection_specificity": round((len(neg) - false_alarm) / len(neg), 4) if neg else None,
+        "mean_abs_grade_error": round(sum(abs(d) for d in dist) / len(dist), 4) if dist else None,
+        "under_graded": sum(d < 0 for d in dist),
+        "over_graded": sum(d > 0 for d in dist),
+        "off_by_2_plus": sum(abs(d) >= 2 for d in dist),
+    }
+
+
+def error_type(gold: str, pred: str) -> str:
+    """Priority class of an error for the manual error analysis (lower = look first)."""
+    if gold == pred:
+        return "ok"
+    if pred not in PATIENT_GRADES:
+        return "0_not_assigned"
+    if gold != "none" and pred == "none":
+        return "1_missed"
+    d = abs(grade_rank(pred) - grade_rank(gold))
+    if d >= 2:
+        return "2_off_by_2_plus"
+    if gold == "none":
+        return "3_false_alarm"
+    return "4_off_by_1"
+
+
 def full_report(rows: list[dict]) -> dict:
     """``rows``: case_id, gold, pred, confidence_level, confidence_score, certainty_group,
     citation_matches (dict), usage (dict)."""
@@ -94,6 +134,7 @@ def full_report(rows: list[dict]) -> dict:
         "macro_f1_on_covered": cov_metrics["macro_f1"] if cov_metrics else None,
         "strict_accuracy": strict["accuracy"],
         "within_one_grade": within_one(gold, pred),
+        **detection_and_distance(gold, pred),
         "calibration_by_level": calib,
         "calibration_by_score": calib_bins,
         "accuracy_by_certainty": certainty,

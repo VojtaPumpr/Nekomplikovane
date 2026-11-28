@@ -6,10 +6,10 @@
       {
         "id": "C1",
         "description": "prolongovaný paralytický ileus",
-        "onset_day": 3,
+        "onset_day": 5,
         "evidence": [
           {
-            "segment_id": "D11:L13",
+            "segment_id": "D13:L11",
             "quote": "Břicho meteoristické, peristaltika neslyšná, plyny neodchází."
           }
         ],
@@ -18,14 +18,14 @@
             "type": "grade1_drug",
             "detail": "prokinetika",
             "anesthesia": "not_applicable",
-            "segment_id": "D11:L13",
+            "segment_id": "D13:L11",
             "quote": "prokinetika"
           },
           {
             "type": "physiotherapy",
             "detail": "mobilizace",
             "anesthesia": "not_applicable",
-            "segment_id": "D11:L13",
+            "segment_id": "D13:L11",
             "quote": "mobilizace"
           }
         ],
@@ -43,7 +43,7 @@
     ],
     "intraoperative": {
       "no_complications_stated": {
-        "segment_id": "D07:L11",
+        "segment_id": "D07:L9",
         "quote": "peroperačně bez komplikací"
       },
       "events": []
