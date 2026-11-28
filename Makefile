@@ -22,6 +22,7 @@ all: build
 # ať je balení na jednom místě.
 include $(ROOT)/packaging/desktop/Makefile
 include $(ROOT)/packaging/android/Makefile
+include $(ROOT)/packaging/vps/Makefile
 
 # ---------------------------------------------------------------- XML -> FHIR parser (colleague)
 parse:
