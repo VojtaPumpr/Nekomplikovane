@@ -635,7 +635,7 @@
       '<div class="search-wrap">' +
       icon("search", 18) +
       '<input id="patientSearch" class="input" type="search" inputmode="search" enterkeyhint="search" ' +
-      'placeholder="Vyhledat pacienta (jméno, ID nebo rodné číslo)" aria-label="Vyhledat pacienta" autocomplete="off" value="' +
+      'placeholder="Vyhledat pacienta…" aria-label="Vyhledat pacienta" autocomplete="off" value="' +
       esc(state.query) +
       '">' +
       "</div>" +
@@ -1185,7 +1185,8 @@
       actions.push('<button class="btn btn-secondary btn-sm" type="button" data-action="comp-regrade" data-id="' + esc(c.id) + '">Změnit stupeň</button>');
     }
     if (isDoctor() && c.can_undo) {
-      actions.push('<button class="btn btn-secondary btn-sm" type="button" data-action="comp-undo" data-id="' + esc(c.id) + '">Vrátit poslední akci</button>');
+      var undoLabel = confirmed ? "Odvolat potvrzení" : "Vrátit poslední akci";
+      actions.push('<button class="btn ' + (confirmed ? "btn-danger" : "btn-secondary") + ' btn-sm" type="button" data-action="comp-undo" data-id="' + esc(c.id) + '">' + undoLabel + "</button>");
     }
     if (isDoctor() && c.history && c.history.length) {
       actions.push('<button class="btn btn-ghost btn-sm" type="button" data-action="comp-history" data-id="' + esc(c.id) + '">Historie</button>');

@@ -205,6 +205,7 @@ function fakeFetch(url, init) {
         c.grade = body.grade || c.grade_candidates[c.grade_candidates.length - 1];
         c.grade_candidates = [c.grade];
         c.certainty = "certain";
+        c.can_undo = true;
         c.history = [{ at: iso(0, 9, 0), actor: "MUDr. Tereza Malá", action: "confirm", grade: c.grade, reason_code: null, reason_text: null, detail: null }];
       } else if (action === "reject") {
         c.status = "rejected";
@@ -215,8 +216,10 @@ function fakeFetch(url, init) {
         c.grade = body.grade;
         c.grade_candidates = [body.grade];
         c.certainty = "certain";
+        c.can_undo = true;
       } else if (action === "undo") {
         c.status = "ai_suspected";
+        c.can_undo = false;
       }
     }
     return Promise.resolve(json(c));
@@ -352,6 +355,14 @@ async function main() {
     5000,
     "confirmed card"
   );
+
+  // revoke the confirmation (Odvolat potvrzení)
+  const confirmedCard = doc.querySelector('.comp-mini[data-comp-id="a.C2"]');
+  await waitFor(() => confirmedCard.querySelector('[data-action="comp-undo"]'), 5000, "revoke button");
+  assert(confirmedCard.textContent.includes("Odvolat potvrzení"), "revoke label on the confirmed card");
+  confirmedCard.querySelector('[data-action="comp-undo"]').click();
+  await waitFor(() => reviewCalls.some((c) => c.id === "a.C2" && c.action === "undo"), 5000, "undo API call");
+  await waitFor(() => doc.querySelector('.comp-mini[data-comp-id="a.C2"][data-status="ai_suspected"]'), 5000, "undo reflected after refresh");
 
   // reject with reason dialog
   doc.querySelector('[data-action="comp-reject"][data-id="a.C1"]').click();

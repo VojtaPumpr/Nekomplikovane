@@ -81,13 +81,24 @@ export function GradeCell({ c }: { c: Complication }) {
   );
 }
 
-/** "Potvrzeno lékařem": checkbox for the doctor (ticking it confirms), read-only mark for others. */
+/** "Potvrzeno lékařem": checkbox for the doctor (ticking it confirms), read-only mark for others.
+ *  A confirmed complication can be revoked (undo of the last action) while can_undo is true. */
 export function ConfirmCell({ c, h }: { c: Complication; h: ReviewHandlers }) {
   const confirmed = isPhysicianConfirmed(c);
   if (h.canReview && c.status !== "rejected") {
+    if (confirmed && c.can_undo) {
+      return (
+        <label className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-primary" data-testid="confirm-cell"
+          title="Odvolat potvrzení (vrátí poslední akci)">
+          <input type="checkbox" className="h-4 w-4 accent-primary" checked
+            aria-label="Odvolat potvrzení" onChange={() => h.onUndo(c)} />
+          <><IconVerified title="Potvrzeno lékařem" /> Potvrzeno</>
+        </label>
+      );
+    }
     return (
       <label className={`inline-flex items-center gap-1.5 text-sm ${confirmed ? "font-semibold text-primary" : "cursor-pointer"}`} data-testid="confirm-cell"
-        title={confirmed ? "Potvrzeno lékařem (vrátit lze v menu ⋯)" : "Potvrdit komplikaci"}>
+        title={confirmed ? "Potvrzeno lékařem" : "Potvrdit komplikaci"}>
         <input type="checkbox" className="h-4 w-4 accent-primary" checked={confirmed} disabled={confirmed}
           aria-label="Potvrdit komplikaci" onChange={() => h.onConfirm(c)} />
         {confirmed ? <><IconVerified title="Potvrzeno lékařem" /> Potvrzeno</> : <span className="text-ink-muted">Potvrdit</span>}
@@ -106,7 +117,7 @@ function RowMenu({ c, h }: { c: Complication; h: ReviewHandlers }) {
   const items: [string, () => void][] = [];
   if (h.canReview) items.push(["Změnit stupeň", () => h.onRegrade(c)]);
   if (h.canReview && c.status !== "ai_suspected") items.push(["Zamítnout", () => h.onReject(c)]);
-  if (h.canReview && c.can_undo) items.push(["Vrátit poslední akci", () => h.onUndo(c)]);
+  if (h.canReview && c.can_undo) items.push([isPhysicianConfirmed(c) ? "Odvolat potvrzení" : "Vrátit poslední akci", () => h.onUndo(c)]);
   if (h.onHistory) items.push(["Historie", () => h.onHistory!(c)]);
   if (!items.length) return null;
   return (

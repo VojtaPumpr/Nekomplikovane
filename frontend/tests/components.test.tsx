@@ -214,4 +214,16 @@ describe("Confirmed by physician column", () => {
     expect(box).toBeDisabled();
     expect(within(row).getByTestId("confirm-cell")).toHaveTextContent("Potvrzeno");
   });
+
+  it("a confirmed complication with can_undo can be revoked via the checkbox", async () => {
+    const h = handlers(true);
+    const data = response({ complications: [comp({ status: "confirmed", can_undo: true })] });
+    render(<ComplicationsTable data={data} {...h} onQuoteClick={() => {}} />);
+    const row = within(screen.getByTestId("complications-table")).getByTestId("complication-row");
+    const box = within(row).getByRole("checkbox", { name: "Odvolat potvrzení" });
+    expect(box).toBeChecked();
+    expect(box).toBeEnabled();
+    await userEvent.click(box);
+    expect(h.calls).toEqual(["undo:an-1.C1"]);
+  });
 });
