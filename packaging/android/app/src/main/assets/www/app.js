@@ -1813,6 +1813,11 @@
       timer: null,
       seq: 0,
       date: todayISO(),
+      day: null,
+      simulated: false,
+      previous: null,
+      saved: null,
+      savingDoc: false,
     };
   }
 
@@ -1828,16 +1833,32 @@
 
     if (state.currentEncounter) {
       try {
-        var note = await api(
-          "/encounters/" + encodeURIComponent(state.currentEncounter) + "/visit-note?date=" + encodeURIComponent(state.visit.date)
-        );
+        // Today's record (documentation/denni_zaznam.md): the day of the hospitalization, the
+        // draft (or the record already saved into the documentation) and yesterday's record.
+        var rec = await api("/encounters/" + encodeURIComponent(state.currentEncounter) + "/daily-record");
         if (seq !== state.patientSeq) return;
-        // Do not overwrite what the doctor has already typed while the note was loading.
+        state.visit.date = rec.date || state.visit.date;
+        state.visit.day = rec.day;
+        state.visit.simulated = !!rec.simulated;
+        state.visit.previous = rec.previous || null;
+        state.visit.saved = rec.saved || null;
         if (state.visit.status === "idle" || state.visit.status === "loading") {
-          state.visit.noteText = note.text || "";
+          state.visit.noteText = rec.text || "";
         }
-      } catch (ignored) {
-        // note load is optional; typing still works and saves later
+      } catch (ignoredDaily) {
+        // older server without /daily-record: plain visit note for the calendar today
+        try {
+          var note = await api(
+            "/encounters/" + encodeURIComponent(state.currentEncounter) + "/visit-note?date=" + encodeURIComponent(state.visit.date)
+          );
+          if (seq !== state.patientSeq) return;
+          // Do not overwrite what the doctor has already typed while the note was loading.
+          if (state.visit.status === "idle" || state.visit.status === "loading") {
+            state.visit.noteText = note.text || "";
+          }
+        } catch (ignored) {
+          // note load is optional; typing still works and saves later
+        }
       }
     }
     if (seq !== state.patientSeq) return;
@@ -1896,6 +1917,78 @@
     }
   }
 
+  function canWriteRecord() {
+    return !!(state.user && state.user.role === "doctor" && state.currentEncounter);
+  }
+
+  function dailyRecordHtml() {
+    var v = state.visit;
+    var out = "";
+    if (canWriteRecord()) {
+      out +=
+        '<div class="note-actions">' +
+        '<button type="button" class="btn btn-secondary" data-action="paste-yesterday"' + (v.previous ? "" : " disabled") + ">Vložit včerejší záznam</button>" +
+        '<button type="button" class="btn btn-primary" data-action="save-daily"' + (v.savingDoc || v.loading ? " disabled" : "") + ">" +
+        (v.savingDoc ? "Ukládám…" : v.saved ? "Uložit změny do dokumentace" : "Uložit do dokumentace") + "</button>" +
+        "</div>";
+    }
+    if (v.previous) {
+      out += '<p class="muted small">Včerejší záznam: ' + esc(v.previous.date ? formatDate(v.previous.date) : relDayLabel(v.previous.day)) +
+        (v.previous.written_in_app ? " (zapsaný v aplikaci)" : " (epikríza z dokumentace)") + "</p>";
+    }
+    if (v.saved) {
+      out += '<p class="note-status saved" id="dailySavedInfo">Uloženo do dokumentace' +
+        (v.saved.saved_by ? " – " + esc(v.saved.saved_by) : "") +
+        (v.saved.version && v.saved.version !== "1" ? " (verze " + esc(v.saved.version) + ")" : "") + "</p>";
+    }
+    if (v.simulated) out += '<p class="muted small">Ukončená hospitalizace (demo) – „dnešek“ je den po poslední epikríze.</p>';
+    return out;
+  }
+
+  function pasteYesterday() {
+    var v = state.visit;
+    if (!v.previous) return;
+    if (v.noteText && v.noteText.trim() && !window.confirm("Nahradit text poznámky včerejším záznamem?")) return;
+    v.noteText = v.previous.text || "";
+    var input = $("visitNoteInput");
+    if (input) input.value = v.noteText;
+    scheduleVisitNoteSave();
+  }
+
+  async function saveDailyRecord() {
+    var v = state.visit;
+    if (!canWriteRecord() || v.savingDoc) return;
+    if (!v.noteText || !v.noteText.trim()) {
+      showToast("Poznámka je prázdná – není co uložit.");
+      return;
+    }
+    if (v.timer) {
+      clearTimeout(v.timer);
+      v.timer = null;
+    }
+    v.savingDoc = true;
+    render();
+    try {
+      var rec = await api("/encounters/" + encodeURIComponent(state.currentEncounter) + "/daily-record", {
+        method: "POST",
+        body: { date: v.date, text: v.noteText },
+      });
+      v.saved = rec.saved || null;
+      v.status = "saved";
+      v.savingDoc = false;
+      showToast("Záznam uložen do dokumentace");
+      // the new day appears in the timeline
+      try {
+        state.timeline = await api("/encounters/" + encodeURIComponent(state.currentEncounter) + "/timeline");
+      } catch (ignored) {}
+      render();
+    } catch (err) {
+      v.savingDoc = false;
+      render();
+      showToast("Uložení se nezdařilo: " + err.message);
+    }
+  }
+
   function visitHtml() {
     if (!state.patient) {
       return (
@@ -1939,6 +2032,7 @@
       esc(state.visit.noteText) +
       "</textarea>" +
       '<div id="visitNoteStatus">' + visitNoteStatusHtml() + "</div>" +
+      '<div id="dailyRecord">' + dailyRecordHtml() + "</div>" +
       "</section>" +
       '<section class="card card-pad">' +
       '<div class="section-head">' + icon("clipboard", 17) + " Časová osa" + "</div>" +
@@ -2315,7 +2409,11 @@
     var target = event.target.closest("[data-action]");
     if (!target) return;
     var action = target.getAttribute("data-action");
-    if (action === "toggle-doctor-menu") {
+    if (action === "paste-yesterday") {
+      pasteYesterday();
+    } else if (action === "save-daily") {
+      saveDailyRecord();
+    } else if (action === "toggle-doctor-menu") {
       toggleDoctorMenu();
     } else if (action === "logout") {
       logout();

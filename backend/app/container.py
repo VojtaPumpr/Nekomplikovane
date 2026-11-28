@@ -12,6 +12,7 @@ from .jobs.queue import JobQueue
 from .services.clinical import ClinicalService
 from .services.results import ResultsService
 from .services.review import ReviewService
+from .services.daily_record import DailyRecordService
 from .services.stats import StatsService
 from .settings import Settings
 
@@ -29,6 +30,7 @@ class Container:
         self.results = ResultsService(self.app, self.clinical, self.settings.undo_window_minutes)
         self.review = ReviewService(self.app, self.fhir, self.results)
         self.stats = StatsService(self.fhir, self.clinical, self.results)
+        self.daily = DailyRecordService(self.fhir, self.clinical, self.app, self.results, self.stats)
         self.jobs = JobQueue(self, self.settings.analysis_workers)
 
     def llm_client(self):

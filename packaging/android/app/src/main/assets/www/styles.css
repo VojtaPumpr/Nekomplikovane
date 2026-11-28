@@ -1394,3 +1394,12 @@ mark.hl-focus { box-shadow: 0 0 0 3px var(--primary-light); }
 
 .history-list li:first-child,
 .consent-list li:first-child { border-top: 0; }
+
+/* today's record: paste yesterday / save into the documentation (documentation/denni_zaznam.md) */
+.note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+.note-actions .btn { flex: 1 1 auto; }

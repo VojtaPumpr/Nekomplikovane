@@ -104,6 +104,43 @@ class VisitNoteRequest(BaseModel):
     text: str
 
 
+class PreviousRecord(BaseModel):
+    text: str
+    day: int
+    date: str | None = None
+    document_id: str
+    written_in_app: bool = False
+
+
+class SavedRecord(BaseModel):
+    document_id: str
+    text: str
+    saved_at: str | None = Field(None, description="real time of saving (UTC); the document date is the record day")
+    saved_by: str | None = None
+    version: str | None = None
+
+
+class DailyRecord(BaseModel):
+    """Today's record (epikríza) of a hospitalization: draft, saved document and yesterday's record."""
+
+    encounter_id: str
+    date: str = Field(description="day of the record, ISO YYYY-MM-DD")
+    day: int = Field(description="day relative to the operation (D+N)")
+    simulated: bool = Field(False, description="finished hospitalization (demo data): 'today' = day after the last epicrisis")
+    text: str = Field("", description="latest draft, otherwise the saved record")
+    draft_updated_at: str | None = None
+    draft_updated_by: str | None = None
+    saved: SavedRecord | None = None
+    saved_differs: bool = Field(False, description="the draft was edited after saving into the documentation")
+    previous: PreviousRecord | None = Field(None, description="yesterday's record: the latest epicrisis before this day")
+    analysis_outdated: bool = Field(False, description="the record was saved after the last complication analysis")
+
+
+class DailyRecordRequest(BaseModel):
+    date: str | None = Field(None, description="YYYY-MM-DD; default = clinical today of the hospitalization")
+    text: str = Field(min_length=1, max_length=50_000)
+
+
 class EncounterSummary(BaseModel):
     id: str
     case_id: str
