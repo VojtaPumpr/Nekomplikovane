@@ -932,7 +932,6 @@ details.section[open] > summary { border-bottom: 1px solid var(--border); }
   z-index: 80;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   width: min(92vw, 440px);
   transform: translateX(-50%);
@@ -942,18 +941,6 @@ details.section[open] > summary { border-bottom: 1px solid var(--border); }
   padding: 10px 13px;
   box-shadow: 0 10px 30px rgb(0 0 0 / 22%);
   font-size: 13px;
-}
-
-.toast-action {
-  flex: none;
-  border: 0;
-  background: transparent;
-  color: var(--primary-contrast);
-  padding: 0;
-  font-size: 13px;
-  font-weight: 850;
-  text-decoration: underline;
-  cursor: pointer;
 }
 
 @media (max-width: 600px) {
