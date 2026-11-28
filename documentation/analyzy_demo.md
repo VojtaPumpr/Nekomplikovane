@@ -16,23 +16,23 @@ Klíč (např. Anthropic) se na server dává až pro **nové** analýzy – jen
 
 ## Výběr pacientů: `dataset_demo/vyber_analyzy.csv`
 
-100 případů, vygenerované `make select-demo` (`scripts/select_demo_sample.py`, deterministicky, seed 2026):
+50 případů (původně 100, tým zmenšil), vygenerované `make select-demo` (`scripts/select_demo_sample.py`, deterministicky, seed 2026):
 
 - jen **train split** (`dataset/splits.csv`) – test split zůstává čistý pro evaluaci,
 - všechny stupně, těžší komplikace nadvážené, aby bylo co ukazovat:
 
   | stupeň | 0 | I | II | IIIa | IIIb | IVa | IVb | V |
   |---|---|---|---|---|---|---|---|---|
-  | ve výběru | 30 | 16 | 15 | 12 | 10 | 9 | 7 | 1 |
+  | ve výběru | 14 | 8 | 8 | 6 | 5 | 4 | 4 | 1 |
   | v train splitu | 202 | 52 | 38 | 21 | 18 | 10 | 7 | 1 |
 
   stupeň V je v train splitu jediný případ,
-- uvnitř stupně se vybírá tak, aby byla vyrovnaná oddělení (34 / 34 / 32), roky (25 × 4)
-  a operatéři (všech 18, každý 4–7 případů).
+- uvnitř stupně se vybírá tak, aby byla vyrovnaná oddělení (17 / 17 / 16), roky (12–13)
+  a operatéři (všech 18, každý 2–4 případy).
 
 Sloupec `grade` je referenční label z `dataset/labels.csv` – jen pro kontrolu, modelu se nepředává.
-Jiný výběr: `python scripts/select_demo_sample.py --size 50 --out dataset_demo/vyber_50.csv`
-a pak `CASES=dataset_demo/vyber_50.csv` u make cílů.
+Jiný výběr: `python scripts/select_demo_sample.py --size 100 --out dataset_demo/vyber_100.csv`
+a pak `CASES=dataset_demo/vyber_100.csv` u make cílů.
 
 ## 1. Lokálně – analýza s vlastním klíčem
 
@@ -91,8 +91,8 @@ make analyze-demo              # zbytek výběru
 - **Přerušení (Ctrl+C, výpadek)**: stačí `make analyze-demo` znovu – hotoví pacienti se přeskočí.
 - Paralelní pacienti: `ANALYZE_WORKERS=2` (výchozí); každý pacient = 5 běhů extrakce + medikace.
 - Odhad z dosavadních logů (`runs/llm_logs/calls.jsonl`): ~5–6 volání na pacienta, ~25 s
-  a ~12 tis. vstupních / ~1,7 tis. výstupních tokenů na volání → 100 pacientů ≈ 550 volání,
-  řádově 1–3 hodiny podle limitů serveru.
+  a ~12 tis. vstupních / ~1,7 tis. výstupních tokenů na volání → 50 pacientů ≈ 280 volání,
+  řádově 0,5–1,5 hodiny podle limitů serveru.
 - Logy volání (celé prompty) jsou v `runs/llm_logs/` – nejsou v gitu a na server se nekopírují.
 
 ## 2. Export

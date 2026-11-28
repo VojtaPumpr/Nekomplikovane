@@ -68,7 +68,7 @@ IRIS_COMPOSE ?= -f docker-compose.yml -f docker-compose.iris.yml
 BACKEND_RUN = docker compose $(IRIS_COMPOSE) run --rm --no-deps --build -T
 IRIS_ENV = STORAGE_BACKEND=iris
 
-select-demo:  ## vybere 100 demo případů pro analýzu (train split, všechny stupně) → dataset_demo/vyber_analyzy.csv
+select-demo:  ## vybere 50 demo případů pro analýzu (train split, všechny stupně) → dataset_demo/vyber_analyzy.csv
 	$(PYTHON) scripts/select_demo_sample.py
 
 index-train-iris:  ## few-shot index (train split) do IRIS vector search – jednou; potřebuje pip install sentence-transformers
