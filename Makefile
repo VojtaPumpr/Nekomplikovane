@@ -82,10 +82,11 @@ few-shot-check:  ## ověří few-shot v kontejneru backendu: počet případů v
 		print('few-shot OK, index:', r.index.count(), 'případů') if r else (print('few-shot NEDOSTUPNÝ (index nebo sentence-transformers)'), exit(1))"
 
 # Klíč z proměnné prostředí terminálu: export LLM_API_KEY="$$(cat ~/api_keys/cuni_litellm)".
+# Hotové hospitalizace se přeskakují; FORCE=1 je analyzuje znovu (nová verze výsledku, stará zůstane).
 # Bez few-shot indexu skript skončí; analýza bez few-shot: make analyze-demo NO_FEW_SHOT=1.
 analyze-demo:  ## analyzuje vybrané demo případy skutečným LLM s few-shot z IRIS; LIMIT=5 na zkoušku
 	@[ -n "$$LLM_API_KEY" ] || { echo 'Chybí klíč: export LLM_API_KEY="$$(cat ~/api_keys/cuni_litellm)" (jen v tomto terminálu)'; exit 1; }
-	$(IRIS_ENV) ANALYSIS_WORKERS=$(ANALYZE_WORKERS) $(PYTHON) scripts/seed_test_analyses.py --real-llm --skip-existing \
+	$(IRIS_ENV) ANALYSIS_WORKERS=$(ANALYZE_WORKERS) $(PYTHON) scripts/seed_test_analyses.py --real-llm $(if $(FORCE),,--skip-existing) \
 		--timeout 172800 --cases "$(CASES)" $(if $(NO_FEW_SHOT),,--require-few-shot) $(if $(LIMIT),--limit $(LIMIT),); \
 	status=$$?; $(MAKE) --no-print-directory app-reload; exit $$status
 

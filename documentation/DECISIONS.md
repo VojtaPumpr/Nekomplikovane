@@ -130,6 +130,8 @@ Popis: `documentation/analyzy_demo.md`.
 - **2026-11-28 – Počet běhů extrakce zůstává 5 (`runs.n`); env `ANALYSIS_RUNS` ho umí přepsat.** – Krátce zkoušeno 3, tým se vrátil k 5 (srovnatelnost s dev evaluací, podpora komplikace 2/5).
 - **2026-11-28 – IRIS SQL přes jeden zámek na proces (`storage/iris/connection.DB_LOCK`); `app.Store` zapisuje jen změněné tabulky; po dávkové analýze se backend restartuje (`make app-reload`, automaticky z `make analyze-demo`).** – Ovladač `intersystems-irispython` hlásil při paralelních jobech „Invalid number of parameters“ (few-shot pak vypadl); backend i skript drží vlastní kopii app store načtenou při startu a dřív při každém zápisu přepisovaly všechny tabulky té druhé.
 - **2026-11-28 – Chyba FHIR serveru (např. 400 při zápisu výsledku jako FHIR) se loguje i s textem OperationOutcome.** – Bez něj nejde zjistit, co IRIS odmítl.
+- **2026-11-28 – Čtení FHIR přijímá i starý kanonický base `https://mezi-radky.cz/fhir` (`cdc_harness.case.canonical_url`, `identifier_value`).** – Data nahraná do IRIS před přechodem na `mezi-radky.duckdns.org` (demo dataset, hotové analýzy, server) zůstávají čitelná bez přenahrání; zapisuje se už jen nový base. Při dalším `make build-demo && make load-demo FORCE=1` se data převedou.
+- **2026-11-28 – `Observation.derivedFrom` jen na povolené typy (DocumentReference, Observation, …); citace alergií a laboratorních zpráv zůstávají v extenzi citace.** – IRIS odmítal celý bundle výsledku (InvalidReferenceTarget).
 
 ## Farmakoterapie
 

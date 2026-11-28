@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from cdc_harness.case import EXT_META, EXT_REL
+from cdc_harness.case import EXT_META, EXT_REL, canonical_url
 
 TZ = ZoneInfo("Europe/Prague")
 DOC_TYPE = "INP.Epikriza"
@@ -121,7 +121,7 @@ class DailyRecordService:
             return None
         att = (res.get("content") or [{}])[0].get("attachment") or {}
         text = base64.b64decode(att["data"]).decode("utf-8") if att.get("data") else ""
-        ext = {e.get("url"): e for e in res.get("extension", [])}
+        ext = {canonical_url(e.get("url")): e for e in res.get("extension", [])}
         author = (ext.get(EXT_AUTHOR) or {}).get("valueString")
         saved_at = (ext.get(EXT_SAVED_AT) or {}).get("valueDateTime")
         return {
