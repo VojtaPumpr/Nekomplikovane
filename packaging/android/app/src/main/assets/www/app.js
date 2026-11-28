@@ -1541,19 +1541,10 @@
     } else {
       name = "<strong>" + esc(m.name) + "</strong>";
     }
-    var parts = [];
-    if (m.source === "eRecept") parts.push('<span class="chip chip-case">eRecept</span>');
-    parts.push(name);
+    var parts = [name];
     if (m.dose) parts.push(esc(m.dose));
     if (m.day != null) parts.push('<span class="muted">' + esc(dayLabel(m.day)) + "</span>");
-    if (m.atc) {
-      var atc = "ATC " + esc(m.atc) + (m.atc_is_guess ? " (odhad)" : "");
-      if (m.phase === "discharge") {
-        parts.push('<details class="atc-inline"><summary>ATC</summary><span class="tiny muted">' + atc + "</span></details>");
-      } else {
-        parts.push('<span class="tiny muted">' + atc + "</span>");
-      }
-    }
+    if (m.source === "eRecept") parts.push('<span class="chip chip-case med-erecept">eRecept</span>');
     return '<li class="med-item">' + parts.join(" ") + "</li>";
   }
 

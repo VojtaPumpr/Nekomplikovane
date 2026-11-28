@@ -134,4 +134,4 @@ Popis: `documentation/analyzy_demo.md`.
 ## Farmakoterapie
 
 - **2026-11-28 – Filtr „Jen sledované kategorie“ odstraněn a seznam léků se nezobrazuje po kategoriích (Antibiotika, Antikoagulancia, …), ale jen po fázích.** – Zpětná vazba týmu: má být vidět všechno; nadpisy kategorií seznam zbytečně prodlužují a nejsou potřeba. Týká se webu i mobilu.
-- **2026-11-28 – U propouštěcí medikace je ATC kód schovaný za rozbalením „ATC“; jinde zůstává viditelný. Štítek eRecept je před názvem léku.** – Propouštěcí seznam je dlouhý a ATC ho znepřehledňoval; eRecept je důležitý údaj o zdroji, proto jde první.
+- **2026-11-29 – ATC kódy se u medikace vůbec nezobrazují; štítek eRecept je na konci řádku vpravo.** – Zpětná vazba: ATC je zbytečný údaj, zdroj eRecept patří na konec doprava. Týká se webu i mobilu.
