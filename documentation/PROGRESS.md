@@ -118,3 +118,8 @@
 - Ověřeno: frontend na zařízení vývojáře – vitest 38/38 (nové `tests/dates.test.tsx`, rozklik ve `tests/stats.test.tsx`), `tsc -b` bez chyb, `vite build`, Android smoke test (`packaging/android/tests/smoke.js`, kontroluje datum na časové ose a u dokumentu); backend unit testy statistik a demo datasetu (31); služby nad demo seedem (`op_date`, timeline, medikace, tabulka s `children`, schémata).
 - Neověřeno: backend API testy (`backend/tests/api`) a `make openapi` – v prostředí agenta chybí `fastapi`; `frontend/src/core/api/schema.d.ts` doplněn ručně (`op_date`, `StatsRow.children`, `subgroup`, `group_by: operator`). **Spustit `make openapi && make test`.**
 
+## Dnešní záznam: vložit včerejší záznam, uložit do dokumentace (FHIR) — HOTOVO (2026-11-28)
+- Hotovo: `GET/POST /encounters/{id}/daily-record` (`DailyRecordService`), FHIR `DocumentReference` INP.Epikriza (verze na den), web karta „Dnešní záznam“ na detailu pacienta, mobil – tlačítka „Vložit včerejší záznam“ a „Uložit do dokumentace“ v poznámce vizity, den záznamu ze serveru; dokumentace `documentation/denni_zaznam.md`.
+- Ověřeno: frontend na zařízení vývojáře – vitest 42/42 (nové `tests/daily.test.tsx`), `tsc -b`, Android smoke test (vložení včerejšího záznamu, koncept ke dni záznamu, uložení do dokumentace); backend – služba a route funkce nad demo seedem (simulovaný dnešek D+11, včerejší záznam D+10, uložení → nový dokument v časové ose a dokumentech dne, druhé uložení = verze 2, další den nabídne záznam z aplikace, validace data a prázdného textu).
+- Neověřeno v prostředí agenta: `backend/tests/api/test_api.py::test_daily_record_*` přes HTTP (chybí `fastapi`), `make openapi` (TS typy doplněny ručně), uložení do IRIS.
+

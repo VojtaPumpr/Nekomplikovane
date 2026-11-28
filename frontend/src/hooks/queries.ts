@@ -13,6 +13,7 @@ export const keys = {
   day: (eid: string, day: number) => ["day", eid, day] as const,
   operation: (eid: string) => ["operation", eid] as const,
   medication: (eid: string) => ["medication", eid] as const,
+  dailyRecord: (eid: string) => ["daily-record", eid] as const,
   pancreasStats: (q: StatsQuery) => ["stats", "pancreas", q.group_by ?? "department", q.year_from ?? null, q.year_to ?? null] as const,
 };
 
@@ -204,4 +205,32 @@ export function useImportFiles() {
 export function usePancreasStats(q: StatsQuery, enabled = true) {
   const api = useApi();
   return useQuery({ queryKey: keys.pancreasStats(q), queryFn: () => api.pancreasStats(q), enabled, placeholderData: (prev) => prev });
+}
+
+
+/** Today's record of the current hospitalization (draft / saved / yesterday's record). */
+export function useDailyRecord(eid: string | undefined) {
+  const api = useApi();
+  return useQuery({ queryKey: keys.dailyRecord(eid ?? ""), queryFn: () => api.dailyRecord(eid!), enabled: !!eid });
+}
+
+/** Draft of today's record (autosave) – the same visit note the mobile app writes. */
+export function useSaveDraft(eid: string) {
+  const api = useApi();
+  return useMutation({ mutationFn: ({ date, text }: { date: string; text: string }) => api.saveVisitNote(eid, date, text) });
+}
+
+/** Save today's record into the documentation: refreshes the record, timeline and day documents. */
+export function useSaveDailyRecord(eid: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ date, text }: { date: string; text: string }) => api.saveDailyRecord(eid, text, date),
+    onSuccess: (data) => {
+      qc.setQueryData(keys.dailyRecord(eid), data);
+      qc.invalidateQueries({ queryKey: keys.timeline(eid) });
+      qc.invalidateQueries({ queryKey: ["day", eid] });
+      qc.invalidateQueries({ queryKey: keys.complications(eid) });
+    },
+  });
 }

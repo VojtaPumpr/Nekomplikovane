@@ -4,6 +4,8 @@ import { AdmissionReason, PatientHeader } from "@/components/PatientHeader";
 import { ConsentsModal, MedicationTeaser, PreviousEncounters } from "@/components/Panels";
 import { Card, ErrorState, Skeleton } from "@/components/ui";
 import { useConsents, useEncounters, usePatient } from "@/hooks/queries";
+import { useAuth } from "@/hooks/api";
+import { DailyRecordSection } from "./DailyRecordSection";
 import { EncounterSection } from "./EncounterSection";
 
 export function PatientPage() {
@@ -13,6 +15,7 @@ export function PatientPage() {
   const encounters = useEncounters(patientId);
   const [consentsOpen, setConsentsOpen] = useState(false);
   const consents = useConsents(patientId, consentsOpen);
+  const { user } = useAuth();
 
   if (patient.isLoading) return <Card><Skeleton lines={5} /></Card>;
   if (patient.isError || !patient.data) return <Card><ErrorState message={(patient.error as Error)?.message} onRetry={() => patient.refetch()} /></Card>;
@@ -24,6 +27,7 @@ export function PatientPage() {
     <div className="mx-auto max-w-6xl space-y-3">
       <PatientHeader patient={p} onOpenConsents={() => setConsentsOpen(true)} />
       <AdmissionReason reason={p.admission_reason} />
+      {current && user && user.role !== "patient" && <DailyRecordSection key={`daily-${current}`} encounterId={current} />}
       {current ? (
         <EncounterSection
           key={current}
