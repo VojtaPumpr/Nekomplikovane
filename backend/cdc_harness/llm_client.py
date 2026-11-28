@@ -75,6 +75,11 @@ def structured_output_kwargs(server_type: str, json_schema: dict | None, name: s
         }
     if server_type == "llamacpp":
         return {"response_format": {"type": "json_object", "schema": json_schema}}
+    if server_type == "anthropic":
+        # Claude's OpenAI-compatible endpoint accepts only strict json_schema (with its own
+        # schema limitations) and rejects json_object -> rely on the prompt + JSON extraction
+        # and the validation retries instead.
+        return {}
     return {"response_format": {"type": "json_object"}}  # json_mode fallback
 
 
@@ -98,12 +103,12 @@ def extract_json_text(text: str) -> str:
 class OpenAICompatClient:
     def __init__(self, cfg: Config):
         llm = cfg.section("llm")
-        self.server_type = llm.get("server_type", "openai")
+        self.server_type = cfg.llm_server_type
         self.model = cfg.llm_model
         self.base_url = cfg.llm_base_url
         self.timeout_s = float(llm.get("timeout_s", 120))
         self.network_retries = int(llm.get("network_retries", 3))
-        self.max_tokens = llm.get("max_tokens")
+        self.max_tokens = os.environ.get(llm.get("max_tokens_env", "LLM_MAX_TOKENS")) or llm.get("max_tokens")
         api_key = os.environ.get(llm.get("api_key_env", "LLM_API_KEY"))
         if not api_key:
             raise LLMError(
@@ -117,9 +122,12 @@ class OpenAICompatClient:
         self._lock = threading.Lock()
 
     def complete(self, messages, json_schema=None, temperature=0.0, seed=None, context=None) -> LLMResponse:
-        kwargs: dict[str, Any] = dict(model=self.model, messages=messages, temperature=temperature)
-        if seed is not None:
-            kwargs["seed"] = seed
+        kwargs: dict[str, Any] = dict(model=self.model, messages=messages)
+        if self.server_type != "anthropic":
+            # Claude 4.7+/5 reject temperature < 1 on the compatible endpoint (default is used)
+            kwargs["temperature"] = temperature
+            if seed is not None:
+                kwargs["seed"] = seed
         if self.max_tokens:
             kwargs["max_tokens"] = int(self.max_tokens)
         kwargs.update(structured_output_kwargs(self.server_type, json_schema, name=(context.step if context else "output")))

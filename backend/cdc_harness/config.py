@@ -32,6 +32,11 @@ class Config(dict):
         return os.environ.get(llm.get("model_env", "LLM_MODEL")) or llm.get("model", "")
 
     @property
+    def llm_server_type(self) -> str:
+        llm = self.section("llm")
+        return os.environ.get(llm.get("server_type_env", "LLM_SERVER_TYPE")) or llm.get("server_type", "openai")
+
+    @property
     def llm_base_url(self) -> str:
         llm = self.section("llm")
         return os.environ.get(llm.get("base_url_env", "LLM_BASE_URL")) or llm.get("base_url", "")

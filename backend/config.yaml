@@ -1,6 +1,7 @@
 # cdc_harness configuration. Paths are relative to this file.
 llm:
-  server_type: "litellm"            # openai | vllm | ollama | llamacpp | litellm (json_schema passthrough) | json_mode
+  server_type: "litellm"            # openai | vllm | ollama | llamacpp | litellm (json_schema passthrough) | json_mode | anthropic
+  server_type_env: "LLM_SERVER_TYPE" # overrides server_type when set
   base_url: "https://litellm.hpc.cuni.cz/v1"
   base_url_env: "LLM_BASE_URL"      # overrides base_url when set
   api_key_env: "LLM_API_KEY"

@@ -109,3 +109,13 @@ Popis: `documentation/denni_zaznam.md`.
 - **2026-11-28 – Do dokumentace ukládá jen lékař, z telefonu i z webu; sestra/admin vidí na webu jen pro čtení.**
 - **2026-11-28 – Po uložení se analýza komplikací nespouští automaticky, UI nabídne nové spuštění („analysis_outdated“).** – Každé spuštění volá LLM.
 
+
+## Analýzy demo pacientů skutečným modelem (lokálně → server)
+
+Popis: `documentation/analyzy_demo.md`.
+
+- **2026-11-28 – Analýzy se počítají lokálně s klíčem vývojáře a na server se přenášejí jako soubor (`export_analyses.py` / `import_analyses.py`), ne logy volání ani fixtures.** – Osobní klíč (UK) nesmí na server; výsledek je menší a nezávislý na promptech, import ho uloží stejnou cestou jako dokončený job.
+- **2026-11-28 – Import ověřuje otisk (SHA-256) textu citovaných dokumentů a páruje podle pseudonymu, když se liší ID.** – Citace jsou pozice v textu (pravidlo 2); jiná verze `out-demo` by je posunula.
+- **2026-11-28 – Výběr 100 pacientů jen z train splitu, všechny stupně, těžší nadvážené, vyrovnaná oddělení/roky/operatéři (`dataset_demo/vyber_analyzy.csv`).** – Test split zůstává čistý pro evaluaci; stupeň V je v train splitu jen jeden.
+- **2026-11-28 – `make deploy-vps` nekopíruje `.env`; chybějící `.env` na VPS založí `deploy.sh` z `.env.example`.** – Lokální `.env` může obsahovat osobní klíč; serverová hesla a klíč se spravují jen na serveru.
+- **2026-11-28 – `LLM_SERVER_TYPE=anthropic`: bez `response_format`, `temperature` a `seed`.** – OpenAI-kompatibilní rozhraní Claude odmítá `json_object` i teplotu < 1 u novějších modelů a striktní `json_schema` má omezení, která naše schémata nemusí splnit; JSON zajistí prompt, extrakce a validační opakování. `LLM_SERVER_TYPE` a `LLM_MAX_TOKENS` jdou přepsat z `.env`.

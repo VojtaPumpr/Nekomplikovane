@@ -27,7 +27,7 @@ problémy do `documentation/PROGRESS.md`.
 |---|---|---|
 | Nasazení aplikace | `packaging/vps/Makefile` → `make deploy-vps` | `rsync` repa na `vps:~/mezi-radky` (SSH host `vps` z `~/.ssh/config`), pak `packaging/vps/deploy.sh` na VPS |
 | `deploy.sh` | `packaging/vps/deploy.sh` | `docker compose up -d --build` **jen s `docker-compose.yml`** (bez IRIS), porty `127.0.0.1:8000` (backend) a `127.0.0.1:8081` (frontend); DuckDNS; nginx vhost; certbot |
-| rsync vynechává | `out/`, `data/`, `.git`, `node_modules`, … | **`.env` se kopíruje** (lokální `.env` vývojáře přepíše nastavení na VPS) |
+| rsync vynechává | `.env`, `out/`, `data/`, `.git`, `node_modules`, … | `.env` se od 2026-11-28 **nekopíruje** (`--exclude .env`); `deploy.sh` ho při prvním běhu založí z `.env.example`, jinak se spravuje jen na VPS |
 | Úložiště backendu | `docker-compose.yml`: `STORAGE_BACKEND: ${STORAGE_BACKEND:-memory}` | bez úpravy `.env` na VPS běží `memory` |
 | IRIS | `docker/iris-fhir/` (`start.sh`, `docker-compose.yml`, `setup_fhir.py`, `Dockerfile`) | `make docker-up` = `docker/iris-fhir/start.sh`; kontejner `iris-fhir`, volume `iris-fhir_iris-data`; **porty `1972` a `52773` publikované na 0.0.0.0** |
 | Aplikace nad IRIS | `docker-compose.iris.yml` → `make up-iris` | backend se k IRIS připojuje přes `host.docker.internal` (extra_hosts `host-gateway`) na publikované porty |
@@ -63,9 +63,9 @@ problémy do `documentation/PROGRESS.md`.
    změň heslo IRIS (a předávej ho backendu přes `IRIS_PASSWORD` a `make load` přes `--password`)
    a nastav `DEMO_PASSWORD_*` v `.env` **na VPS**. Hesla nepiš do repa (pravidlo 4 v AGENTS.md) –
    jen do `.env` na serveru; `.env.example` doplň o proměnné bez hodnot.
-4. **`.env` z rsync.** `make deploy-vps` kopíruje lokální `.env` vývojáře na VPS a přepíše serverový.
-   Pro IRIS deploy přidej `--exclude .env` a serverový `.env` spravuj jen na VPS (deploy skript ho
-   při prvním běhu založí z `.env.example` se `STORAGE_BACKEND=iris`, když neexistuje).
+4. **`.env` z rsync – hotovo.** `make deploy-vps` už `.env` nekopíruje (lokální `.env` může obsahovat
+   osobní LLM klíč vývojáře, který na server nesmí). Pro IRIS deploy to zachovej; `deploy-iris.sh`
+   při chybějícím `.env` založí ho z `.env.example` se `STORAGE_BACKEND=iris`.
 5. **Paměť a disk.** IRIS for Health potřebuje cca 2–4 GB RAM a pár GB disku; 500 případů FHIR je
    malé. Ověř `free -h` a `df -h` na VPS; když nestačí, zastav a napiš to do PROGRESS.
 6. **Port 8080 je na VPS obsazený jiným projektem** (komentář v `deploy.sh`) – zachovej
@@ -118,3 +118,10 @@ V prohlížeči: `https://mezi-radky.duckdns.org` → `lekar` vidí 500 pacient�
 - nevystavovat IRIS do internetu ani dočasně,
 - nespouštět LLM analýzy na serveru (není součástí úkolu; blok Clavien–Dindo ve statistikách
   bude ukazovat „Bez analýzy“ – to je očekávané).
+
+## Navazující krok: hotové analýzy
+
+Analýzy vybraných demo pacientů se počítají lokálně s klíčem vývojáře a na server se přenesou jako
+soubor (`documentation/analyzy_demo.md`). Po nasazení IRIS stačí soubor nahrát a naimportovat –
+klíč na to není potřeba. Import ověří, že na serveru je stejná verze `out-demo` (otisk textu
+citovaných dokumentů), takže `make build-demo` na VPS musí vzniknout ze stejného `dataset_demo/`.

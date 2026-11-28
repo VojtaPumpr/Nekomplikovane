@@ -11,7 +11,7 @@ RENEW_DATASET ?= dataset/synthetic
 
 .PHONY: all parse build validate load stats spec test test-parser test-backend test-frontend test-iris test-e2e \
         install install-backend install-frontend up up-iris down seed seed-users seed-doctor dev-backend dev-frontend openapi feedback-export demo-fixtures \
-        demo-dataset build-demo load-demo splits labels-stats index-train eval baseline ablation dev-set eval-dev-smoke baseline-dev eval-dev eval-dev-replay ablation-dev guard-final iris-check clean docker-up docker-down reset-iris reset-patients renew_all jdbc-driver \
+        demo-dataset build-demo load-demo select-demo analyze-demo export-analyses import-analyses splits labels-stats index-train eval baseline ablation dev-set eval-dev-smoke baseline-dev eval-dev eval-dev-replay ablation-dev guard-final iris-check clean docker-up docker-down reset-iris reset-patients renew_all jdbc-driver \
         test-cases fixtures-test build-test seed-test-analyses renew_test \
         split-cases fixtures-split build-split seed-split-analyses renew_split renew_demo \
         fixtures-split-force build-split-force ensure-iris load-split seed-split-analyses-run guard-split
@@ -53,6 +53,33 @@ build-demo:  ## dataset_demo/ → FHIR Bundly v out-demo/fhir (parser + smyšlen
 load-demo:  ## nahraje out-demo do IRIS (nejdřív lékaře); přes už nahraná původní data: make load-demo FORCE=1
 	$(PYTHON) -m xml_parser load --input out-demo/practitioners --base-url http://localhost:52773/fhir/r4 --workers 1
 	$(PYTHON) -m xml_parser load --input out-demo/fhir --base-url http://localhost:52773/fhir/r4 --workers $(LOAD_WORKERS) $(if $(FORCE),--force,)
+
+# ---------------------------------------------------------------- analýzy demo dat skutečným modelem
+# documentation/analyzy_demo.md – lokálně s vlastním klíčem (.env), výsledky se exportují do souboru
+# a na serveru se importují (server klíč na zobrazení nepotřebuje). Běží v kontejneru backendu nad IRIS.
+CASES ?= dataset_demo/vyber_analyzy.csv
+ANALYZE_WORKERS ?= 2
+EXPORT_FILE ?= runs/export/analyzy.json
+IRIS_COMPOSE ?= -f docker-compose.yml -f docker-compose.iris.yml
+BACKEND_RUN = docker compose $(IRIS_COMPOSE) run --rm --no-deps --build \
+	-v "$(ROOT)/dataset_demo:/app/dataset_demo:ro" -v "$(ROOT)/runs:/app/runs"
+
+select-demo:  ## vybere 100 demo případů pro analýzu (train split, všechny stupně) → dataset_demo/vyber_analyzy.csv
+	$(PYTHON) scripts/select_demo_sample.py
+
+analyze-demo:  ## analyzuje vybrané demo případy skutečným LLM (klíč z .env); LIMIT=5 na zkoušku; přerušení → spusť znovu
+	@grep -Eq '^LLM_API_KEY=.+' .env 2>/dev/null || { echo "Chybí LLM_API_KEY v .env (klíč se nikam neposílá, zůstává u tebe)."; exit 1; }
+	@mkdir -p runs
+	$(BACKEND_RUN) -e ANALYSIS_WORKERS=$(ANALYZE_WORKERS) \
+		backend python /app/scripts/seed_test_analyses.py --real-llm --skip-existing --timeout 172800 \
+		--cases /app/$(CASES) $(if $(LIMIT),--limit $(LIMIT),)
+
+export-analyses:  ## hotové analýzy z IRIS → $(EXPORT_FILE) (bez klíče); jen vybrané: CASES=…
+	@mkdir -p "$(dir $(EXPORT_FILE))"
+	$(BACKEND_RUN) backend python /app/scripts/export_analyses.py --out /app/$(EXPORT_FILE) --cases /app/$(CASES)
+
+import-analyses:  ## naimportuje $(EXPORT_FILE) do IRIS (klíč není potřeba); DRY=1 jen kontrola
+	$(BACKEND_RUN) backend python /app/scripts/import_analyses.py /app/$(EXPORT_FILE) $(if $(DRY),--dry-run,)
 
 #stats:
 #	$(PYTHON) -m xml_parser stats --dataset $(DATASET)
