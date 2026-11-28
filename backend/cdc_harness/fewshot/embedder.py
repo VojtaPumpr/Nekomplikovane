@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+import threading
 from typing import Protocol
 
 
@@ -44,12 +45,14 @@ class SentenceTransformerEmbedder:
         self.name = model.split("/")[-1]
         self.dim = int(self._model.get_sentence_embedding_dimension())
         self.chunk_words = max(50, int(chunk_tokens * 0.6))  # Czech: ~1.6 tokens per word
+        self._lock = threading.Lock()  # one model shared by parallel analysis jobs
 
     def embed(self, text: str, kind: str = "passage") -> list[float]:
         words = text.split()
         chunks = [" ".join(words[i : i + self.chunk_words]) for i in range(0, max(len(words), 1), self.chunk_words)]
         prefix = "query: " if kind == "query" else "passage: "
-        vecs = self._model.encode([prefix + c for c in chunks], normalize_embeddings=True)
+        with self._lock:
+            vecs = self._model.encode([prefix + c for c in chunks], normalize_embeddings=True)
         mean = [float(sum(col) / len(vecs)) for col in zip(*vecs)]
         return _normalize(mean)
 

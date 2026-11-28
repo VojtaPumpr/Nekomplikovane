@@ -38,6 +38,8 @@ def main() -> int:
         "jinak by jedno spuštění poslalo na model stovky případů.",
     )
     ap.add_argument("--cases", type=Path, help="Soubor s vybranými případy (sloupec case_id, nebo pseudonym na řádek)")
+    ap.add_argument("--require-few-shot", action="store_true",
+                    help="Skončit, když few-shot index není dostupný (jinak se analyzuje bez few-shot)")
     ap.add_argument("--limit", type=int, help="Analyzovat nejvýš N hospitalizací (po vynechání hotových)")
     args = ap.parse_args()
 
@@ -52,6 +54,13 @@ def main() -> int:
     from app.container import Container
 
     container = Container()
+    if args.require_few_shot and container.cfg.section("few_shot").get("enabled"):
+        retriever = container.retriever()
+        if retriever is None:
+            print("Few-shot není dostupný: chybí index (make index-train-iris) "
+                  "nebo balík sentence-transformers (pip install sentence-transformers).", file=sys.stderr)
+            return 2
+        print(f"Few-shot: index {retriever.index.count()} případů (IRIS vector search)", flush=True)
     backend = container.settings.storage_backend
     if backend != "iris":
         print(f"Pozor: STORAGE_BACKEND={backend!r}, očekávám 'iris'.", file=sys.stderr)

@@ -11,7 +11,7 @@ RENEW_DATASET ?= dataset/synthetic
 
 .PHONY: all parse build validate load stats spec test test-parser test-backend test-frontend test-iris test-e2e \
         install install-backend install-frontend up up-iris down seed seed-users seed-doctor dev-backend dev-frontend openapi feedback-export demo-fixtures \
-        demo-dataset build-demo load-demo select-demo analyze-demo export-analyses import-analyses splits labels-stats index-train eval baseline ablation dev-set eval-dev-smoke baseline-dev eval-dev eval-dev-replay ablation-dev guard-final iris-check clean docker-up docker-down reset-iris reset-patients renew_all jdbc-driver \
+        demo-dataset build-demo load-demo select-demo index-train-iris analyze-demo export-analyses import-analyses splits labels-stats index-train eval baseline ablation dev-set eval-dev-smoke baseline-dev eval-dev eval-dev-replay ablation-dev guard-final iris-check clean docker-up docker-down reset-iris reset-patients renew_all jdbc-driver \
         test-cases fixtures-test build-test seed-test-analyses renew_test \
         split-cases fixtures-split build-split seed-split-analyses renew_split renew_demo \
         fixtures-split-force build-split-force ensure-iris load-split seed-split-analyses-run guard-split
@@ -61,31 +61,30 @@ CASES ?= dataset_demo/vyber_analyzy.csv
 ANALYZE_WORKERS ?= 2
 EXPORT_FILE ?= runs/export/analyzy.json
 IRIS_COMPOSE ?= -f docker-compose.yml -f docker-compose.iris.yml
-# Bez bind mountů: soubory vývojáře (umask 077 → práva 600) nemusí být v kontejneru čitelné,
-# proto se výběr předává na stdin a export čte ze stdout (-T = bez TTY, aby šlo přesměrovat).
+# Analýza a export běží na hostiteli v .venv (jako evaluace, documentation/testovani.md): klíč je jen
+# v proměnné terminálu, few-shot embedding model (sentence-transformers) je jen v .venv, logy volání
+# zůstávají v runs/llm_logs. Import běží v kontejneru backendu (na serveru není .venv).
+# Kontejner nemá bind mounty (soubory s právy 600 v něm nejsou čitelné) – soubor jde na stdin.
 BACKEND_RUN = docker compose $(IRIS_COMPOSE) run --rm --no-deps --build -T
+IRIS_ENV = STORAGE_BACKEND=iris
 
 select-demo:  ## vybere 100 demo případů pro analýzu (train split, všechny stupně) → dataset_demo/vyber_analyzy.csv
 	$(PYTHON) scripts/select_demo_sample.py
 
-# Klíč se bere z proměnné prostředí terminálu (export LLM_API_KEY="$$(cat ~/api_keys/cuni_litellm)"),
-# předá se jen tomuto jednorázovému kontejneru (-e bez hodnoty: není v příkazové řádce ani v .env)
-# a po doběhnutí kontejner zanikne. Běžící aplikace (make up-iris) klíč nemá.
-analyze-demo:  ## analyzuje vybrané demo případy skutečným LLM (klíč z exportované LLM_API_KEY); LIMIT=5 na zkoušku
-	@[ -n "$$LLM_API_KEY" ] || grep -Eq '^LLM_API_KEY=.+' .env 2>/dev/null || { \
-		echo 'Chybí klíč: export LLM_API_KEY="$$(cat ~/api_keys/cuni_litellm)" (jen v tomto terminálu)'; exit 1; }
-	$(BACKEND_RUN) -e LLM_API_KEY -e ANALYSIS_WORKERS=$(ANALYZE_WORKERS) \
-		backend python /app/scripts/seed_test_analyses.py --real-llm --skip-existing --timeout 172800 \
-		--cases - $(if $(LIMIT),--limit $(LIMIT),) < "$(CASES)"
+index-train-iris:  ## few-shot index (train split) do IRIS vector search – jednou; potřebuje pip install sentence-transformers
+	$(IRIS_ENV) $(CDC) index-train
+
+# Klíč z proměnné prostředí terminálu: export LLM_API_KEY="$$(cat ~/api_keys/cuni_litellm)".
+# Bez few-shot indexu skript skončí; analýza bez few-shot: make analyze-demo NO_FEW_SHOT=1.
+analyze-demo:  ## analyzuje vybrané demo případy skutečným LLM s few-shot z IRIS; LIMIT=5 na zkoušku
+	@[ -n "$$LLM_API_KEY" ] || { echo 'Chybí klíč: export LLM_API_KEY="$$(cat ~/api_keys/cuni_litellm)" (jen v tomto terminálu)'; exit 1; }
+	$(IRIS_ENV) ANALYSIS_WORKERS=$(ANALYZE_WORKERS) $(PYTHON) scripts/seed_test_analyses.py --real-llm --skip-existing \
+		--timeout 172800 --cases "$(CASES)" $(if $(NO_FEW_SHOT),,--require-few-shot) $(if $(LIMIT),--limit $(LIMIT),)
 
 export-analyses:  ## hotové analýzy z IRIS → $(EXPORT_FILE) (bez klíče); jen vybrané: CASES=…
-	@mkdir -p "$(dir $(EXPORT_FILE))"
-	$(BACKEND_RUN) backend python /app/scripts/export_analyses.py --out - --cases - \
-		< "$(CASES)" > "$(EXPORT_FILE).tmp"
-	@$(PYTHON) -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["count"], "analýz v souboru")' "$(EXPORT_FILE).tmp" \
-		&& mv "$(EXPORT_FILE).tmp" "$(EXPORT_FILE)" && ls -lh "$(EXPORT_FILE)"
+	$(IRIS_ENV) $(PYTHON) scripts/export_analyses.py --out "$(EXPORT_FILE)" --cases "$(CASES)"
 
-import-analyses:  ## naimportuje $(EXPORT_FILE) do IRIS (klíč není potřeba); DRY=1 jen kontrola
+import-analyses:  ## naimportuje $(EXPORT_FILE) do IRIS v kontejneru backendu (klíč není potřeba); DRY=1 jen kontrola
 	$(BACKEND_RUN) backend python /app/scripts/import_analyses.py - $(if $(DRY),--dry-run,) < "$(EXPORT_FILE)"
 
 #stats:

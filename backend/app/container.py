@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import threading
+
 import logging
 
 from cdc_harness.config import load_config
@@ -26,6 +28,8 @@ class Container:
         self.fhir = fhir if fhir is not None else make_fhir_repository()
         self.app = app_repo if app_repo is not None else make_app_repository()
         self._vector = vector
+        self._embedder = None  # loaded once (e5-large ~2 GB), shared by all analysis jobs
+        self._embedder_lock = threading.Lock()
         self.clinical = ClinicalService(self.fhir)
         self.results = ResultsService(self.app, self.clinical, self.settings.undo_window_minutes)
         self.review = ReviewService(self.app, self.fhir, self.results)
@@ -54,7 +58,10 @@ class Container:
             from cdc_harness.fewshot.embedder import make_embedder
             from cdc_harness.fewshot.retrieval import FewShotRetriever
 
-            return FewShotRetriever(index, make_embedder(self.cfg), self.cfg)
+            with self._embedder_lock:
+                if self._embedder is None:
+                    self._embedder = make_embedder(self.cfg)
+            return FewShotRetriever(index, self._embedder, self.cfg)
         except Exception as exc:  # e.g. few-shot index never built (make index-train) -> no table
             log.warning("few-shot retriever unavailable, continuing without few-shot (%s)", str(exc).splitlines()[0][:200])
             return None
