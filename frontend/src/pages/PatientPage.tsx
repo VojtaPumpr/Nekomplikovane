@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { AdmissionReason, PatientHeader } from "@/components/PatientHeader";
 import { ConsentsModal, MedicationTeaser, PreviousEncounters } from "@/components/Panels";
-import { IconClipboard } from "@/components/Icons";
+import { IconChevron, IconClipboard } from "@/components/Icons";
 import { Button, Card, ErrorState, Skeleton } from "@/components/ui";
 import { useConsents, useEncounters, usePatient } from "@/hooks/queries";
 import { useAuth } from "@/hooks/api";
@@ -40,7 +40,6 @@ export function PatientPage() {
           key={current}
           encounterId={current}
           title="Současná hospitalizace"
-          showPeriod={false}
           between={
             <>
               <MedicationTeaser onOpen={() => navigate(`/patients/${p.id}/encounters/${current}/medication`)} />
@@ -48,13 +47,21 @@ export function PatientPage() {
                 <>
                   <Button
                     variant="primary"
-                    className="w-full justify-center py-3 text-base"
+                    className="w-full justify-between py-3 text-base"
                     aria-expanded={visitMode}
+                    aria-controls={visitMode ? `visit-mode-${current}` : undefined}
                     onClick={() => setVisitMode((open) => !open)}
                   >
-                    <IconClipboard /> Režim vizity
+                    <span className="flex items-center gap-2">
+                      <IconClipboard /> Režim vizity
+                    </span>
+                    <IconChevron open={visitMode} />
                   </Button>
-                  {visitMode && <DailyRecordSection key={`daily-${current}`} encounterId={current} />}
+                  {visitMode && (
+                    <div id={`visit-mode-${current}`}>
+                      <DailyRecordSection key={`daily-${current}`} encounterId={current} />
+                    </div>
+                  )}
                 </>
               )}
             </>
