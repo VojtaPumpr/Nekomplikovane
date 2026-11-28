@@ -1,11 +1,20 @@
 from __future__ import annotations
 
 from ..interfaces import FewShotRecord
-from .connection import connect
+from .connection import DB_LOCK, connect
 
 DDL = """CREATE TABLE cdc.FewShotCase (
   CaseId VARCHAR(64) PRIMARY KEY, Split VARCHAR(16), Grade VARCHAR(16),
   Excerpt VARCHAR(32000), Rationale VARCHAR(4000), Embedding VECTOR(DOUBLE, {dim}))"""
+
+
+def _serialized(fn):
+    def wrapper(*a, **kw):
+        with DB_LOCK:
+            return fn(*a, **kw)
+
+    wrapper.__name__ = fn.__name__
+    return wrapper
 
 
 class IrisVectorIndex:
@@ -22,6 +31,7 @@ class IrisVectorIndex:
 
         return cls(connect(), dim or int(os.environ.get("EMBEDDING_DIM", "1024")))
 
+    @_serialized
     def _ensure(self) -> None:
         cur = self.conn.cursor()
         try:
@@ -33,6 +43,7 @@ class IrisVectorIndex:
     def _vec(v: list[float]) -> str:
         return ",".join(f"{x:.8f}" for x in v)
 
+    @_serialized
     def upsert(self, record: FewShotRecord) -> None:
         cur = self.conn.cursor()
         cur.execute("DELETE FROM cdc.FewShotCase WHERE CaseId = ?", [record.case_id])
@@ -42,6 +53,7 @@ class IrisVectorIndex:
             [record.case_id, record.split, record.grade, record.excerpt, record.rationale, self._vec(record.embedding)],
         )
 
+    @_serialized
     def query(self, vector, k=1, grade=None, exclude=None):
         exclude = sorted(exclude or set())
         where = []
@@ -62,10 +74,12 @@ class IrisVectorIndex:
         cur.execute(sql, params)
         return [FewShotRecord(r[0], r[1], r[2], r[3], r[4], [], float(r[5])) for r in cur.fetchall()]
 
+    @_serialized
     def count(self) -> int:
         cur = self.conn.cursor()
         cur.execute("SELECT COUNT(*) FROM cdc.FewShotCase")
         return int(cur.fetchone()[0])
 
+    @_serialized
     def clear(self) -> None:
         self.conn.cursor().execute("DELETE FROM cdc.FewShotCase")

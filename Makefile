@@ -11,7 +11,7 @@ RENEW_DATASET ?= dataset/synthetic
 
 .PHONY: all parse build validate load stats spec test test-parser test-backend test-frontend test-iris test-e2e \
         install install-backend install-frontend up up-iris down seed seed-users seed-doctor dev-backend dev-frontend openapi feedback-export demo-fixtures \
-        demo-dataset build-demo load-demo select-demo index-train-iris index-train-docker few-shot-check analyze-demo export-analyses import-analyses splits labels-stats index-train eval baseline ablation dev-set eval-dev-smoke baseline-dev eval-dev eval-dev-replay ablation-dev guard-final iris-check clean docker-up docker-down reset-iris reset-patients renew_all jdbc-driver \
+        demo-dataset build-demo load-demo select-demo index-train-iris index-train-docker few-shot-check analyze-demo app-reload export-analyses import-analyses splits labels-stats index-train eval baseline ablation dev-set eval-dev-smoke baseline-dev eval-dev eval-dev-replay ablation-dev guard-final iris-check clean docker-up docker-down reset-iris reset-patients renew_all jdbc-driver \
         test-cases fixtures-test build-test seed-test-analyses renew_test \
         split-cases fixtures-split build-split seed-split-analyses renew_split renew_demo \
         fixtures-split-force build-split-force ensure-iris load-split seed-split-analyses-run guard-split
@@ -86,7 +86,14 @@ few-shot-check:  ## ověří few-shot v kontejneru backendu: počet případů v
 analyze-demo:  ## analyzuje vybrané demo případy skutečným LLM s few-shot z IRIS; LIMIT=5 na zkoušku
 	@[ -n "$$LLM_API_KEY" ] || { echo 'Chybí klíč: export LLM_API_KEY="$$(cat ~/api_keys/cuni_litellm)" (jen v tomto terminálu)'; exit 1; }
 	$(IRIS_ENV) ANALYSIS_WORKERS=$(ANALYZE_WORKERS) $(PYTHON) scripts/seed_test_analyses.py --real-llm --skip-existing \
-		--timeout 172800 --cases "$(CASES)" $(if $(NO_FEW_SHOT),,--require-few-shot) $(if $(LIMIT),--limit $(LIMIT),)
+		--timeout 172800 --cases "$(CASES)" $(if $(NO_FEW_SHOT),,--require-few-shot) $(if $(LIMIT),--limit $(LIMIT),); \
+	status=$$?; $(MAKE) --no-print-directory app-reload; exit $$status
+
+# Běžící backend drží data aplikace načtená od startu – po zápisu jiným procesem (analýzy) ho restartuj.
+app-reload:  ## restart backendu (make up-iris), aby ukázal výsledky zapsané skriptem do IRIS
+	@if docker compose $(IRIS_COMPOSE) ps -q backend 2>/dev/null | grep -q .; then \
+		docker compose $(IRIS_COMPOSE) restart backend >/dev/null && echo "Backend restartován – výsledky jsou vidět v aplikaci (http://localhost:8080)."; \
+	else echo "Aplikace neběží – spusť make up-iris."; fi
 
 export-analyses:  ## hotové analýzy z IRIS → $(EXPORT_FILE) (bez klíče); jen vybrané: CASES=…
 	$(IRIS_ENV) $(PYTHON) scripts/export_analyses.py --out "$(EXPORT_FILE)" --cases "$(CASES)"

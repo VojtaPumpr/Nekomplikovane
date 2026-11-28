@@ -3,6 +3,12 @@
 from __future__ import annotations
 
 import os
+import threading
+
+#: One lock for all IRIS SQL calls of this process. The intersystems-irispython driver is not
+#: safe for concurrent use from several threads (parallel analysis jobs hit "Invalid number of
+#: parameters"), so repositories serialize their statements through it.
+DB_LOCK = threading.RLock()
 
 
 def iris_settings() -> dict:

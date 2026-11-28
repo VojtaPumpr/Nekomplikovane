@@ -5,6 +5,15 @@ import httpx
 from .connection import iris_settings
 
 
+def _check(r: httpx.Response) -> None:
+    """raise_for_status with the server's OperationOutcome text (IRIS explains a 400 there)."""
+    try:
+        _check(r)
+    except httpx.HTTPStatusError as exc:
+        detail = r.text[:1500] if r.content else ""
+        raise httpx.HTTPStatusError(f"{exc} – {detail}", request=exc.request, response=exc.response) from None
+
+
 class IrisFhirRepository:
     """FHIR REST client for the IRIS for Health FHIR server (versioning done by the server)."""
 
@@ -20,24 +29,24 @@ class IrisFhirRepository:
 
     def put(self, resource: dict) -> dict:
         r = self._http.put(f"{self.base_url}/{resource['resourceType']}/{resource['id']}", json=resource)
-        r.raise_for_status()
+        _check(r)
         return r.json() if r.content else resource
 
     def put_bundle(self, bundle: dict) -> list[dict]:
         r = self._http.post(self.base_url, json=bundle)
-        r.raise_for_status()
+        _check(r)
         return [e.get("resource", {}) for e in r.json().get("entry", [])]
 
     def get(self, resource_type: str, rid: str) -> dict | None:
         r = self._http.get(f"{self.base_url}/{resource_type}/{rid}")
         if r.status_code in (404, 410):
             return None
-        r.raise_for_status()
+        _check(r)
         return r.json()
 
     def history(self, resource_type: str, rid: str) -> list[dict]:
         r = self._http.get(f"{self.base_url}/{resource_type}/{rid}/_history")
-        r.raise_for_status()
+        _check(r)
         entries = [e["resource"] for e in r.json().get("entry", []) if "resource" in e]
         return sorted(entries, key=lambda x: int(x.get("meta", {}).get("versionId", "0")))
 
@@ -47,7 +56,7 @@ class IrisFhirRepository:
         query = {**params, "_count": "500"}
         while url:
             r = self._http.get(url, params=query)
-            r.raise_for_status()
+            _check(r)
             data = r.json()
             # skip OperationOutcome entries (search.mode = outcome), keep only matches
             out += [
