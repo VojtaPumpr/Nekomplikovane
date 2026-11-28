@@ -49,6 +49,12 @@ je vždy v extension `source-relative-datetime`.
 | `spec/fhir_defaults.json` | povinné strukturální minimum FHIR |
 | `spec/dataset.json` | anchor, timezone, base URL, verze |
 
+`base_url` v `spec/dataset.json` je **kanonický namespace**, ne adresa živého
+serveru – nikam se nevolá a nemusí být dohledatelný. Musí ale být pod doménou,
+kterou projekt ovládá. Používá se `https://mezi-radky.duckdns.org/fhir` (DuckDNS,
+na kterém běží nasazení); doména `mezi-radky.cz` patří cizímu subjektu
+(knihkupectví v Plzni) a nesmí se používat.
+
 ### Přidání nového typu dokumentu
 
 1. Parser při běhu zapíše neznámý typ do `spec/document_types.json`:
@@ -94,8 +100,80 @@ zůstává vždy i v `source-metadata` extension.
 
 Číselníky nejsou součástí repozitáře. Oficiální zdroje:
 <https://hl7.cz/terminology/> (MKN-10, ATC CZ, DLP) a
-<https://hl7.eu/fhir/base/> (evropské core profily). Parser evropské profily
-nevyžaduje – výstupem jsou čisté FHIR R4 resources bez `meta.profile`.
+<https://hl7.eu/fhir/base/> (evropské core profily).
+
+## Interoperabilita
+
+- Všechny resources (i `Bundle`) mají `language: "cs"`.
+- `meta.profile` se deklaruje jen tam, kde resource prokazatelně splňuje
+  požadavky profilu:
+  - `Patient` → `patient-eu-core`,
+  - `Condition` → `condition-eu-core`,
+  - `Procedure` → `procedure-eu-core` (jen když má `code` i `performed[x]`),
+  - `MedicationRequest` → `medicationRequest-eu-core`,
+  - `AllergyIntolerance` → `allergyIntolerance-eu-core` (jen když má `code`),
+  - vitální `Observation` → `http://hl7.org/fhir/StructureDefinition/vitalsigns`.
+- Dataset nemá jméno ani datum narození. Povinné `Patient.name` a
+  `Patient.birthDate` jsou proto označené `data-absent-reason = unknown`
+  podle HL7 Europe „Handling Missing Data“; nic se nevymýšlí.
+- `DiagnosticReport` se proti EU profilu **neprohlašuje**:
+  `diagnosticReport-eu-core` vyžaduje extension `DiagnosticReportCompositionR5`.
+- `Encounter.identifier` nese pseudonym případu (stejný systém jako
+  `Patient.identifier`).
+- Každý bundle obsahuje `CodeSystem/typ-dokumentu` (`content: "fragment"`) se
+  všemi mapovanými `TypDokumentu`, aby byly lokální kódy dohledatelné.
+
+### Vitální funkce
+
+`Observation` pro vitální funkce má `category` = `vital-signs`, kód LOINC
+a jednotku UCUM:
+
+| Zdroj | LOINC | Jednotka (UCUM) |
+|---|---|---|
+| `Vyska` | `8302-2` | `cm` |
+| `Vaha` | `29463-7` | `kg` |
+| `Teplota` | `8310-5` | `Cel` |
+| `Tep` | `8867-4` | `/min` |
+| `Dechu` | `9279-1` | `/min` |
+| `Systolicky` + `Diastolicky` | panel `85354-9` (komponenty `8480-6`, `8462-4`) | `mm[Hg]` |
+
+Zdrojové české klíče zůstávají v `code.text` (u panelu je text `Krevní tlak`).
+Tlak je jeden panel s komponentami, jak vyžaduje FHIR profil `bp`.
+
+### Ověření proti EU profilům
+
+Oficiální HL7 validátor s balíčky `hl7.fhir.eu.base#2.0.1` a
+`hl7.fhir.cz.terminology#0.3.0`:
+
+```sh
+java -jar validator_cli.jar bundle.json -version 4.0.1 \
+  -ig hl7.fhir.eu.base#2.0.1 -ig hl7.fhir.cz.terminology#0.3.0 \
+  -extension any -tx n/a
+```
+
+Pro SYN-0001 vychází **0 errors**; zůstávají jen warnings (chybějící narrative,
+best-practice `performer`, offline terminologie). Na vzorku 10 případů zůstávají
+**6 errors typu `ait-1`** u `AllergyIntolerance`: zdroj neobsahuje
+`clinicalStatus` a FHIR ho vyžaduje, pokud `verificationStatus` není
+`entered-in-error`. Validátor nepřijímá `data-absent-reason` u required binding
+`allergyintolerance-clinical`; je potřeba klinické rozhodnutí (doplnit stav ze
+zdroje, nebo alergie mapovat jinak). `-extension any` je potřeba, protože lokální
+`source-*` extensiony zatím nejsou publikované jako `StructureDefinition`; bez
+něj validátor hlásí „extension could not be found“.
+Striktní validace by vyžadovala lokální IG nebo zploštění raw metadat.
+
+### Zatím nedělané (další kroky)
+
+- Publikovat lokální `StructureDefinition` pro `source-*` extensiony (nebo
+  zploštit raw metadata), aby prošla i striktní validace bez `-extension any`.
+- Rozhodnout `AllergyIntolerance.clinicalStatus`: zdroj ho neobsahuje, FHIR
+  invariant `ait-1` ho vyžaduje. Buď ho doplnit ze zdroje, nebo alergie mapovat
+  jinam; `active` bez zdroje by byl vymyšlený klinický stav.
+- Doplnit narrative (`text.div`) a `performer` u pozorování (best practice).
+- Druhé `coding` s WHO ICD-10 (`http://hl7.org/fhir/sid/icd-10`) vedle MKN-10.
+- LOINC kódy typů dokumentů v `DocumentReference.type` (např. propouštěcí
+  zpráva `18842-5`).
+- EU Hospital Discharge Report (`Bundle` + `Composition`, `hl7.eu/fhir/hdr`).
 
 ## Žádný fallback
 

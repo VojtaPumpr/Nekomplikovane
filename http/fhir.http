@@ -130,7 +130,7 @@ Authorization: Basic {{fhirUser}} {{fhirPassword}}
   "id": "validate-test",
   "identifier": [
     {
-      "system": "https://mezi-radky.cz/fhir/sid/pseudonym",
+      "system": "https://mezi-radky.duckdns.org/fhir/sid/pseudonym",
       "value": "SYN-9999"
     }
   ]

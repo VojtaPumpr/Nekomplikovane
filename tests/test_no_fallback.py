@@ -64,7 +64,7 @@ class NoFallbackTest(unittest.TestCase):
             resources = map_patient(patient, temp.spec)
         rendered = json.dumps(resources, ensure_ascii=False)
         for forbidden in (
-            "http://loinc.org",
+            "http://snomed.info/sct",
             "BMI",
             "dindo",
             "Dindo",
@@ -77,6 +77,12 @@ class NoFallbackTest(unittest.TestCase):
         patient_resource = resources_of_type(resources, "Patient")[0]
         self.assertNotIn("gender", patient_resource)
         self.assertNotIn("birthDate", patient_resource)
+        self.assertEqual(
+            patient_resource["_birthDate"]["extension"][0]["valueCode"], "unknown"
+        )
+        self.assertEqual(
+            patient_resource["name"][0]["extension"][0]["valueCode"], "unknown"
+        )
 
     def test_source_name_is_kept_even_when_placeholder_like(self) -> None:
         patient, doc = _find_patient(

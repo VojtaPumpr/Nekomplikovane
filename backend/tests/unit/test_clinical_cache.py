@@ -6,7 +6,7 @@ import unittest
 
 from app.services.clinical import ClinicalService
 
-PSEUDONYM = "https://mezi-radky.cz/fhir/sid/pseudonym"
+PSEUDONYM = "https://mezi-radky.duckdns.org/fhir/sid/pseudonym"
 
 
 class StubFhir:

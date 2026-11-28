@@ -22,11 +22,11 @@ from cdc_harness.case import EXT_META, EXT_REL
 
 TZ = ZoneInfo("Europe/Prague")
 DOC_TYPE = "INP.Epikriza"
-DOC_TYPE_SYSTEM = "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu"  # same as the parser
-TAG_SYSTEM = "https://mezi-radky.cz/fhir/CodeSystem/data-origin"
+DOC_TYPE_SYSTEM = "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu"  # same as the parser
+TAG_SYSTEM = "https://mezi-radky.duckdns.org/fhir/CodeSystem/data-origin"
 APP_NOTE = "zapsáno v aplikaci"  # source-metadata note -> CaseDocument.note marks app-entered records
-EXT_AUTHOR = "https://mezi-radky.cz/fhir/StructureDefinition/app-author"
-EXT_SAVED_AT = "https://mezi-radky.cz/fhir/StructureDefinition/app-saved-at"  # real time of saving (UTC)
+EXT_AUTHOR = "https://mezi-radky.duckdns.org/fhir/StructureDefinition/app-author"
+EXT_SAVED_AT = "https://mezi-radky.duckdns.org/fhir/StructureDefinition/app-saved-at"  # real time of saving (UTC)
 
 
 def rel_label(day: int, t: datetime) -> str:

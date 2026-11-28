@@ -74,7 +74,7 @@ class SpecManager:
 
     @property
     def base_url(self) -> str:
-        return str(self.dataset.get("base_url", "https://mezi-radky.cz/fhir"))
+        return str(self.dataset.get("base_url", "https://mezi-radky.duckdns.org/fhir"))
 
     @property
     def version(self) -> str:

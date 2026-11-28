@@ -50,7 +50,7 @@ z importované dokumentace i záznam uložený v aplikaci (ten má přednost, po
 - `id` `doc-app-<encounter>-<YYYYMMDD>` – **jeden dokument na hospitalizaci a den**; další
   uložení téhož dne = **nová verze** stejného zdroje (FHIR historie zůstává, nic se nepřepisuje
   ani nemaže – pravidla 2 a 3 v AGENTS.md),
-- `type` `INP.Epikriza` (systém `https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu`),
+- `type` `INP.Epikriza` (systém `https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu`),
   `status` `current`, `docStatus` `final`, text v `content.attachment.data` (base64, `text/plain`),
 - `date`, `context.period` = den záznamu + čas uložení; `context.encounter`, `subject`,
 - extension `source-relative-datetime` (`DateStart`, `DateTimeofDocument` = `D+N HH:MM:SS`) –

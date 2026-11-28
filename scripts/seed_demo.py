@@ -24,7 +24,7 @@ sys.path[:0] = [str(REPO / "backend"), str(REPO / "src")]
 from app.auth.security import hash_password  # noqa: E402
 from cdc_harness.case import PSEUDONYM_SYSTEM, parse_xml  # noqa: E402
 
-RC_SYSTEM = "https://mezi-radky.cz/fhir/sid/rodne-cislo"
+RC_SYSTEM = "https://mezi-radky.duckdns.org/fhir/sid/rodne-cislo"
 
 USERS = [
     # id, login, display name, role, linked patient, env var with password
