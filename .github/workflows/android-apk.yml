@@ -12,8 +12,8 @@ permissions:
   contents: read
 
 env:
-  # TODO(release): produkční adresa backendu. Uživatel ji může změnit v aplikaci (⚙).
-  ANDROID_API_BASE_URL: "http://192.168.240.1:8000"
+  # Production backend (deployed on the VPS). The user can change it in the app (⚙).
+  ANDROID_API_BASE_URL: "https://mezi-radky.duckdns.org"
 
 jobs:
   build:
