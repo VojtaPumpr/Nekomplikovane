@@ -55,6 +55,6 @@ class Container:
             from cdc_harness.fewshot.retrieval import FewShotRetriever
 
             return FewShotRetriever(index, make_embedder(self.cfg), self.cfg)
-        except Exception:
-            log.exception("few-shot retriever unavailable, continuing without few-shot")
+        except Exception as exc:  # e.g. few-shot index never built (make index-train) -> no table
+            log.warning("few-shot retriever unavailable, continuing without few-shot (%s)", str(exc).splitlines()[0][:200])
             return None
