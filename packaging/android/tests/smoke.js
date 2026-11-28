@@ -305,23 +305,35 @@ async function main() {
   doc.querySelector('.patient-row[data-id="pat-02"] .star-btn').click();
   await waitFor(() => doc.querySelectorAll(".star-btn.on").length === 3, 5000, "favorite added");
 
-  // removing a favorite shows a plain feedback toast (no undo button – the star
-  // stays right there on the row and the doctor can click it again)
+  // removing two favorites quickly on the LIST -> one toast, "Vrátit" restores both
   doc.querySelector('.patient-row[data-id="pat-01"] .star-btn').click();
+  await waitFor(() => !doc.querySelector('.patient-row[data-id="pat-01"] .star-btn').classList.contains("on"), 3000, "pat-01 removed");
+  doc.querySelector('.patient-row[data-id="pat-04"] .star-btn').click();
   await waitFor(() => {
     var t = doc.getElementById("toast");
-    return !t.hidden && t.textContent.includes("Odebrán z Moji pacienti");
-  }, 3000, "remove toast");
-  assert(!doc.querySelector("#toast .toast-action"), "no undo button in the toast");
-  assert(!doc.querySelector('.patient-row[data-id="pat-01"] .star-btn').classList.contains("on"), "favorite removed");
-  doc.querySelector('.patient-row[data-id="pat-01"] .star-btn').click();
-  await waitFor(() => doc.querySelectorAll(".star-btn.on").length === 3, 5000, "favorite re-added by clicking the star");
+    return !t.hidden && t.textContent.includes("Odebráno 2 z Moji pacienti");
+  }, 3000, "multi-remove toast");
+  var undoBtn = doc.querySelector("#toast .toast-action");
+  assert(!!undoBtn && undoBtn.textContent === "Vrátit", "toast has a Vrátit button");
+  assert(doc.querySelectorAll(".star-btn.on").length === 1, "two favorites removed");
+  undoBtn.click();
+  await waitFor(() => doc.querySelectorAll(".star-btn.on").length === 3, 5000, "both favorites restored via toast");
 
   // patient detail
   doc.querySelector('.patient-row[data-id="pat-01"] .patient-main-btn').click();
   await waitFor(() => doc.querySelector(".visit-btn"), 5000, "patient detail");
   assert(doc.querySelector(".patient-title").textContent === "Jana Nováková", "patient name");
   assert(!!doc.querySelector(".patient-title-row .star-btn.on"), "star left of the name on the patient detail");
+
+  // removing from the DETAIL shows a plain toast without Vrátit
+  doc.querySelector(".patient-title-row .star-btn").click();
+  await waitFor(() => {
+    var t = doc.getElementById("toast");
+    return !t.hidden && t.textContent.includes("Odebrán z Moji pacienti");
+  }, 3000, "detail remove toast");
+  assert(!doc.querySelector("#toast .toast-action"), "no Vrátit button on the detail");
+  doc.querySelector(".patient-title-row .star-btn").click();
+  await waitFor(() => doc.querySelector(".patient-title-row .star-btn").classList.contains("on"), 5000, "detail star re-added");
   assert(doc.querySelector(".grade-badge").textContent.includes("Clavien–Dindo: I"), "grade badge");
   assert(doc.querySelectorAll(".tl-day").length === 6, "six visible days (events + complication neighbours)");
   assert(!doc.body.textContent.includes("Po propuštění"), "no after-discharge block");

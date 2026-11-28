@@ -32,6 +32,7 @@
     favorites: [],
     favoritesLoading: false,
     favoriteBusy: {},
+    removedFavorites: [],
     roomsLoading: false,
     roomsLoaded: false,
     roomsError: null,
@@ -343,15 +344,28 @@
     );
   }
 
-  function showToast(text) {
+  function showToast(text, actionLabel, onAction, onTimeout) {
     var el = $("toast");
     if (!el) return;
     if (toastTimer) clearTimeout(toastTimer);
     el.hidden = false;
-    el.innerHTML = "<span>" + esc(text) + "</span>";
+    el.innerHTML =
+      "<span>" + esc(text) + "</span>" +
+      (actionLabel ? '<button class="toast-action" type="button">' + esc(actionLabel) + "</button>" : "");
+    if (actionLabel && onAction) {
+      var btn = el.querySelector(".toast-action");
+      if (btn) {
+        btn.addEventListener("click", function () {
+          el.hidden = true;
+          if (toastTimer) clearTimeout(toastTimer);
+          onAction();
+        });
+      }
+    }
     toastTimer = setTimeout(function () {
       el.hidden = true;
-    }, 2800);
+      if (onTimeout) onTimeout();
+    }, actionLabel ? 5000 : 2800);
   }
 
   // ---------------------------------------------------------------- API
@@ -413,6 +427,7 @@
     localStorage.removeItem(TOKEN_KEY);
     state.patients = [];
     state.favorites = [];
+    state.removedFavorites = [];
     state.listTab = "all";
     state.roomsLoaded = false;
     state.roomsError = null;
@@ -789,11 +804,44 @@
     state.query = "";
     state.patients = [];
     state.favorites = [];
+    state.removedFavorites = [];
     state.roomsLoaded = false;
     var search = $("patientSearch");
     if (search) search.value = "";
     render();
     loadRooms();
+  }
+
+  async function addFavoriteBack(patient) {
+    if (!patient) return;
+    try {
+      await api("/me/favorites/" + encodeURIComponent(patient.id), { method: "PUT" });
+    } catch (err) {
+      showToast("Nepodařilo se vrátit: " + err.message);
+      return;
+    }
+    state.patients.forEach(function (p) {
+      if (p.id === patient.id) p.is_favorite = true;
+    });
+    if (state.patient && state.patient.id === patient.id) state.patient.is_favorite = true;
+    if (!state.favorites.some(function (p) { return p.id === patient.id; })) {
+      state.favorites.push(Object.assign({}, patient, { is_favorite: true }));
+    }
+    if (state.listTab === "favorites" && !state.patients.some(function (p) { return p.id === patient.id; })) {
+      state.patients.push(Object.assign({}, patient, { is_favorite: true }));
+    }
+    updateFavoritesTab();
+    renderRoomsList();
+  }
+
+  async function undoFavoriteRemovals() {
+    var queue = state.removedFavorites.slice();
+    state.removedFavorites = [];
+    for (var i = 0; i < queue.length; i += 1) {
+      await addFavoriteBack(queue[i]);
+    }
+    if (queue.length === 1) showToast("Vrácen do Moji pacienti");
+    else if (queue.length > 1) showToast("Vráceni do Moji pacienti (" + queue.length + ")");
   }
 
   async function toggleFavorite(patientId) {
@@ -811,6 +859,7 @@
       });
       if (state.patient && state.patient.id === patientId) state.patient.is_favorite = add;
       if (add) {
+        state.removedFavorites = [];
         if (patient && !state.favorites.some(function (p) { return p.id === patientId; })) {
           state.favorites.push(Object.assign({}, patient, { is_favorite: true }));
         }
@@ -820,8 +869,23 @@
         if (state.listTab === "favorites") {
           state.patients = state.patients.filter(function (p) { return p.id !== patientId; });
         }
-        // The star stays right there on the row, so a plain feedback is enough.
-        showToast("Odebrán z Moji pacienti");
+        var removed = patient ? Object.assign({}, patient, { is_favorite: false }) : null;
+        if (state.screen === "rooms") {
+          // On the patient list the doctor may have un-starred several patients in
+          // a row, so one "Vrátit" offers to restore them all.
+          if (removed) state.removedFavorites.push(removed);
+          var label = state.removedFavorites.length > 1
+            ? "Odebráno " + state.removedFavorites.length + " z Moji pacienti"
+            : "Odebrán z Moji pacienti";
+          showToast(label, "Vrátit", function () {
+            undoFavoriteRemovals();
+          }, function () {
+            state.removedFavorites = [];
+          });
+        } else {
+          // On the patient detail the star stays right there – a plain message is enough.
+          showToast("Odebrán z Moji pacienti");
+        }
       }
       updateFavoritesTab();
       renderRoomsList();
