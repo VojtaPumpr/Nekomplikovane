@@ -300,25 +300,29 @@ async function main() {
   await waitFor(() => doc.querySelectorAll(".patient-main-btn").length === 4, 5000, "all patients tab");
 
   // interactive star (answer to open question 4)
+  assert(doc.querySelector('.patient-row[data-id="pat-02"]').firstElementChild.classList.contains("star-btn"), "star is left of the name");
   doc.querySelector('.patient-row[data-id="pat-02"] .star-btn').click();
   await waitFor(() => doc.querySelectorAll(".star-btn.on").length === 3, 5000, "favorite added");
 
-  // removing a favorite shows an action toast with "Vrátit"
+  // removing two favorites quickly -> one toast, "Vrátit" restores both
   doc.querySelector('.patient-row[data-id="pat-01"] .star-btn').click();
+  await waitFor(() => !doc.querySelector('.patient-row[data-id="pat-01"] .star-btn').classList.contains("on"), 3000, "pat-01 removed");
+  doc.querySelector('.patient-row[data-id="pat-04"] .star-btn').click();
   await waitFor(() => {
     var t = doc.getElementById("toast");
-    return !t.hidden && t.textContent.includes("Odebrán z Moji pacienti");
-  }, 3000, "remove toast");
+    return !t.hidden && t.textContent.includes("Odebráno 2 z Moji pacienti");
+  }, 3000, "multi-remove toast");
   var undoBtn = doc.querySelector("#toast .toast-action");
   assert(!!undoBtn && undoBtn.textContent === "Vrátit", "toast has a Vrátit button");
-  assert(doc.querySelectorAll(".star-btn.on").length === 2, "favorite removed");
+  assert(doc.querySelectorAll(".star-btn.on").length === 1, "two favorites removed");
   undoBtn.click();
-  await waitFor(() => doc.querySelectorAll(".star-btn.on").length === 3, 5000, "favorite restored via toast");
+  await waitFor(() => doc.querySelectorAll(".star-btn.on").length === 3, 5000, "both favorites restored via toast");
 
   // patient detail
   doc.querySelector('.patient-row[data-id="pat-01"] .patient-main-btn').click();
   await waitFor(() => doc.querySelector(".visit-btn"), 5000, "patient detail");
   assert(doc.querySelector(".patient-title").textContent === "Jana Nováková", "patient name");
+  assert(!!doc.querySelector(".patient-title-row .star-btn.on"), "star left of the name on the patient detail");
   assert(doc.querySelector(".grade-badge").textContent.includes("Clavien–Dindo: I"), "grade badge");
   assert(doc.querySelectorAll(".tl-day").length === 6, "six visible days (events + complication neighbours)");
   assert(!doc.body.textContent.includes("Po propuštění"), "no after-discharge block");

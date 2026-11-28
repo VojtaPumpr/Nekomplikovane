@@ -543,7 +543,7 @@ button {
   gap: 10px;
   border: 0;
   background: transparent;
-  padding: 9px 0 9px 12px;
+  padding: 9px 12px 9px 4px;
   color: var(--ink);
   text-align: left;
   cursor: pointer;
@@ -568,6 +568,18 @@ button {
 
 .star-btn.on { color: #f5a800; }
 .star-btn:active { background: var(--surface-muted); }
+
+.star-btn:first-child { margin-left: 6px; }
+
+.patient-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.patient-title-row .patient-title { margin: 0; flex: 1 1 auto; }
+
+.detail-star { width: 34px; height: 34px; }
 
 .patient-chev { flex: none; color: var(--ink-muted); padding-right: 10px; display: inline-flex; }
 

@@ -32,6 +32,7 @@
     favorites: [],
     favoritesLoading: false,
     favoriteBusy: {},
+    removedFavorites: [],
     roomsLoading: false,
     roomsLoaded: false,
     roomsError: null,
@@ -319,7 +320,7 @@
     );
   }
 
-  function showToast(text, actionLabel, onAction) {
+  function showToast(text, actionLabel, onAction, onTimeout) {
     var el = $("toast");
     if (!el) return;
     if (toastTimer) clearTimeout(toastTimer);
@@ -339,6 +340,7 @@
     }
     toastTimer = setTimeout(function () {
       el.hidden = true;
+      if (onTimeout) onTimeout();
     }, actionLabel ? 5000 : 2800);
   }
 
@@ -402,6 +404,7 @@
     state.patients = [];
     state.favorites = [];
     state.listTab = "all";
+    state.removedFavorites = [];
     state.roomsLoaded = false;
     state.roomsError = null;
     state.patient = null;
@@ -600,15 +603,13 @@
     }
     return (
       '<div class="patient-row" data-id="' + esc(p.id) + '">' +
+      star +
       '<button class="patient-main-btn" type="button" data-action="open-patient" data-id="' + esc(p.id) + '">' +
-      '<span class="patient-avatar">' + esc(initials(p.name)) + "</span>" +
       '<span class="patient-main">' +
       '<span class="patient-name">' + esc(p.name) + "</span>" +
       '<span class="patient-meta">' + esc(patientMeta(p)) + "</span>" +
       "</span>" +
       "</button>" +
-      star +
-      '<span class="patient-chev">' + icon("chevron", 18) + "</span>" +
       "</div>"
     );
   }
@@ -778,6 +779,8 @@
     state.listTab = tab;
     state.query = "";
     state.patients = [];
+    state.favorites = [];
+    state.removedFavorites = [];
     state.roomsLoaded = false;
     var search = $("patientSearch");
     if (search) search.value = "";
@@ -785,7 +788,7 @@
     loadRooms();
   }
 
-  async function addFavoriteBack(patient) {
+  async function addFavoriteBack(patient, silent) {
     if (!patient) return;
     try {
       await api("/me/favorites/" + encodeURIComponent(patient.id), { method: "PUT" });
@@ -805,14 +808,25 @@
     }
     updateFavoritesTab();
     renderRoomsList();
-    showToast("Vrácen do Moji pacienti");
+    if (!silent) showToast("Vrácen do Moji pacienti");
+  }
+
+  async function undoFavoriteRemovals() {
+    var queue = state.removedFavorites.slice();
+    state.removedFavorites = [];
+    for (var i = 0; i < queue.length; i += 1) {
+      await addFavoriteBack(queue[i], true);
+    }
+    if (queue.length === 1) showToast("Vrácen do Moji pacienti");
+    else if (queue.length > 1) showToast("Vráceni do Moji pacienti (" + queue.length + ")");
   }
 
   async function toggleFavorite(patientId) {
     if (!isDoctor() || state.favoriteBusy[patientId]) return;
     var patient =
       state.patients.filter(function (p) { return p.id === patientId; })[0] ||
-      state.favorites.filter(function (p) { return p.id === patientId; })[0];
+      state.favorites.filter(function (p) { return p.id === patientId; })[0] ||
+      (state.patient && state.patient.id === patientId ? state.patient : null);
     var add = !(patient && patient.is_favorite);
     state.favoriteBusy[patientId] = true;
     try {
@@ -822,6 +836,7 @@
       });
       if (state.patient && state.patient.id === patientId) state.patient.is_favorite = add;
       if (add) {
+        state.removedFavorites = [];
         if (patient && !state.favorites.some(function (p) { return p.id === patientId; })) {
           state.favorites.push(Object.assign({}, patient, { is_favorite: true }));
         }
@@ -832,12 +847,19 @@
           state.patients = state.patients.filter(function (p) { return p.id !== patientId; });
         }
         var removed = patient ? Object.assign({}, patient, { is_favorite: false }) : null;
-        showToast("Odebrán z Moji pacienti", "Vrátit", function () {
-          addFavoriteBack(removed);
+        if (removed) state.removedFavorites.push(removed);
+        var label = state.removedFavorites.length > 1
+          ? "Odebráno " + state.removedFavorites.length + " z Moji pacienti"
+          : "Odebrán z Moji pacienti";
+        showToast(label, "Vrátit", function () {
+          undoFavoriteRemovals();
+        }, function () {
+          state.removedFavorites = [];
         });
       }
       updateFavoritesTab();
       renderRoomsList();
+      if (state.screen === "patient") render();
     } catch (err) {
       showToast("Nepodařilo se upravit Moji pacienti: " + err.message);
     } finally {
@@ -1649,9 +1671,21 @@
   }
 
   function patientHeaderHtml(p, compact) {
+    var starBtn = "";
+    if (isDoctor()) {
+      var fav = !!p.is_favorite;
+      starBtn =
+        '<button class="star-btn detail-star' + (fav ? " on" : "") + '" type="button" data-action="toggle-favorite" data-id="' + esc(p.id) +
+        '" aria-pressed="' + (fav ? "true" : "false") + '" aria-label="' +
+        (fav ? "Odebrat z Moji pacienti" : "Přidat do Moji pacienti") + '" title="' +
+        (fav ? "Odebrat z Moji pacienti" : "Přidat do Moji pacienti") + '">' + icon("star", 22) + "</button>";
+    }
+    var titleHtml = compact
+      ? ""
+      : '<div class="patient-title-row">' + starBtn + '<h1 class="patient-title">' + esc(p.name) + "</h1></div>";
     return (
       '<section class="card patient-head">' +
-      (compact ? "" : '<h1 class="patient-title">' + esc(p.name) + "</h1>") +
+      titleHtml +
       '<div class="row-wrap">' + gradeBadgeHtml(p.overall_grade) + "</div>" +
       '<div class="patient-facts">' + patientFacts(p) + "</div>" +
       '<div class="row-wrap" style="margin-top:8px">' + patientBadges(p) + "</div>" +
@@ -1850,7 +1884,13 @@
       "</div>" +
       '<div class="stack">' +
       '<section class="card patient-head">' +
+      '<div class="patient-title-row">' +
+      (isDoctor()
+        ? '<button class="star-btn detail-star' + (p.is_favorite ? " on" : "") + '" type="button" data-action="toggle-favorite" data-id="' + esc(p.id) +
+          '" aria-label="' + (p.is_favorite ? "Odebrat z Moji pacienti" : "Přidat do Moji pacienti") + '">' + icon("star", 22) + "</button>"
+        : "") +
       '<h1 class="patient-title">' + esc(p.name) + "</h1>" +
+      "</div>" +
       '<div class="row-wrap">' + gradeBadgeHtml(p.overall_grade) + "</div>" +
       '<div class="patient-facts">' + patientFacts(p) + "</div>" +
       "</section>" +
