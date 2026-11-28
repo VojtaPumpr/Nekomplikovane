@@ -13,7 +13,8 @@ services:
     profiles: ["iris"]
 
   backend:
-    build: { context: ., dockerfile: backend/Dockerfile }
+    # FEWSHOT=1 (in .env) adds sentence-transformers for few-shot via IRIS Vector Search
+    build: { context: ., dockerfile: backend/Dockerfile, args: { FEWSHOT: "${FEWSHOT:-0}" } }
     env_file: [{ path: .env, required: false }]
     environment:
       STORAGE_BACKEND: ${STORAGE_BACKEND:-memory}

@@ -1,0 +1,4 @@
+# Few-shot embeddings (IRIS Vector Search) – optional, see documentation/analyzy_demo.md.
+# torch is installed first from the CPU index (backend/Dockerfile, FEWSHOT=1); locally:
+#   pip install sentence-transformers
+sentence-transformers>=3

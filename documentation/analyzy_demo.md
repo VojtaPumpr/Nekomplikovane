@@ -130,7 +130,28 @@ Import (`scripts/import_analyses.py`):
   pacient je v aplikaci „analyzovaný“ a statistiky (blok Clavien–Dindo) ho započtou,
 - je opakovatelný: už naimportované výsledky přeskočí.
 
-## 4. Klíč na serveru pro nové analýzy (Claude)
+## 4. Few-shot na serveru (pro nové analýzy)
+
+Zobrazení naimportovaných výsledků few-shot nepotřebuje. Pro **nové** analýzy na serveru musí mít
+backend `sentence-transformers` a IRIS na serveru vlastní few-shot index:
+
+```
+ssh vps && cd mezi-radky
+free -h                                # model e5-large potřebuje ~2–3 GB RAM navíc k IRIS
+echo 'FEWSHOT=1' >> .env               # image backendu s CPU torch + sentence-transformers (~1 GB)
+make index-train-docker                # jednou: 349 train případů → IRIS; stáhne model do volume app-data
+make few-shot-check                    # „few-shot OK, index: 349 případů“
+docker compose … up -d --build backend # backend znovu sestavit s FEWSHOT=1 (compose soubory jako při deployi)
+```
+
+- `FEWSHOT` je build argument (`docker-compose.yml` → `backend/Dockerfile`); výchozí `0`, aby lokální
+  `make up` zůstal lehký. Torch se instaluje z CPU indexu PyTorch (bez CUDA).
+- Model se stahuje při prvním použití do `HF_HOME=/app/data/hf-cache` (volume `app-data`), přežije
+  rebuild image.
+- Index se plní ze `dataset/` (originální anonymizované texty train splitu, součást image), stejně jako lokálně.
+- Když RAM nestačí: `FEWSHOT=0` – analýzy poběží bez few-shot (backend to zaloguje jedním řádkem).
+
+## 5. Klíč na serveru pro nové analýzy (Claude)
 
 `make deploy-vps` **nekopíruje `.env`** (od 2026-11-28) – serverový `.env` se upravuje jen na serveru:
 
