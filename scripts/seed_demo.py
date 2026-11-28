@@ -123,7 +123,9 @@ def main() -> None:
 
     _load_dotenv()
     os.environ["LLM_MODE"] = "real" if args.real_llm else "fake"
-    data_dir = Path(os.environ.get("DATA_DIR", REPO / "data"))
+    from storage.factory import data_dir as _data_dir
+
+    data_dir = _data_dir()
     if not args.keep and os.environ.get("STORAGE_BACKEND", "memory") == "memory":
         shutil.rmtree(data_dir / "store", ignore_errors=True)
     from app.container import Container

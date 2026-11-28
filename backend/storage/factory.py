@@ -14,7 +14,10 @@ def storage_backend() -> str:
 
 
 def data_dir() -> Path:
-    return Path(os.environ.get("DATA_DIR", REPO_DIR / "data"))
+    """DATA_DIR; a relative path is resolved against the repository root (not the cwd),
+    so the seed script (run from the root) and the backend (run from backend/) agree."""
+    p = Path(os.environ.get("DATA_DIR") or REPO_DIR / "data")
+    return p if p.is_absolute() else (REPO_DIR / p).resolve()
 
 
 def persist_enabled() -> bool:
