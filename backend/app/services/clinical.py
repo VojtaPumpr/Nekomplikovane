@@ -88,6 +88,7 @@ class ClinicalService:
         self._case_cache: dict[str, CaseInput] = {}
         self._lock = threading.Lock()
         self._patients: list[dict] | None = None
+        self._patients_by_id: dict[str, dict] = {}
         self._patients_at = 0.0
         self._encounters: dict[str, list[dict]] | None = None
         self._encounters_at = 0.0
@@ -103,11 +104,19 @@ class ClinicalService:
         patients = sorted(self.fhir.search("Patient"), key=lambda p: fold(patient_name(p)))
         with self._lock:
             self._patients = patients
+            self._patients_by_id = {p["id"]: p for p in patients}
             self._patients_at = time.monotonic()
         return list(patients)
 
+    def _cached_patient(self, pid: str) -> dict | None:
+        with self._lock:
+            if self._patients is None or not self._fresh(self._patients_at):
+                return None
+            return self._patients_by_id.get(pid)
+
     def patient(self, pid: str) -> dict | None:
-        return self.fhir.get("Patient", pid)
+        cached = self._cached_patient(pid)
+        return cached if cached is not None else self.fhir.get("Patient", pid)
 
     def search(self, q: str) -> list[dict]:
         """Prefix match on name parts, RČ (with or without slash), patient ID or case ID."""
@@ -200,6 +209,7 @@ class ClinicalService:
                 self._case_cache.pop(eid, None)
             # a new/updated encounter can also change the patient/encounter lists
             self._patients = None
+            self._patients_by_id = {}
             self._patients_at = 0.0
             self._encounters = None
             self._encounters_at = 0.0

@@ -12,6 +12,7 @@ PSEUDONYM = "https://mezi-radky.cz/fhir/sid/pseudonym"
 class StubFhir:
     def __init__(self) -> None:
         self.calls: list[tuple[str, dict]] = []
+        self.gets: list[tuple[str, str]] = []
 
     def search(self, resource_type: str, **params):
         self.calls.append((resource_type, params))
@@ -40,6 +41,7 @@ class StubFhir:
         return []
 
     def get(self, resource_type: str, rid: str):
+        self.gets.append((resource_type, rid))
         return None
 
 
@@ -61,6 +63,7 @@ class ClinicalCacheTest(unittest.TestCase):
         # second search must not hit FHIR again
         clinical.search("syn")
         self.assertEqual([c[0] for c in fhir.calls], ["Patient", "Encounter"])
+        self.assertEqual(fhir.gets, [])  # case_ids uses cached patients, not GET per patient
 
     def test_invalidate_forces_reload(self) -> None:
         fhir = StubFhir()
