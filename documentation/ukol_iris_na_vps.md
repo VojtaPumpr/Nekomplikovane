@@ -123,7 +123,8 @@ V prohlížeči: `https://mezi-radky.duckdns.org` → `lekar` vidí 500 pacient�
 
 Analýzy vybraných demo pacientů se počítají lokálně s klíčem vývojáře a na server se přenesou jako
 soubor (`documentation/analyzy_demo.md`). Po nasazení IRIS stačí soubor nahrát a naimportovat –
-klíč na to není potřeba. Pro nové analýzy na serveru few-shot (IRIS Vector Search): `FEWSHOT=1`
-v serverovém `.env`, `make index-train-docker`, `make few-shot-check` (`documentation/analyzy_demo.md`,
-kap. 4) – compose soubory musí odpovídat tomu, jak backend na VPS běží (`IRIS_COMPOSE`). Import ověří, že na serveru je stejná verze `out-demo` (otisk textu
+klíč na to není potřeba. Few-shot (IRIS Vector Search) pro nové analýzy na serveru je automatický:
+`deploy-iris.sh` musí před `docker compose up --build` zavolat `./packaging/vps/fewshot-env.sh`
+(jako `deploy.sh`) a backend při startu index naplní sám (`documentation/analyzy_demo.md`, kap. 4).
+Import ověří, že na serveru je stejná verze `out-demo` (otisk textu
 citovaných dokumentů), takže `make build-demo` na VPS musí vzniknout ze stejného `dataset_demo/`.
