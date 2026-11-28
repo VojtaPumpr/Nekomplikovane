@@ -156,6 +156,21 @@ class InMemoryAppRepository:
         ]
         return copy.deepcopy(sorted(out, key=lambda a: a["created_at"]))
 
+    # visit notes (versioned; latest wins for the UI)
+    @_locked
+    def save_visit_note(self, encounter_id: str, date: str, text: str, user_id: str) -> dict:
+        with self._lock:
+            notes = self.t["extra"].setdefault("visit_notes", {}).setdefault(encounter_id, {}).setdefault(date, [])
+            record = {"text": text, "at": now_iso(), "by": user_id}
+            notes.append(record)
+            self._flush()
+            return copy.deepcopy(record)
+
+    @_locked
+    def latest_visit_note(self, encounter_id: str, date: str) -> dict | None:
+        notes = self.t["extra"].get("visit_notes", {}).get(encounter_id, {}).get(date) or []
+        return copy.deepcopy(notes[-1]) if notes else None
+
     @_locked
     def extra(self, kind: str) -> dict[str, Any]:
         return self.t["extra"].setdefault(kind, {})

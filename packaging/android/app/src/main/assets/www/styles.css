@@ -117,62 +117,35 @@ button {
   margin-left: auto;
 }
 
-.doctor-btn {
-  display: flex;
-  min-width: 0;
+.doctor-avatar {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
   align-items: center;
-  gap: 5px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  padding: 3px 5px;
-  color: var(--primary);
-  text-align: left;
+  justify-content: center;
+  border: 2px solid var(--primary-light);
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-contrast);
+  padding: 0;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: .02em;
   cursor: pointer;
 }
 
-.doctor-btn:hover,
-.doctor-btn:focus-visible {
-  background: var(--surface-muted);
+.doctor-avatar:hover,
+.doctor-avatar:focus-visible {
+  background: var(--primary-light);
 }
 
-.doctor-text {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  line-height: 1.05;
-  text-align: right;
-}
-
-.visit-mode {
-  flex: none;
-  border-radius: 999px;
-  background: var(--primary);
-  color: var(--primary-contrast);
-  padding: 2px 7px;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .02em;
-  white-space: nowrap;
-}
-
-.doctor-name {
-  max-width: 44vw;
-  overflow: hidden;
+.menu-head {
+  padding: 8px 10px 9px;
+  margin-bottom: 3px;
+  border-bottom: 1px solid var(--border);
   color: var(--primary);
   font-size: 13px;
   font-weight: 850;
-  text-align: right;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.doctor-chev {
-  flex: none;
-  margin-top: 7px;
-  color: var(--ink-muted);
 }
 
 .menu {
@@ -894,8 +867,6 @@ details.section[open] > summary { border-bottom: 1px solid var(--border); }
 
 @media (max-width: 600px) {
   .brand-logo { height: 30px; }
-  .visit-mode { padding: 2px 6px; font-size: 9px; }
-  .doctor-name { max-width: 40vw; font-size: 12px; }
   .patient-title { font-size: 19px; }
 }
 
@@ -903,3 +874,234 @@ details.section[open] > summary { border-bottom: 1px solid var(--border); }
   #view { padding: 18px 18px 40px; }
   .topbar { padding-left: 20px; padding-right: 20px; }
 }
+
+/* ---------------------------------------------------------------- wards */
+.ward-section { display: grid; gap: 8px; }
+.ward-section + .ward-section { margin-top: 14px; }
+
+.ward-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--primary);
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: -.01em;
+}
+
+.ward-title svg { color: var(--primary-light); }
+
+.ward-count {
+  margin-left: auto;
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.room-block { display: grid; gap: 0; }
+
+.room-subtitle {
+  padding: 5px 12px 4px;
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+
+.room-block .room-group { border-radius: var(--radius); }
+
+.patient-star {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  color: #f5a800;
+}
+
+/* ---------------------------------------------------------------- grades */
+.grade-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.grade-certain { border-color: var(--certain-border); background: var(--certain-bg); color: var(--certain); }
+.grade-suspected { border-color: var(--suspected-border); background: var(--suspected-bg); color: var(--suspected); }
+.grade-safe { border-color: var(--safe-border); background: var(--safe-bg); color: var(--safe); }
+.grade-muted { border-color: var(--unavailable-bg); background: var(--unavailable-bg); color: var(--unavailable); }
+
+/* ---------------------------------------------------------------- patient nav */
+.patient-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.visit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-contrast);
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.visit-btn:active { background: var(--primary-light); }
+
+/* ---------------------------------------------------------------- timeline */
+.timeline {
+  display: grid;
+  gap: 8px;
+}
+
+.tl-day {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.tl-day[data-tone="certain"] { border-color: var(--certain-border); background: var(--certain-bg); }
+.tl-day[data-tone="suspected"] { border-color: var(--suspected-border); background: var(--suspected-bg); }
+
+.tl-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 10px;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.tl-row::-webkit-details-marker { display: none; }
+
+.tl-label {
+  flex: none;
+  min-width: 46px;
+  border-radius: 7px;
+  background: var(--surface-muted);
+  padding: 4px 6px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 850;
+  color: var(--primary);
+}
+
+.tl-day[data-tone] .tl-label { background: var(--surface); }
+
+.tl-icon { flex: none; color: var(--primary); display: inline-flex; }
+.tl-day[data-tone="certain"] .tl-icon { color: var(--certain); }
+.tl-day[data-tone="suspected"] .tl-icon { color: var(--suspected); }
+
+.tl-main { min-width: 0; flex: 1 1 auto; font-size: 13px; line-height: 1.3; }
+.tl-main strong { color: var(--primary); }
+.tl-day[data-tone="certain"] .tl-main strong { color: var(--certain); }
+.tl-day[data-tone="suspected"] .tl-main strong { color: var(--suspected); }
+.tl-main .tl-sub { color: var(--ink-muted); font-size: 11px; }
+
+.tl-chev { flex: none; color: var(--ink-muted); transition: transform .15s ease; display: inline-flex; }
+.tl-day[open] .tl-chev { transform: rotate(90deg); }
+
+.tl-body {
+  padding: 10px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.tl-marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  background: var(--info-bg);
+  color: var(--info);
+  padding: 1px 7px;
+  margin-left: 6px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* ---------------------------------------------------------------- complications (mobile) */
+.comp-mini {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 10px;
+  background: var(--surface);
+}
+
+.comp-mini + .comp-mini { margin-top: 8px; }
+.comp-mini[data-tone="certain"] { border-color: var(--certain-border); background: var(--certain-bg); }
+.comp-mini[data-tone="suspected"] { border-color: var(--suspected-border); background: var(--suspected-bg); }
+
+.comp-mini-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+
+.comp-mini-text { margin: 0; font-size: 13px; line-height: 1.4; }
+.comp-mini-quote { margin: 5px 0 0; font-size: 11px; color: var(--ink-muted); font-style: italic; }
+
+/* ---------------------------------------------------------------- visit note */
+.note-card .section-head { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; color: var(--primary); font-size: 14px; font-weight: 850; }
+
+.note-plan {
+  border: 1px solid var(--info-bg);
+  border-radius: 9px;
+  background: var(--info-bg);
+  color: var(--info);
+  padding: 8px 10px;
+  margin-bottom: 9px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.note-plan strong { display: block; margin-bottom: 2px; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; }
+
+.note-textarea {
+  width: 100%;
+  min-height: 110px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  resize: vertical;
+  outline: none;
+}
+
+.note-textarea:focus { border-color: var(--primary-light); box-shadow: 0 0 0 3px rgb(31 58 138 / 12%); }
+
+.note-status {
+  margin-top: 6px;
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.note-status.saving { color: var(--info); }
+.note-status.saved { color: var(--safe); }
+.note-status.error { color: var(--certain); }

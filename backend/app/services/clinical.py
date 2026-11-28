@@ -110,6 +110,37 @@ def parse_room(text: str | None) -> str | None:
     return matches[-1].strip().rstrip(".,;") if matches else None
 
 
+def parse_ward(room: str | None) -> str | None:
+    """Normalize the ward from the free-text ``Pobyt`` value."""
+    if not room:
+        return None
+    r = fold(room)
+    if "jip" in r:
+        return "JIP"
+    if "aro" in r:
+        return "ARO"
+    if "orim" in r:
+        return "ORIM"
+    if "standard" in r:
+        return "standardní oddělení"
+    return room.strip() or None
+
+
+_ROOM_NUMBER_RE = re.compile(r"(?:pokoj|lůžko|ložko|room)\s*([0-9]+[A-Za-z]?)", re.IGNORECASE)
+
+
+def parse_room_number(room: str | None) -> str | None:
+    """Room number if the ``Pobyt`` text contains one (e.g. "JIP, pokoj 12")."""
+    if not room:
+        return None
+    m = _ROOM_NUMBER_RE.search(room)
+    if m:
+        return m.group(1)
+    # Fallback for "standardní oddělení 12"; avoid dates/other long numbers.
+    m = re.search(r"\b(\d{1,4}[A-Za-z]?)\b", room)
+    return m.group(1) if m else None
+
+
 def parse_plan(text: str | None) -> str | None:
     """Last ``Plán:`` value in the document, without the trailing punctuation."""
     if not text:
@@ -228,7 +259,13 @@ class ClinicalService:
         """Ward/room and plan from the newest Epikríza of the current hospitalization."""
         encs = self.encounters(pid)
         if not encs:
-            return {"room": None, "latest_plan": None, "latest_epikriza_day": None}
+            return {
+                "room": None,
+                "ward": None,
+                "room_number": None,
+                "latest_plan": None,
+                "latest_epikriza_day": None,
+            }
         eid = encs[0]["id"]
         with self._lock:
             cached = self._visit_cache.get(eid)
@@ -236,8 +273,11 @@ class ClinicalService:
             return dict(cached)
         case = self.case(eid)
         doc = latest_epikriza(case) if case else None
+        room = parse_room(doc.content) if doc else None
         info = {
-            "room": parse_room(doc.content) if doc else None,
+            "room": room,
+            "ward": parse_ward(room),
+            "room_number": parse_room_number(room),
             "latest_plan": parse_plan(doc.content) if doc else None,
             "latest_epikriza_day": doc.day if doc else None,
         }

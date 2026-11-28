@@ -13,14 +13,24 @@ Díky tomu je APK malé, nepotřebuje React Native/Expo ani žádné nativní z�
 ## Obrazovky
 
 1. **Přihlášení** – login/heslo, adresa serveru.
-   Po přihlášení je v liště logo a vedle něj jméno lékaře; kliknutím na jméno
-   se otevře menu s **Nastavením serveru** a **Odhlášením**.
-2. **Pokoje a pacienti** – hledání jako na webu (jméno, RČ, ID; od 2 znaků),
-   pacienti seskupení podle posledního `Pobyt:` z nejnovější Epikrízy.
-3. **Pacient** – jméno, narození/případné úmrtí (věk), pokoj; otevřený **Plán**
-   vyextrahovaný z nejnovější Epikrízy (D+max); ostatní sekce (dokumenty dne,
-   komplikace, hospitalizace) jsou ve výchozím stavu zavřené. Výchozí den je
-   poslední den na časové ose.
+   V horní liště je logo FN Brno a vpravo **ikona přihlášeného doktora**
+   (iniciály); kliknutím na ni se otevře menu se jménem, **Nastavením serveru**
+   a **Odhlášením**.
+2. **Pokoje a pacienti** – vyhledávání podle jména, ID pacienta a rodného
+   čísla. Pacienti jsou seskupení podle oddělení (JIP / ARO / ORIM / standardní
+   oddělení) a uvnitř podle pokoje; bez údaje o pokoji jsou pohromadě.
+   Pacienti v „Moji pacienti“ mají hvězdičku.
+3. **Pacient** – šipka zpět na seznam + tlačítko **Režim vizity**. Pod nimi
+   informace pacienta (jméno, narození/úmrtí, věk, oddělení a pokoj, alergie,
+   stupeň Clavien–Dindo), důvod hospitalizace, varování o komplikacích a
+   svislá časová osa, kde se dny rozklikávají na jednotlivé záznamy
+   (epikrízy, laboratoře, radiologie, …). Dny operace a dny s komplikací jsou
+   zvýrazněné jako na webu.
+4. **Režim vizity** – nahoře informace pacienta a umístění, důvod
+   hospitalizace a všechny komplikace. Pole **„Dnešek:“** ukazuje plán
+   z předchozí epikrízy (text za `Plán:`); lékař do něj píše dnešní epikrízu
+   a poznámky, které se průběžně **automaticky ukládají**. Dole časová osa
+   se dny a výsledky vyšetření.
 
 ## Backend – co aplikace potřebuje
 
@@ -30,9 +40,17 @@ Aplikace používá existující endpointy a navíc čte tato pole (přidána do
 | Pole | Význam |
 |---|---|
 | `room` | poslední `Pobyt: …` z nejnovější Epikrízy (JIP / ORIM / standardní oddělení / pokoj) |
+| `ward` | normalizované oddělení: `JIP` / `ARO` / `ORIM` / `standardní oddělení` |
+| `room_number` | číslo pokoje, pokud je v `Pobyt:` uvedeno |
 | `latest_plan` | poslední `Plán: …` z nejnovější Epikrízy |
 | `latest_epikriza_day` | den (D+N), ze kterého plán pochází |
 | `death_date` | `Patient.deceasedDateTime`, pokud je uvedeno |
+
+K tomu přibyl endpoint pro poznámky režimu vizity:
+
+- `GET /encounters/{id}/visit-note?date=YYYY-MM-DD` – poslední poznámka,
+- `PUT /encounters/{id}/visit-note` (`{date, text}`) – uloží novou verzi
+  (pouze role `doctor`). Starší verze se nemažou.
 
 Parsování je v `backend/app/services/clinical.py` (`latest_epikriza`, `parse_room`,
 `parse_plan`) a je pokryté testy. Data v FHIR mají text dokumentů v base64
@@ -71,6 +89,12 @@ cd packaging/android && ./gradlew assembleDebug -PapiBaseUrl="http://10.0.2.2:80
 ```
 
 Na zařízení lze adresu kdykoli změnit přes ⚙ (ukládá se do `localStorage`).
+
+Smoke test mobilního frontendu (jsdom + falešný backend, bez sítě):
+
+```bash
+make test-android
+```
 
 ## GitHub Actions
 

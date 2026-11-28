@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import date as date_type
+
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 
 from cdc_harness.timeutil import parse_day_label
@@ -45,10 +47,13 @@ def me(user=Depends(current_user)):
 
 
 def _summary(c, p: dict, favs: set[str], with_room: bool = False) -> s.PatientSummary:
+    visit = c.clinical.visit_info(p["id"]) if with_room else {}
     return s.PatientSummary(
         id=p["id"], name=patient_name(p), birth_date=p.get("birthDate"), rc=patient_rc(p),
         case_ids=c.clinical.case_ids(p["id"]), is_favorite=p["id"] in favs,
-        room=c.clinical.visit_info(p["id"])["room"] if with_room else None,
+        room=visit.get("room"),
+        ward=visit.get("ward"),
+        room_number=visit.get("room_number"),
     )
 
 
@@ -116,7 +121,8 @@ def patient_detail(patient_id: str, user=Depends(current_user), c=Depends(contai
         gender=p.get("gender", "unknown"), rc=patient_rc(p), phone=patient_phone(p),
         case_ids=c.clinical.case_ids(patient_id), is_favorite=patient_id in favs,
         admission_reason=c.clinical.admission_reason(case) if case else None, current_encounter_id=current,
-        room=visit["room"], latest_plan=visit["latest_plan"], latest_epikriza_day=visit["latest_epikriza_day"],
+        room=visit["room"], ward=visit["ward"], room_number=visit["room_number"],
+        latest_plan=visit["latest_plan"], latest_epikriza_day=visit["latest_epikriza_day"],
         overall_grade=c.results.overall_grade(current, user["role"]) if current else s.OverallGrade(tone="unavailable"),
         allergies=allergies,
     )
@@ -219,6 +225,48 @@ def document_by_id(document_id: str, user=Depends(current_user), c=Depends(conta
             if enc:
                 return document(enc.removeprefix("Encounter/"), document_id, user, c)
     raise HTTPException(404, "Dokument nenalezen.")
+
+
+def _visit_note_view(c, encounter_id: str, date: str, note: dict | None) -> s.VisitNote:
+    author = c.app.get_user(note["by"]) if note and note.get("by") else None
+    return s.VisitNote(
+        encounter_id=encounter_id,
+        date=date,
+        text=note["text"] if note else "",
+        updated_at=note.get("at") if note else None,
+        updated_by=(author["display_name"] if author else note.get("by")) if note else None,
+    )
+
+
+@router.get("/encounters/{encounter_id}/visit-note", response_model=s.VisitNote, tags=["encounters"])
+def visit_note(
+    encounter_id: str,
+    date: str = Query(..., description="YYYY-MM-DD"),
+    user=Depends(require_roles(*READERS)),
+    c=Depends(container),
+):
+    _encounter_access(c, user, encounter_id)
+    try:
+        date_type.fromisoformat(date)
+    except ValueError:
+        raise HTTPException(422, "Datum ve tvaru YYYY-MM-DD.")
+    return _visit_note_view(c, encounter_id, date, c.app.latest_visit_note(encounter_id, date))
+
+
+@router.put("/encounters/{encounter_id}/visit-note", response_model=s.VisitNote, tags=["encounters"])
+def save_visit_note(
+    encounter_id: str,
+    body: s.VisitNoteRequest,
+    user=Depends(require_roles(*DOCTOR)),
+    c=Depends(container),
+):
+    _encounter_access(c, user, encounter_id)
+    try:
+        date_type.fromisoformat(body.date)
+    except ValueError:
+        raise HTTPException(422, "Datum ve tvaru YYYY-MM-DD.")
+    note = c.app.save_visit_note(encounter_id, body.date, body.text, user["id"])
+    return _visit_note_view(c, encounter_id, body.date, note)
 
 
 # ---------------------------------------------------------------- review

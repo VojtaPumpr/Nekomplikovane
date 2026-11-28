@@ -30,6 +30,7 @@ def test_search_diacritics_rc_and_id(client, doctor):
     assert jana["room"] is None  # web does not need (and should not pay for) the room parse
     jana = client.get(f"{API}/patients", params={"q": "jana", "with_room": "true"}, headers=doctor).json()[0]
     assert jana["room"] == "standardní oddělení"  # parsed from the newest Epikríza
+    assert jana["ward"] == "standardní oddělení" and jana["room_number"] is None
     assert names("Dvoř") == ["Petr Dvořák"]
     assert names("jana nov") == ["Jana Nováková"]
     assert names("995314") == ["Jana Nováková"]
@@ -67,8 +68,27 @@ def test_patient_header_grades(client, doctor):
     assert any("PNC" in a["text"] for a in d["allergies"])
     assert "C25.0" in d["admission_reason"]
     assert d["room"] == "standardní oddělení" and d["latest_epikriza_day"] == 10
+    assert d["ward"] == "standardní oddělení" and d["room_number"] is None
     assert d["latest_plan"] == "nadále sledování, RHB"
     assert d["death_date"] is None
+
+
+def test_visit_note_roundtrip(client, doctor, staff):
+    eid = enc_of(client, doctor, "pat-01")
+    empty = client.get(f"{API}/encounters/{eid}/visit-note", params={"date": "2026-11-28"}, headers=doctor)
+    assert empty.status_code == 200 and empty.json()["text"] == ""
+    saved = client.put(
+        f"{API}/encounters/{eid}/visit-note",
+        headers=doctor,
+        json={"date": "2026-11-28", "text": "Dnes kontrola rány, bez horečky."},
+    )
+    assert saved.status_code == 200 and saved.json()["updated_by"].startswith("MUDr.")
+    latest = client.get(f"{API}/encounters/{eid}/visit-note", params={"date": "2026-11-28"}, headers=doctor).json()
+    assert latest["text"].startswith("Dnes kontrola") and latest["updated_at"]
+    assert client.put(f"{API}/encounters/{eid}/visit-note", headers=staff,
+                      json={"date": "2026-11-28", "text": "x"}).status_code == 403
+    assert client.get(f"{API}/encounters/{eid}/visit-note", params={"date": "28.11.2026"},
+                      headers=doctor).status_code == 422
 
 
 def test_consents_and_encounters(client, doctor):

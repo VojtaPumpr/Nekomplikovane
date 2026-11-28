@@ -53,6 +53,8 @@ class PatientSummary(BaseModel):
     case_ids: list[str] = Field(default_factory=list)
     is_favorite: bool = False
     room: str | None = Field(None, description="ward/room parsed from the newest Epikríza")
+    ward: str | None = Field(None, description="normalized ward: JIP / ARO / ORIM / standardní oddělení")
+    room_number: str | None = Field(None, description="room number if present in Pobyt")
 
 
 class Allergy(BaseModel):
@@ -74,6 +76,8 @@ class PatientDetail(BaseModel):
     admission_reason: str | None = None
     current_encounter_id: str | None = None
     room: str | None = Field(None, description="ward/room parsed from the newest Epikríza")
+    ward: str | None = Field(None, description="normalized ward: JIP / ARO / ORIM / standardní oddělení")
+    room_number: str | None = Field(None, description="room number if present in Pobyt")
     latest_plan: str | None = Field(None, description="plan parsed from the newest Epikríza")
     latest_epikriza_day: int | None = None
     overall_grade: OverallGrade
@@ -85,6 +89,19 @@ class ConsentItem(BaseModel):
     title: str
     date: str | None = None
     status: str
+
+
+class VisitNote(BaseModel):
+    encounter_id: str
+    date: str
+    text: str = ""
+    updated_at: str | None = None
+    updated_by: str | None = None
+
+
+class VisitNoteRequest(BaseModel):
+    date: str
+    text: str
 
 
 class EncounterSummary(BaseModel):
