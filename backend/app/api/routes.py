@@ -233,6 +233,20 @@ def regrade(complication_id: str, body: s.RegradeRequest, user=Depends(require_r
     return _review(c, complication_id, user, "regrade", grade=body.grade, reason_code=body.reason_code, reason_text=body.reason_text)
 
 
+@router.post("/complications/{complication_id}/citations/{citation_id}/remove", response_model=s.Complication, tags=["review"])
+def remove_citation(complication_id: str, citation_id: str, body: s.CitationReviewRequest | None = None,
+                    user=Depends(require_roles(*DOCTOR)), c=Depends(container)):
+    """Physician marks an AI citation as not relevant. Stored as a review action (+ FHIR Provenance);
+    it also hides the same text span in later re-analyses of the hospitalization."""
+    return _review(c, complication_id, user, "remove_citation", citation_id=citation_id,
+                   reason_text=body.reason_text if body else None)
+
+
+@router.post("/complications/{complication_id}/citations/{citation_id}/restore", response_model=s.Complication, tags=["review"])
+def restore_citation(complication_id: str, citation_id: str, user=Depends(require_roles(*DOCTOR)), c=Depends(container)):
+    return _review(c, complication_id, user, "restore_citation", citation_id=citation_id)
+
+
 @router.post("/complications/{complication_id}/undo", response_model=s.Complication, tags=["review"])
 def undo(complication_id: str, user=Depends(require_roles(*DOCTOR)), c=Depends(container)):
     return _review(c, complication_id, user, "undo")

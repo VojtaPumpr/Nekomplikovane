@@ -103,6 +103,8 @@ export type ReviewAction =
   | { kind: "confirm"; grade?: Grade }
   | { kind: "reject"; reason: ReasonCode; text?: string }
   | { kind: "regrade"; grade: Grade; reason: ReasonCode; text?: string }
+  | { kind: "remove_citation"; citationId: string; text?: string }
+  | { kind: "restore_citation"; citationId: string }
   | { kind: "undo" };
 
 function optimistic(c: Complication, a: ReviewAction): Complication {
@@ -115,6 +117,14 @@ function optimistic(c: Complication, a: ReviewAction): Complication {
       return { ...c, status: "regraded", grade: a.grade, grade_candidates: [a.grade], certainty: "certain" };
     case "reject":
       return { ...c, status: "rejected" };
+    case "remove_citation": {
+      const q = [...c.complication_quotes, ...c.intervention_quotes].find((x) => x.citation_id === a.citationId);
+      const keep = (qs: typeof c.complication_quotes) => qs.filter((x) => x.citation_id !== a.citationId);
+      return { ...c, complication_quotes: keep(c.complication_quotes), intervention_quotes: keep(c.intervention_quotes),
+        removed_quotes: q ? [...(c.removed_quotes ?? []), q] : c.removed_quotes };
+    }
+    case "restore_citation":
+      return { ...c, removed_quotes: (c.removed_quotes ?? []).filter((x) => x.citation_id !== a.citationId) };
     default:
       return c;
   }
@@ -133,6 +143,10 @@ export function useReviewAction(eid: string) {
           return api.reject(id, action.reason, action.text);
         case "regrade":
           return api.regrade(id, action.grade, action.reason, action.text);
+        case "remove_citation":
+          return api.removeCitation(id, action.citationId, action.text);
+        case "restore_citation":
+          return api.restoreCitation(id, action.citationId);
         default:
           return api.undo(id);
       }
@@ -152,7 +166,7 @@ export function useReviewAction(eid: string) {
     },
     onError: (_e, _v, ctx) => ctx?.prev && qc.setQueryData(keys.complications(eid), ctx.prev),
     onSettled: () => {
-      for (const k of [keys.complications(eid), keys.timeline(eid), ["day", eid], ["patient"], ["encounters"]]) {
+      for (const k of [keys.complications(eid), keys.timeline(eid), ["day", eid], ["document"], ["patient"], ["encounters"]]) {
         qc.invalidateQueries({ queryKey: k });
       }
     },

@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 
 from cdc_harness.fhir_out import _grade_cc, review_provenance
 
-from .results import ResultsService, _parse_ts, split_key
+from .results import CITATION_ACTIONS, ResultsService, _parse_ts, split_key
 
 
 class ReviewError(Exception):
@@ -37,8 +37,11 @@ class ReviewService:
         return self._locate(key)[0]
 
     def act(self, key: str, user: dict, action: str, grade: str | None = None,
-            reason_code: str | None = None, reason_text: str | None = None):
+            reason_code: str | None = None, reason_text: str | None = None, citation_id: str | None = None):
         eid, res, comp = self._locate(key)
+        extra: dict = {}
+        if action in CITATION_ACTIONS:
+            extra = self._citation_record(res, comp, citation_id)
         if action == "confirm":
             if grade is None:
                 if len(comp.grade_candidates) > 1:
@@ -56,11 +59,40 @@ class ReviewService:
             {
                 "complication_id": key, "encounter_id": eid, "analysis_id": res.analysis_id, "user_id": user["id"],
                 "action": action, "grade": grade, "reason_code": reason_code, "reason_text": reason_text,
+                **extra,
             }
         )
         view = self.results.complication_view(res, comp, self.results.clinical.case(eid))
-        self._write_fhir(res, comp, view, user, action, reason_code, reason_text)
+        if action in CITATION_ACTIONS:
+            self._write_citation_provenance(res, comp, user, action, extra, reason_text)
+        else:
+            self._write_fhir(res, comp, view, user, action, reason_code, reason_text)
         return eid, view
+
+    def _citation_record(self, res, comp, citation_id: str | None) -> dict:
+        """Where the citation lies in the original text – removals are keyed by this position."""
+        own = {q.citation_id for q in comp.complication_quotes + comp.intervention_quotes}
+        if not citation_id or citation_id not in own:
+            raise ReviewError(404, "Citace k této komplikaci nepatří.")
+        cit = next(c for c in res.citations if c.id == citation_id)
+        return {
+            "citation_id": citation_id,
+            "document_id": cit.document_reference_id.split("/", 1)[1],
+            "start": cit.start,
+            "end": cit.end,
+            "quote_text": cit.quote,
+            "quote_kind": "complication" if citation_id in {q.citation_id for q in comp.complication_quotes} else "intervention",
+        }
+
+    def _write_citation_provenance(self, res, comp, user, action, rec, reason_text) -> None:
+        obs_id = f"{res.analysis_id}-{comp.id.lower()}-grade"
+        if self.fhir.get("Observation", obs_id) is None:
+            return
+        note = f"citace „{rec['quote_text']}“ (DocumentReference/{rec['document_id']} {rec['start']}–{rec['end']})"
+        self.fhir.put(review_provenance(
+            f"Observation/{obs_id}", user["display_name"], action, "irrelevant_citation" if action == "remove_citation" else None,
+            note + (f" – {reason_text}" if reason_text else ""), f"{res.analysis_id}-prov-{uuid.uuid4().hex[:8]}",
+        ))
 
     def _write_fhir(self, res, comp, view, user, action, reason_code, reason_text) -> None:
         obs_id = f"{res.analysis_id}-{comp.id.lower()}-grade"

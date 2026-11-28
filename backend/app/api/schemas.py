@@ -108,7 +108,7 @@ class Quote(BaseModel):
 class HistoryEntry(BaseModel):
     at: str
     actor: str
-    action: Literal["ai_proposal", "confirm", "reject", "regrade", "undo"]
+    action: Literal["ai_proposal", "confirm", "reject", "regrade", "undo", "remove_citation", "restore_citation"]
     grade: str | None = None
     reason_code: str | None = None
     reason_text: str | None = None
@@ -122,6 +122,9 @@ class Complication(BaseModel):
     description: str
     complication_quotes: list[Quote] = Field(default_factory=list)
     intervention_quotes: list[Quote] = Field(default_factory=list)
+    removed_quotes: list[Quote] = Field(
+        default_factory=list, description="AI citations the physician removed as irrelevant (kept for audit / restore)"
+    )
     ai_grade_candidates: list[str]
     grade: str | None = Field(None, description="current single grade (confirmed/regraded/certain)")
     grade_candidates: list[str]
@@ -130,6 +133,12 @@ class Complication(BaseModel):
     support: float
     can_undo: bool = False
     history: list[HistoryEntry] = Field(default_factory=list)
+
+
+class AnalysisWarningInfo(BaseModel):
+    code: str
+    severity: Literal["info", "warning", "critical"]
+    message: str
 
 
 class AnalysisInfo(BaseModel):
@@ -142,7 +151,11 @@ class AnalysisInfo(BaseModel):
     prompt: str | None = None
     grade: str | None = None
     confidence_level: str | None = None
-    warnings: list[str] = Field(default_factory=list)
+    grade_candidates: list[str] = Field(
+        default_factory=list, description="possible grades when the grade is not assigned (abstention)"
+    )
+    warnings: list[str] = Field(default_factory=list, description="warning codes")
+    warning_details: list[AnalysisWarningInfo] = Field(default_factory=list)
 
 
 class ComplicationsResponse(BaseModel):
@@ -260,6 +273,10 @@ class ConfirmRequest(BaseModel):
 class RejectRequest(BaseModel):
     reason_code: ReasonCode
     reason_text: str | None = None
+
+
+class CitationReviewRequest(BaseModel):
+    reason_text: str | None = Field(None, description="optional note why the citation is not relevant")
 
 
 class RegradeRequest(BaseModel):

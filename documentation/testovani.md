@@ -141,6 +141,19 @@ Zkontrolujte v `runs/<…>_dev_smoke/`:
    Pozor na náhodu: s teplotou 0,7 se výsledek mezi běhy liší o jednotky procent. Rozdíl
    1–2 případů na 50 není důkaz zlepšení – ověřte opakováním běhu.
 5. Opakovat 2–4, dokud se výsledky zlepšují (typicky 3–6 kol).
+
+   **Zkratka pro změny pravidel, ověřování citací a agregace – replay:** odpovědi modelu
+   z posledního dev běhu jsou uložené v `runs/llm_logs/calls.jsonl`. Replay je přehraje
+   s aktuálním kódem bez volání LLM (zdarma, pár sekund):
+
+   ```bash
+   make eval-dev-replay NAME=v2_pravidla                       # vůči poslednímu runs/*_dev_vN
+   make eval-dev-replay REPLAY_OF=runs/<běh> NAME=…            # vůči konkrétnímu běhu
+   ```
+
+   Kontrola, že replay reprodukuje původní běh: `make eval-dev-replay NAME=check_v1
+   EVAL_ARGS="--config eval/configs/v1.yaml"` musí dát stejná čísla jako běh v1.
+   Změny **promptu** replay neověří – na ty je potřeba nový `make eval-dev`.
 6. Volitelně `make ablation-dev` (full / bez few-shot / N = 1): co přináší few-shot a víc běhů.
    Varianta N = 1 běží s teplotou 0, takže srovnává „N a teplotu“ zároveň.
 7. **Zmrazení**: zapište do `documentation/DECISIONS.md` finální konfiguraci (model, prompt,
@@ -199,6 +212,7 @@ Dělá se v každém kole na dev; na testu jen popisně (bez oprav).
 | `make eval-dev-smoke` | 10 dev | zkouška běhu, čas, tokeny |
 | `make baseline-dev` | dev | zero-shot srovnávací bod |
 | `make eval-dev NAME=… PREV=…` | dev | ladicí běh se srovnáním |
+| `make eval-dev-replay NAME=…` | dev | přehraje uložené odpovědi s novými pravidly (bez LLM) |
 | `make ablation-dev` | dev | few-shot / N běhů |
 | `make baseline FINAL=1` | test | finální baseline |
 | `make eval FINAL=1 [RUN=2]` | test | finální měření |

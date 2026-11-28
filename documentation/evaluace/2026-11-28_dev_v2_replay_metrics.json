@@ -1,0 +1,138 @@
+{
+  "n": 50,
+  "accuracy": 0.96,
+  "macro_f1": 0.9773,
+  "per_class": {
+    "none": {
+      "precision": 1.0,
+      "recall": 0.95,
+      "f1": 0.9744,
+      "support": 20
+    },
+    "I": {
+      "precision": 1.0,
+      "recall": 0.875,
+      "f1": 0.9333,
+      "support": 8
+    },
+    "II": {
+      "precision": 0.875,
+      "recall": 1.0,
+      "f1": 0.9333,
+      "support": 7
+    },
+    "IIIa": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 5
+    },
+    "IIIb": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 5
+    },
+    "IVa": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 3
+    },
+    "IVb": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 2
+    },
+    "V": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0
+    }
+  },
+  "coverage": 0.98,
+  "accuracy_on_covered": 0.9796,
+  "macro_f1_on_covered": 0.981,
+  "strict_accuracy": 0.96,
+  "within_one_grade": 1.0,
+  "missed_complications": 0,
+  "false_alarms": 0,
+  "detection_sensitivity": 1.0,
+  "detection_specificity": 1.0,
+  "mean_abs_grade_error": 0.0204,
+  "under_graded": 0,
+  "over_graded": 1,
+  "off_by_2_plus": 0,
+  "calibration_by_level": {
+    "high": {
+      "n": 30,
+      "accuracy": 0.9667
+    },
+    "medium": {
+      "n": 19,
+      "accuracy": 1.0
+    },
+    "low": {
+      "n": 1,
+      "accuracy": 0.0
+    }
+  },
+  "calibration_by_score": {
+    "0.4-0.6": {
+      "n": 1,
+      "accuracy": 0.0
+    },
+    "0.6-0.8": {
+      "n": 2,
+      "accuracy": 1.0
+    },
+    "0.8-1.0": {
+      "n": 47,
+      "accuracy": 0.9787
+    }
+  },
+  "accuracy_by_certainty": {
+    "no_complications": {
+      "n": 17,
+      "accuracy": 1.0
+    },
+    "has_suspected": {
+      "n": 15,
+      "accuracy": 0.9333
+    },
+    "only_certain": {
+      "n": 18,
+      "accuracy": 0.9444
+    }
+  },
+  "citation_validity": {
+    "exact": {
+      "n": 260,
+      "share": 0.9848
+    },
+    "fuzzy": {
+      "n": 4,
+      "share": 0.0152
+    }
+  },
+  "usage": {
+    "calls": 250,
+    "prompt_tokens": 2461315,
+    "completion_tokens": 119139,
+    "latency_s_total": 0.0,
+    "per_case_tokens": 51609.1
+  },
+  "confusion_labels": [
+    "none",
+    "I",
+    "II",
+    "IIIa",
+    "IIIb",
+    "IVa",
+    "IVb",
+    "V",
+    "not_assigned"
+  ]
+}

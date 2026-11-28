@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -40,6 +41,23 @@ def build_extract_messages(
         "Vrať pouze JSON podle schématu; citace doslovně z uvedených řádků."
     )
     return [{"role": "system", "content": system_prompt}, {"role": "user", "content": "\n\n".join(parts)}]
+
+
+INTERVENTION_TYPES = ("intervention_endoscopic", "intervention_radiological", "intervention_surgical")
+# Abbreviations case-sensitive ("v ca 3 cm" = circa), words case-insensitive.
+_ANEST_LOCAL = re.compile(r"\b[vV] LA\b|\b[vV] (lokální|místní|svodné) anestezii\b|\b[vV] (analgo)?sedaci\b", re.UNICODE)
+_ANEST_LOCAL_I = re.compile(r"\bv (lokální|místní|svodné) anestezii\b|\bv (analgo)?sedaci\b", re.IGNORECASE)
+_ANEST_GENERAL = re.compile(r"\b[vV] CA\b", re.UNICODE)
+_ANEST_GENERAL_I = re.compile(r"\bv celkové anestezii\b|\bv narkóze\b", re.IGNORECASE)
+
+
+def anesthesia_from_text(text: str) -> str | None:
+    """Anesthesia stated in a line of documentation: "local", "general" or None (none / both)."""
+    local = bool(_ANEST_LOCAL.search(text) or _ANEST_LOCAL_I.search(text))
+    general = bool(_ANEST_GENERAL.search(text) or _ANEST_GENERAL_I.search(text))
+    if local == general:
+        return None
+    return "local" if local else "general"
 
 
 @dataclass(slots=True)
@@ -125,6 +143,13 @@ def verify_extraction(
             if q
         ]
         verified_tr = [t for t in treatments if t.quote is not None]
+        if rules.data.get("anesthesia_from_text"):
+            for t in verified_tr:
+                if t.raw.type in INTERVENTION_TYPES and t.raw.anesthesia == "unknown":
+                    seg = prepared.segments.get(t.quote.segment_id)
+                    found = anesthesia_from_text(seg.text if seg else t.quote.quote_verbatim)
+                    if found:
+                        t.raw.anesthesia = found  # stated in the cited line itself, not guessed
         if not evidence and not verified_tr:
             result.dropped.append(DroppedComplication(run, comp, "no verified citation"))
             continue

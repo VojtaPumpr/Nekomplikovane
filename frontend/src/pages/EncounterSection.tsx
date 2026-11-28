@@ -46,6 +46,8 @@ export function EncounterSection({ encounterId, title, between }: { encounterId:
     onRegrade: (c) => setDialog({ kind: "regrade", c }),
     onHistory: user?.role === "patient" ? undefined : (c) => setDialog({ kind: "history", c }),
     onUndo: (c) => review.mutate({ id: c.id, action: { kind: "undo" } }),
+    onRemoveCitation: (c, q) => run(c, { kind: "remove_citation", citationId: q.citation_id }, "Citace odebrána jako nerelevantní"),
+    onRestoreCitation: (c, q) => run(c, { kind: "restore_citation", citationId: q.citation_id }, "Citace obnovena"),
   };
 
   const openQuote = useCallback((q: Quote) => {
@@ -65,7 +67,7 @@ export function EncounterSection({ encounterId, title, between }: { encounterId:
       {comps.isLoading ? <Card><Skeleton /></Card> : comps.isError || !comps.data ? (
         <Card><ErrorState onRetry={() => comps.refetch()} /></Card>
       ) : (
-        <ComplicationsTable data={comps.data} {...handlers} onQuoteClick={openQuote}
+        <ComplicationsTable data={comps.data} {...handlers} onQuoteClick={openQuote} showAnalysisNotes={user?.role !== "patient"}
           onStartAnalysis={() => start.mutate()} startingAnalysis={start.isPending} />
       )}
       {between}
@@ -86,8 +88,8 @@ export function EncounterSection({ encounterId, title, between }: { encounterId:
             onToggleGroup={(k) => setExpanded((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; })}
             renderDay={() => (
               <DayPanel detail={day.data} loading={day.isLoading || (isOpDay && operation.isLoading)} error={day.isError}
-                onRetry={() => day.refetch()} operation={isOpDay ? operation.data : undefined} handlers={handlers}
-                focusCitationId={focus} onQuoteClick={openQuote} />
+                onRetry={() => day.refetch()} operation={isOpDay ? operation.data : undefined}
+                focusCitationId={focus} />
             )}
           />
         )}

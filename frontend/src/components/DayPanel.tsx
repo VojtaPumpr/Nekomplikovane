@@ -1,5 +1,4 @@
-import type { Complication, DayDetail, OperationView, Quote } from "@/core/api/types";
-import { ComplicationCard, type ReviewHandlers } from "./ComplicationsTable";
+import type { DayDetail, OperationView } from "@/core/api/types";
 import { DocumentText } from "./DocumentText";
 import { IconCheck, IconScissors } from "./Icons";
 import { Card, ErrorState, Skeleton } from "./ui";
@@ -30,18 +29,19 @@ export function OperationCards({ op, focusCitationId }: { op: OperationView; foc
   );
 }
 
+/** Documents of one day with highlighted citations. The complication itself is shown only in the
+ * table above the timeline – not repeated here (feedback: the box above the document was redundant). */
 export function DayPanel({
-  detail, loading, error, onRetry, operation, handlers, focusCitationId, onQuoteClick,
+  detail, loading, error, onRetry, operation, focusCitationId,
 }: {
   detail?: DayDetail; loading: boolean; error?: boolean; onRetry?: () => void; operation?: OperationView;
-  handlers: ReviewHandlers; focusCitationId?: string | null; onQuoteClick?: (q: Quote, c: Complication) => void;
+  focusCitationId?: string | null;
 }) {
   if (loading) return <Skeleton lines={4} />;
   if (error || !detail) return <ErrorState onRetry={onRetry} />;
   const docs = detail.documents.filter((d) => !(operation && d.document_type === "OPE.Protokol"));
   return (
     <div className="space-y-2" data-testid="day-panel">
-      {detail.complications.map((c) => <ComplicationCard key={c.id} c={c} h={handlers} onQuoteClick={onQuoteClick} />)}
       {operation && <OperationCards op={operation} focusCitationId={focusCitationId} />}
       {docs.map((d) => (
         <Card key={d.id} className="p-3">

@@ -1,0 +1,4 @@
+# Konfigurace běhu dev v1 (2026-11-28) – pro kontrolu, že replay reprodukuje původní výsledek:
+#   make eval-dev-replay REPLAY_OF=runs/<…>_dev_v1 NAME=check_v1 EVAL_ARGS="--config eval/configs/v1.yaml"
+rules: "rules/cdc_v1.yaml"
+documents: { always_empty_types: [] }
