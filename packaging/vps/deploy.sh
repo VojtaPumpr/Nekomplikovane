@@ -6,6 +6,13 @@ set -euo pipefail
 
 cd "$HOME/mezi-radky"
 
+if [ ! -f .env ]; then
+  # rsync no longer copies the developer's .env; keys and passwords live only here
+  echo "== .env chybí – zakládám z .env.example (doplň hesla/klíč: nano ~/mezi-radky/.env) =="
+  cp .env.example .env
+  chmod 600 .env
+fi
+
 echo "== Docker compose (backend+frontend) =="
 # Host 8080 is already taken by another project on this VPS, 8000/8081 are free.
 # Bound to 127.0.0.1 only; traffic goes through the host nginx.

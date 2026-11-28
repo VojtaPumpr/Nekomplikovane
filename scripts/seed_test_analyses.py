@@ -5,11 +5,16 @@ vzniknou analýzy s citacemi přesně pro testovací případy. Bez LLM klíče 
 syntetické fixtures z ``backend/tests/fixtures/llm_test`` (``LLM_MODE=fake``).
 
     LLM_MODE=fake STORAGE_BACKEND=iris python scripts/seed_test_analyses.py
+
+Jen vybrané případy (CSV/TXT se sloupcem ``case_id`` nebo jedním pseudonymem na řádek)::
+
+    python scripts/seed_test_analyses.py --real-llm --cases dataset_demo/vyber_analyzy.csv --limit 5
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
 import os
 import sys
 import time
@@ -32,6 +37,8 @@ def main() -> int:
         help="Analyzovat skutečným modelem (LLM_API_KEY). Bez přepínače vždy jen syntetické fixtures – "
         "jinak by jedno spuštění poslalo na model stovky případů.",
     )
+    ap.add_argument("--cases", type=Path, help="Soubor s vybranými případy (sloupec case_id, nebo pseudonym na řádek)")
+    ap.add_argument("--limit", type=int, help="Analyzovat nejvýš N hospitalizací (po vynechání hotových)")
     args = ap.parse_args()
 
     _load_dotenv()
@@ -49,15 +56,30 @@ def main() -> int:
     if backend != "iris":
         print(f"Pozor: STORAGE_BACKEND={backend!r}, očekávám 'iris'.", file=sys.stderr)
 
+    from app.services.clinical import pseudonym
+
+    wanted = read_case_ids(args.cases) if args.cases else None
     encounters: list[str] = []
+    by_case: dict[str, str] = {}
     patients = container.clinical.patients()
     for patient in patients:
         for encounter in container.clinical.encounters(patient["id"]):
             encounters.append(encounter["id"])
+            cid = pseudonym(encounter) or pseudonym(patient)
+            if cid:
+                by_case.setdefault(cid, encounter["id"])
+    if wanted is not None:
+        missing = [cid for cid in wanted if cid not in by_case]
+        if missing:
+            print(f"Pozor: {len(missing)} vybraných případů není v IRIS: {', '.join(missing[:10])}", file=sys.stderr)
+        encounters = [by_case[cid] for cid in wanted if cid in by_case]
 
     if args.skip_existing:
         done = {job["encounter_id"] for job in container.app.list_jobs() if job.get("status") == "done"}
         encounters = [eid for eid in encounters if eid not in done]
+
+    if args.limit is not None:
+        encounters = encounters[: args.limit]
 
     print(f"Pacientů: {len(patients)}, hospitalizací k analýze: {len(encounters)}")
     if not encounters:
@@ -89,6 +111,17 @@ def main() -> int:
     for job in failed[:15]:
         print(f"  {job['encounter_id']}: {job.get('error')}")
     return 1 if failed else 0
+
+
+def read_case_ids(path: Path) -> list[str]:
+    """Case IDs in file order: a ``;``/``,`` CSV with a ``case_id`` column, or one ID per line."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if lines and "case_id" in lines[0]:
+        delim = ";" if ";" in lines[0] else ","
+        ids = [row["case_id"].strip() for row in csv.DictReader(lines, delimiter=delim)]
+    else:
+        ids = [ln.strip() for ln in lines if ln.strip() and not ln.startswith("#")]
+    return list(dict.fromkeys(i for i in ids if i))
 
 
 if __name__ == "__main__":

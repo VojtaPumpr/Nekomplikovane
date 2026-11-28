@@ -9,7 +9,9 @@ VPS_ROOT := $(abspath $(VPS_DIR)/../..)
 VPS_HOST ?= vps
 VPS_PATH ?= mezi-radky
 
-RSYNC_EXCLUDES := --exclude .git --exclude node_modules --exclude .android-sdk --exclude .claude \
+# .env se NEkopíruje: serverový .env (klíče, hesla) se spravuje jen na VPS a lokální .env
+# vývojáře (např. s osobním LLM klíčem) se tak nikdy nedostane na server.
+RSYNC_EXCLUDES := --exclude .env --exclude .git --exclude node_modules --exclude .android-sdk --exclude .claude \
 	--exclude out --exclude data --exclude runs --exclude .idea \
 	--exclude frontend/node_modules --exclude frontend/dist --exclude frontend/test-results \
 	--exclude packaging/desktop/node_modules --exclude packaging/desktop/build --exclude packaging/desktop/dist \

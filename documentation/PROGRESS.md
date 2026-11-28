@@ -123,3 +123,8 @@
 - Ověřeno: frontend na zařízení vývojáře – vitest 42/42 (nové `tests/daily.test.tsx`), `tsc -b`, Android smoke test (vložení včerejšího záznamu, koncept ke dni záznamu, uložení do dokumentace); backend – služba a route funkce nad demo seedem (simulovaný dnešek D+11, včerejší záznam D+10, uložení → nový dokument v časové ose a dokumentech dne, druhé uložení = verze 2, další den nabídne záznam z aplikace, validace data a prázdného textu).
 - Neověřeno v prostředí agenta: `backend/tests/api/test_api.py::test_daily_record_*` přes HTTP (chybí `fastapi`), `make openapi` (TS typy doplněny ručně), uložení do IRIS.
 
+
+## Analýzy demo pacientů: lokální výpočet, export, import na server — IMPLEMENTOVÁNO (2026-11-28)
+- Hotovo: výběr `dataset_demo/vyber_analyzy.csv` (`scripts/select_demo_sample.py`, `make select-demo`); `scripts/seed_test_analyses.py --cases/--limit`; `scripts/export_analyses.py`, `scripts/import_analyses.py`; cíle `make analyze-demo`, `export-analyses`, `import-analyses`; `make deploy-vps` bez `.env`; `LLM_SERVER_TYPE=anthropic`, `LLM_MAX_TOKENS`; dokumentace `documentation/analyzy_demo.md`.
+- Ověřeno v prostředí agenta: unit + integration testy backendu 92/92 (nové `test_export_import_analyses.py`, test klienta pro Claude), výběr 100 případů (rozložení v dokumentaci), `make -n` nových cílů.
+- Neověřeno: běh proti IRIS a skutečnému modelu (spouští vývojář: `make analyze-demo LIMIT=5`), skutečné volání Claude API (bez klíče).

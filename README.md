@@ -12,6 +12,7 @@ Webová aplikace pro lékaře: z hospitalizační dokumentace (XML → HL7 FHIR 
 | Android aplikace | `packaging/android/` | samostatný mobilní frontend v tenkém WebView shellu, režim vizity (pokoje, pacienti, plán z Epikrízy), APK |
 | Statistiky pro vedení | `backend/app/services/stats/`, `frontend/src/pages/StatsPage.tsx` | ukazatel KZP VUK_CHI_003_21 (90denní mortalita po resekci pankreatu) – tabulka „Porovnání výstupů dle oddělení“ pro roli vedení, viz **`documentation/statistiky_vedeni.md`** |
 | Demo dataset | `dataset_demo/`, `scripts/make_demo_dataset.py` | 500 případů se **smyšlenými** jmény, RČ, daty 2022–2025, odděleními a lékaři – `make build-demo && make load-demo`, viz **`documentation/demo_dataset.md`** |
+| Analýzy demo pacientů | `make analyze-demo`, `export-analyses`, `import-analyses` | 100 vybraných pacientů analyzovat lokálně vlastním klíčem a výsledky přenést na server bez klíče – **`documentation/analyzy_demo.md`** |
 | Dokumentace | `documentation/` | zadání, `AGENTS.md`, `PROGRESS.md`, `DECISIONS.md`, `llm_modul.md` |
 
 ## Rychlý start (bez Dockeru, bez LLM klíče)

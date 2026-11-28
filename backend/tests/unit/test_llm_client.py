@@ -54,3 +54,38 @@ def test_real_client_log_with_context(tmp_path):
     client._log([{"role": "user", "content": "x"}], "y", {}, 0.1, CallContext("SYN-0001", "extract", 2), None)
     rec = json.loads(client._log_path.read_text(encoding="utf-8"))
     assert rec["context"] == {"case_id": "SYN-0001", "step": "extract", "run": 2, "attempt": 1}
+
+
+def test_anthropic_server_type_omits_temperature_and_response_format(monkeypatch):
+    """Claude's OpenAI-compatible endpoint: no json_object/temperature<1 (400) -> prompt-only JSON."""
+    import sys
+    import types
+
+    from cdc_harness.config import load_config
+    from cdc_harness.llm_client import OpenAICompatClient
+
+    sent: dict = {}
+
+    class _Completions:
+        def create(self, **kwargs):
+            sent.update(kwargs)
+            msg = types.SimpleNamespace(content='{"complications": []}')
+            usage = types.SimpleNamespace(prompt_tokens=1, completion_tokens=1)
+            return types.SimpleNamespace(choices=[types.SimpleNamespace(message=msg)], usage=usage)
+
+    class _OpenAI:
+        def __init__(self, **kwargs):
+            self.chat = types.SimpleNamespace(completions=_Completions())
+
+    monkeypatch.setitem(sys.modules, "openai", types.SimpleNamespace(OpenAI=_OpenAI))
+    monkeypatch.setenv("LLM_API_KEY", "test-key")
+    monkeypatch.setenv("LLM_SERVER_TYPE", "anthropic")
+    monkeypatch.setenv("LLM_MAX_TOKENS", "16000")
+    cfg = load_config()
+    cfg["llm"]["log_dir"] = None
+    client = OpenAICompatClient(cfg)
+    assert structured_output_kwargs("anthropic", {"type": "object"}) == {}
+    out = client.complete([{"role": "user", "content": "x"}], json_schema={"type": "object"}, temperature=0.7, seed=3)
+    assert out.text == '{"complications": []}'
+    assert "temperature" not in sent and "seed" not in sent and "response_format" not in sent
+    assert sent["max_tokens"] == 16000
