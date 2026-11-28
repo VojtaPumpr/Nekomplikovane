@@ -161,6 +161,8 @@ _ROMAN = {"i": "1", "ii": "2", "iii": "3", "iv": "4"}
 _TNM_RE = re.compile(r"\bstadi(?:um|a)?\s*:?\s*(iv|iii|ii|i|[1-4])[abc]?\b|\bst\.\s*(iv|iii|ii|i|[1-4])[abc]?\b")
 _STAY_RE = re.compile(r"hospitalizovan\w* od:\s*d([+-]?\d+)\s+do:\s*d([+-]?\d+)")
 _SEXAGE_RE = re.compile(r"\[(muz|zena),\s*(\d{1,3})\s*let\]")
+# demo dataset header "Pacient:  NOVÁKOVÁ Jana, RČ 655312/1234, 58 let" (documentation/demo_dataset.md)
+_RC_AGE_RE = re.compile(r"\brc (\d{2})(\d{2})(\d{2})/\d{3,4}, (\d{1,3}) let")
 
 
 def tnm_stage(texts: Iterable[str], cancer: bool) -> str:
@@ -265,15 +267,23 @@ def build_facts(
         sources["age"] = "Patient.birthDate"
     if age is None or male is None:
         for d in case.documents:
-            m = _SEXAGE_RE.search(fold(d.content)) if d.has_text else None
+            if not d.has_text:
+                continue
+            t = fold(d.content)
+            m = _SEXAGE_RE.search(t)
             if m:
-                if male is None:
-                    male = m.group(1) == "muz"
-                    sources["sex"] = "text"
-                if age is None:
-                    age = int(m.group(2))
-                    sources["age"] = "text"
-                break
+                sex_male, years = m.group(1) == "muz", int(m.group(2))
+            elif (m := _RC_AGE_RE.search(t)):
+                sex_male, years = int(m.group(2)) < 50, int(m.group(4))  # women: month + 50
+            else:
+                continue
+            if male is None:
+                male = sex_male
+                sources["sex"] = "text"
+            if age is None:
+                age = years
+                sources["age"] = "text"
+            break
 
     los = float(dis_day - adm_day) if adm_day is not None and dis_day is not None else None
 

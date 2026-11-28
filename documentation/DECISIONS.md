@@ -84,3 +84,14 @@ Návrh: `documentation/statistiky_vedeni.md`. Rozhodnuto bez konzultace s týmem
 - **2026-11-28 – Formátování čísel (česká čárka, „x,xx %“, „(n)“) dělá backend, frontend jen zobrazuje.** – Tabulka i CSV export mají přesně stejné řetězce jako portál; číselná hodnota je v buňce zvlášť (`value`).
 - **2026-11-28 – Mobilní (Android) aplikace statistiky nemá; účet vedení se tam po přihlášení odmítne s vysvětlením.** – Zadání: „nemusí být přístupná z mobilní aplikace“.
 
+## Demo dataset se smyšlenými identitami
+
+Popis: `documentation/demo_dataset.md`.
+
+- **2026-11-28 – Demo data jsou v `dataset_demo/` vedle `dataset/`, ne uvnitř.** – Pravidlo 5 (`dataset/` se nemění); skript zápis do `dataset/` odmítne. Data jsou v repozitáři (19 MB), aby je měl každý i server bez generování; přegenerování `make demo-dataset` je deterministické (`DEMO_SEED`).
+- **2026-11-28 – Rodná čísla v `dataset_demo/` vypadají jako skutečná (datum narození, ženy +50, od 1954 kontrolní součet mod 11), na výslovné přání týmu – výjimka z pravidla 7 (prefix 99).** Riziko: náhodná shoda se skutečným RČ. Proto jsou data označená (`dataset_demo.json` `_synthetic: true`, FHIR `meta.tag` `synthetic-identity`) a jen pro ukázky. `seed_demo.py` a testy dál používají prefix 99.
+- **2026-11-28 – V textu se nahrazují jen zástupné hodnoty (`SYN-xxxx [ID]`, `[žena, 58 let]`, prázdné `MUDr.`, `[ID]`, `[ANON]`, prázdné sestry), klinický text a relativní časy `D±N` zůstávají.** Absolutní data (D+0 = náhodný pracovní den 2022–2025) jsou jen ve FHIR – posun všech dat z kotvy parseru v `scripts/enrich_demo_fhir.py`. – Parser, LLM modul, časová osa a statistiky pracují s `D±N`; převod textu na data by je rozbil.
+- **2026-11-28 – Identity se do FHIR doplňují samostatným krokem po parseru (`enrich_demo_fhir.py`), parser kolegy se nemění.** – Parser mapuje jen obsah XML a strukturovaná pole pro jméno, pohlaví, oddělení či operatéra XML nemá; obohacení bundlů je stejný přístup jako u `seed_demo.py`.
+- **2026-11-28 – Tři smyšlená oddělení (HPB chirurgie 50 %, břišní chirurgie 30 %, onkochirurgie 20 %) v `Encounter.serviceProvider`, operační tým v `Procedure.performer`, lékaři jako `Practitioner`.** – Statistiky vedení berou oddělení z `serviceProvider` bez další úpravy; operatér je připravený pro rozpad statistik podle lékařů.
+- **2026-11-28 – Věk a pohlaví v textu demo dat: hlavička „NOVÁKOVÁ Jana, RČ 655312/1234, 58 let“; statistiky ji umí jako zálohu (pohlaví z RČ), primárně berou FHIR `Patient`.**
+

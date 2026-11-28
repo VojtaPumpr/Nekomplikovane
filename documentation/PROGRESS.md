@@ -101,3 +101,9 @@
 - Neověřeno v prostředí agenta: viz chyba 18.
 - Jak ověřit: `make openapi && make test`; `make seed && make dev-backend && make dev-frontend` → přihlásit `vedeni` / `demo`.
 
+## Demo dataset se smyšlenými identitami — HOTOVO (2026-11-28)
+- Hotovo: `dataset_demo/` (500 XML + `identities.csv`, `staff.csv`), generátor `scripts/make_demo_dataset.py` (+ `scripts/demo_identity.py`), obohacení FHIR `scripts/enrich_demo_fhir.py`, cíle `make demo-dataset`, `build-demo`, `load-demo`; dokumentace `documentation/demo_dataset.md`; testy `backend/tests/unit/test_demo_dataset.py`.
+- Ověřeno v prostředí agenta: všech 500 XML validních, mění se jen řádky se zástupnými hodnotami, žádná zástupná hodnota nezůstala; `xml_parser validate` nad `out-demo/fhir` 0 chyb; statistiky nad obohacenými bundly: 3 oddělení (239 / 144 / 117), roky 2022–2025, věk a pohlaví z FHIR `Patient` u všech 500.
+- Neověřeno: nahrání do IRIS (`make load-demo`) – v prostředí agenta IRIS neběží.
+- Otevřené: statistiky podle lékařů (data připravená v `Procedure.performer`).
+

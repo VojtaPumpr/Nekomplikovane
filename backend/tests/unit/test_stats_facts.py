@@ -159,3 +159,16 @@ def test_table_without_deaths_falls_back_to_national_reference(cfg):
     assert t["total"]["cells"]["ci_90"]["text"] == "0,00 %; 18,44 %"
     assert "bez adjustace" in cell["note"]
     assert not t["model"]["fitted"]
+
+
+def test_demographics_from_demo_header(syn1_bundle, syn1_case, cfg):
+    """Demo dataset header 'Pacient:  NOVÁKOVÁ Jana, RČ 655312/1234, 58 let' (no FHIR demographics)."""
+    patient, enc, conds, procs = _parts(syn1_bundle)
+    case = copy.deepcopy(syn1_case)
+    for d in case.documents:
+        if d.has_text:
+            d.content = d.content.replace("SYN-0001 ([žena, 58 let])", "NOVÁKOVÁ Jana, RČ 665312/1234, 58 let")
+            d.content = d.content.replace("[žena, 58 let]", "665312/1234")
+    assert not any("let]" in d.content for d in case.documents if d.has_text)
+    f = build_facts(case, patient, enc, conds, procs, None, cfg)
+    assert (f.male, f.age, f.sources["age"]) == (False, 58, "text")
