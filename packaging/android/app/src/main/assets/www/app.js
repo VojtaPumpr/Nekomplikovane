@@ -485,14 +485,12 @@
   }
 
   function patientMeta(p) {
-    var parts = [];
+    // Row subline: only the birth date (+ age) so it always fits under the name.
     if (p.birth_date) {
       var age = ageAt(p.birth_date);
-      parts.push("* " + formatDate(p.birth_date) + (age != null ? " (" + age + " let)" : ""));
+      return "* " + formatDate(p.birth_date) + (age != null ? " (" + age + " let)" : "");
     }
-    if (p.rc) parts.push("RČ: " + p.rc);
-    if (!p.rc && p.case_ids && p.case_ids.length) parts.push(p.case_ids.join(", "));
-    return parts.join(" · ");
+    return p.rc ? "RČ: " + p.rc : "";
   }
 
   function patientRowHtml(p) {
