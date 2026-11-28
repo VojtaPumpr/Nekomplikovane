@@ -27,7 +27,6 @@ export function MedicationPage() {
   const { patientId = "", encounterId = "" } = useParams();
   const patient = usePatient(patientId);
   const med = useMedication(encounterId);
-  const [monitoredOnly, setMonitoredOnly] = useState(true);
   const [quote, setQuote] = useState<Quote | null>(null);
   return (
     <DayFormatProvider opDate={med.data?.op_date}>
@@ -35,7 +34,7 @@ export function MedicationPage() {
       <Link to={`/patients/${patientId}`} className="text-sm font-semibold text-primary underline">← Zpět na pacienta</Link>
       <h1 className="text-2xl font-extrabold text-primary">Farmakoterapie{patient.data ? ` – ${patient.data.name}` : ""}</h1>
       {med.isLoading ? <Card><Skeleton lines={6} /></Card> : med.isError || !med.data ? <Card><ErrorState onRetry={() => med.refetch()} /></Card> : (
-        <MedicationView data={med.data} monitoredOnly={monitoredOnly} onToggleMonitored={setMonitoredOnly} onQuote={setQuote} />
+        <MedicationView data={med.data} onQuote={setQuote} />
       )}
       {quote && <QuoteDocument encounterId={encounterId} quote={quote} onClose={() => setQuote(null)} />}
     </div>

@@ -18,10 +18,10 @@ function SourceName({ name, quote, onQuote }: { name: string; quote: Quote | nul
 }
 
 export function MedicationView({
-  data, monitoredOnly, onToggleMonitored, onQuote,
-}: { data: MedicationResponse; monitoredOnly: boolean; onToggleMonitored: (v: boolean) => void; onQuote: (q: Quote) => void }) {
+  data, onQuote,
+}: { data: MedicationResponse; onQuote: (q: Quote) => void }) {
   const fmt = useDayFormat();
-  const phases = groupMedication(data.items, monitoredOnly);
+  const phases = groupMedication(data.items);
   return (
     <div className="space-y-3">
       {data.analysis_state !== "done" && (
@@ -37,31 +37,31 @@ export function MedicationView({
           </ul>
         ) : <p className="text-sm">Nezaznamenány.</p>}
       </Card>
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={monitoredOnly} onChange={(e) => onToggleMonitored(e.target.checked)} />
-        Jen sledované kategorie
-      </label>
       {phases.map((ph) => (
         <Card key={ph.phase} className="p-3" data-testid={`phase-${ph.phase}`}>
           <h2 className="mb-2 text-lg font-bold text-primary">{ph.label}</h2>
           <div className="space-y-2">
-            {ph.groups.length === 0 && <p className="text-sm text-ink-muted" data-testid="phase-empty">Žádná medikace v dokumentaci.</p>}
-            {ph.groups.map((g) => (
-              <div key={g.category}>
-                <h3 className="text-sm font-bold">{g.label}</h3>
-                <ul className="divide-y divide-surface-border text-sm">
-                  {g.items.map((m) => (
-                    <li key={m.id} className="flex flex-wrap items-baseline gap-x-3 py-1">
-                      <SourceName name={m.name} quote={m.quote} onQuote={onQuote} />
-                      {m.dose && <span>{m.dose}</span>}
-                      {m.day != null && <span className="text-ink-muted" title={fmt.hint(m.day)}>{fmt.day(m.day)}</span>}
-                      {m.atc && <span className="text-xs text-ink-muted">ATC {m.atc}{m.atc_is_guess ? " (odhad)" : ""}</span>}
-                      {m.source === "eRecept" && <span className="rounded bg-surface-muted px-1.5 text-xs" data-testid="erecept-label">eRecept</span>}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            {ph.items.length === 0 && <p className="text-sm text-ink-muted" data-testid="phase-empty">Žádná medikace v dokumentaci.</p>}
+            {ph.items.length > 0 && (
+              <ul className="divide-y divide-surface-border text-sm">
+                {ph.items.map((m) => (
+                  <li key={m.id} className="flex flex-wrap items-baseline gap-x-3 py-1">
+                    {m.source === "eRecept" && <span className="rounded bg-surface-muted px-1.5 text-xs" data-testid="erecept-label">eRecept</span>}
+                    <SourceName name={m.name} quote={m.quote} onQuote={onQuote} />
+                    {m.dose && <span>{m.dose}</span>}
+                    {m.day != null && <span className="text-ink-muted" title={fmt.hint(m.day)}>{fmt.day(m.day)}</span>}
+                    {m.atc && (ph.phase === "discharge" ? (
+                      <details className="text-xs text-ink-muted" data-testid="atc-details">
+                        <summary className="cursor-pointer select-none underline decoration-dotted underline-offset-2">ATC</summary>
+                        <span>ATC {m.atc}{m.atc_is_guess ? " (odhad)" : ""}</span>
+                      </details>
+                    ) : (
+                      <span className="text-xs text-ink-muted">ATC {m.atc}{m.atc_is_guess ? " (odhad)" : ""}</span>
+                    ))}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </Card>
       ))}
