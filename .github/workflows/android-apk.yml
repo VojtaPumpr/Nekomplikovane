@@ -1,0 +1,72 @@
+name: android-apk
+
+# Ruční build: Actions → android-apk → Run workflow.
+# Push tagu (v0.1.0) zbuildí APK a přiloží ho k GitHub Release.
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+env:
+  # TODO(release): produkční adresa backendu. Uživatel ji může změnit v aplikaci (⚙).
+  ANDROID_API_BASE_URL: "http://192.168.240.1:8000"
+
+jobs:
+  build:
+    name: build APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        run: |
+          chmod +x packaging/android/gradlew
+          cd packaging/android
+          ./gradlew --no-daemon assembleDebug -PapiBaseUrl="$ANDROID_API_BASE_URL"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-debug
+          path: packaging/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  release:
+    name: publish release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-debug
+          path: release-assets
+
+      - name: Rename APK
+        run: cp release-assets/app-debug.apk "komplikace-mezi-radky-android-${GITHUB_REF_NAME}.apk"
+
+      - name: Upload APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: komplikace-mezi-radky-android-*.apk
+          fail_on_unmatched_files: true
+          generate_release_notes: true

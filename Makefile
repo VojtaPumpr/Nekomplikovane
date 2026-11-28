@@ -11,15 +11,17 @@ RENEW_DATASET ?= dataset/synthetic
 
 .PHONY: all parse build validate load stats spec test test-parser test-backend test-frontend test-iris test-e2e \
         install install-backend install-frontend up up-iris down seed seed-users seed-doctor dev-backend dev-frontend openapi feedback-export demo-fixtures \
-        splits labels-stats index-train eval baseline ablation dev-set eval-dev-smoke baseline-dev eval-dev eval-dev-replay ablation-dev guard-final iris-check clean docker-up docker-down reset-iris renew_all jdbc-driver \
+        splits labels-stats index-train eval baseline ablation dev-set eval-dev-smoke baseline-dev eval-dev eval-dev-replay ablation-dev guard-final iris-check clean docker-up docker-down reset-iris reset-patients renew_all jdbc-driver \
         test-cases fixtures-test build-test seed-test-analyses renew_test \
         split-cases fixtures-split build-split seed-split-analyses renew_split renew_demo \
         fixtures-split-force build-split-force ensure-iris load-split seed-split-analyses-run guard-split
 
 all: build
 
-# Desktop (Electron) cíle jsou v samostatném Makefile, ať je balení na jednom místě.
+# Desktop (Electron) a Android cíle jsou v samostatných Makefile,
+# ať je balení na jednom místě.
 include $(ROOT)/packaging/desktop/Makefile
+include $(ROOT)/packaging/android/Makefile
 
 # ---------------------------------------------------------------- XML -> FHIR parser (colleague)
 parse:
@@ -210,6 +212,24 @@ reset-iris:  ## !!! smaže všechna data IRIS (volume) a spustí čistý FHIR se
 	docker volume rm -f iris-fhir_iris-data
 	$(MAKE) docker-up
 	rm -f "$(STATE_DIR)"/*.loaded "$(STATE_DIR)"/*.analyses 2>/dev/null || true
+
+# Backend pro reset pacientů (u zastavené aplikace vynuť RESET_BACKEND=iris).
+RESET_BACKEND ?= $(shell docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' \
+	$$(docker compose ps -q backend 2>/dev/null) 2>/dev/null | sed -n 's/^STORAGE_BACKEND=//p' | head -n1)
+ifeq ($(strip $(RESET_BACKEND)),)
+RESET_BACKEND := memory
+endif
+
+reset-patients:  ## !!! smaže pacienty a jejich klinická data; účty zůstanou (YES=1 bez dotazu, DRY_RUN=1 jen spočítá)
+	@if [ "$(YES)" != "1" ]; then \
+		printf "Smaže se vše o pacientech (dokumenty, analýzy, revize), uživatelské účty zůstanou. Pokračovat? [y/N] "; \
+		read ans; [ "$$ans" = "y" ] || { echo "Zrušeno."; exit 1; }; \
+	fi
+	@docker compose stop backend frontend >/dev/null 2>&1 || true
+	@if [ "$(RESET_BACKEND)" = "iris" ]; then $(MAKE) docker-up; fi
+	docker compose $(if $(filter iris,$(RESET_BACKEND)),-f docker-compose.yml -f docker-compose.iris.yml,) run --build --rm --no-deps backend \
+		python /app/scripts/reset_patients.py --yes $(if $(DRY_RUN),--dry-run,)
+	@if [ "$(RESET_BACKEND)" = "iris" ]; then $(MAKE) up-iris; else $(MAKE) up; fi
 
 renew_all:  ## !!! kompletní obnova: čistá IRIS + data z dataset/synthetic + lékař + aplikace
 	$(MAKE) reset-iris YES=1

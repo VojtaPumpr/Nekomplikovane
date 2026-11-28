@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generic app icon (medical cross). The FN Brno logo is supplied by the team
+     and is never drawn in this repository. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#13235b"
+        android:pathData="M0,0h108v108h-108z" />
+    <path
+        android:fillColor="#ffffff"
+        android:pathData="M46,20h16v26h26v16h-26v26h-16v-26h-26v-16h26z" />
+</vector>

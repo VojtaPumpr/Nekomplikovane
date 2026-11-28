@@ -46,3 +46,10 @@ packaging/desktop/dist/
 
 # Vite: temporary bundled config (left behind when the dev server is killed)
 frontend/vite.config.ts.timestamp-*
+
+# Android packaging
+packaging/android/.gradle/
+packaging/android/.android-sdk/
+packaging/android/local.properties
+packaging/android/app/build/
+packaging/android/*.apk

@@ -3,13 +3,13 @@ import type { Me } from "@/core/api/types";
 import { ROLE_LABELS } from "@/core/domain/labels";
 import { IconChevron, IconMenu, IconUser } from "./Icons";
 
-/** Logo: the team supplies /logo.svg; until then a text placeholder (never drawn here). */
+/** Official FN Brno logo (frontend/public/logo.png). Text placeholder only if it fails. */
 function Logo() {
   const [failed, setFailed] = useState(false);
   if (failed) {
     return <span className="text-sm font-extrabold uppercase leading-tight tracking-wide text-primary">Fakultní nemocnice Brno</span>;
   }
-  return <img src="/logo.svg" alt="Fakultní nemocnice Brno" className="h-10 w-auto" onError={() => setFailed(true)} />;
+  return <img src="/logo.png" alt="Fakultní nemocnice Brno" className="h-10 w-auto" onError={() => setFailed(true)} />;
 }
 
 export function TopBar({

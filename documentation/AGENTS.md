@@ -53,7 +53,7 @@ make openapi     # po změně API: přegenerovat TS typy frontendu
 5. **Dataset v `dataset/` se nemění** a negeneruje se místo něj vlastní. Splity se ukládají zvlášť do `dataset/splits.csv`.
 6. **Další syntetická data** (testovací XML `SYN-DEMO-*`, ruční LLM fixtures) jsou vždy označená (`_synthetic: true`, prefix, název souboru) a nikdy se nevydávají za skutečná.
 7. **Osobní údaje v demo datech jsou smyšlené**, rodná čísla s prefixem `99`.
-8. **Logo FN Brno nekresli ani nestahuj** – soubor `frontend/public/logo.svg` dodá tým, do té doby textový placeholder.
+8. **Logo FN Brno používej jen z dodaného oficiálního souboru** `frontend/public/logo.png` (zdroj: `fnbrno.cz/ke-stazeni`); nekresli ho ani nestahuj z neoficiálních zdrojů. Použití se řídí podmínkami FN Brno (souhlas Centra komunikace a marketingu).
 9. **UI je předběžné:** data a API volání jen v `src/hooks/`, komponenty čistě prezentační, barvy jen v `src/theme/`. `src/core/` nesmí používat DOM ani React (mobilní aplikace).
 10. Jazyk UI čeština, kód a komentáře anglicky.
 

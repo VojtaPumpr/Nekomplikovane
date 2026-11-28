@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 15 targets draw edge-to-edge by default; the WebView has its own
+         layout, so keep the traditional system-bar behavior. -->
+    <style name="Theme.Komplikace" parent="Theme.Komplikace.Base">
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+    </style>
+</resources>

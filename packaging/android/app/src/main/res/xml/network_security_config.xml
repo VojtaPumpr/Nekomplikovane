@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The hospital/demo backend may run on a plain HTTP address inside the local
+     network or in Waydroid. The server URL is chosen by the user in the app. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

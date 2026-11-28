@@ -78,3 +78,9 @@
 - Hotovo: `scripts/seed_demo.py` (5 uživatelů, 7 smyšlených pacientů s RČ `99…`, červený/žlutý/zelený/bez analýzy/předchozí hospitalizace/alergie, souhlasy, výsledky ze syntetických fixtures), `scripts/make_demo_fixtures.py`, docker compose (backend + frontend za nginx, volitelně IRIS), README.
 - Nefunguje / neověřeno: `docker compose build` image backendu/frontendu v prostředí agenta selhal na TLS proxy sandboxu (`pip` uvnitř buildu nevěří certifikátu proxy) – chyba prostředí, ne projektu; Dockerfiles je potřeba ověřit na běžném stroji. Ověřena IRIS image a běh aplikace bez Dockeru (nad in-memory i nad IRIS).
 - Jak ověřit: `make seed && make dev-backend` + `make dev-frontend`, nebo `make up` → http://localhost:8080 (lekar / demo)
+
+## M11 – Android aplikace (režim vizity) — HOTOVO (2026-11-28)
+- Hotovo: `packaging/android` – tenký Java WebView shell + samostatný mobilní frontend (HTML/CSS/JS, barvy z `frontend/src/theme/tokens.ts`), přihlášení login/heslo, seznam pacientů seskupený podle posledního `Pobyt:` z nejnovější Epikrízy, hledání jako na webu, detail pacienta s výchozím posledním dnem, otevřeným `Plán:` z nejnovější Epikrízy (D+max) a zavřenými ostatními sekcemi. Adresa serveru jde nastavit v aplikaci i zapéct při buildu.
+- Backend: `room`, `latest_plan`, `latest_epikriza_day` v `PatientSummary`/`PatientDetail`, `death_date` v detailu; parsery `latest_epikriza`/`parse_room`/`parse_plan` + testy.
+- Testování: `make android-apk`, `make android-waydroid` (VANILLA obraz, instalace a rovnou spuštění), `.github/workflows/android-apk.yml` (artifact + release při tagu).
+- Jak ověřit: `cd packaging/android && ./gradlew assembleDebug`; UI lze otevřít i v prohlížeči nad `assets/www` s `?defaultApiBase=http://localhost:8000`.
