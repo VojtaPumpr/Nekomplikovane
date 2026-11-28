@@ -22,6 +22,17 @@ export function tableRows(t: IndicatorTable): StatsRow[] {
   return [t.reference, ...t.rows, t.total];
 }
 
+/** All rows including drill-down children (department -> surgeons), for export. */
+export function flatRows(t: IndicatorTable): StatsRow[] {
+  return [t.reference, ...t.rows.flatMap((r) => [r, ...(r.children ?? [])]), t.total];
+}
+
+export const GROUP_BY_LABELS: Record<IndicatorTable["group_by"], string> = {
+  department: "Podle oddělení",
+  operator: "Podle lékaře",
+  operation: "Podle typu výkonu",
+};
+
 function csvCell(v: string): string {
   return /[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
 }
@@ -29,7 +40,8 @@ function csvCell(v: string): string {
 /** CSV with the same strings as the table (Czech Excel: ';' separator). */
 export function indicatorCsv(t: IndicatorTable): string {
   const header = ["", ...t.columns.map((c) => c.label)];
-  const lines = [header, ...tableRows(t).map((r) => [r.label, ...t.columns.map((c) => r.cells[c.key]?.text ?? "-")])];
+  const label = (r: StatsRow) => (r.kind === "subgroup" ? `  – ${r.label}` : r.label);
+  const lines = [header, ...flatRows(t).map((r) => [label(r), ...t.columns.map((c) => r.cells[c.key]?.text ?? "-")])];
   return lines.map((l) => l.map(csvCell).join(";")).join("\n") + "\n";
 }
 

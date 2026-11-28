@@ -11,7 +11,7 @@ RENEW_DATASET ?= dataset/synthetic
 
 .PHONY: all parse build validate load stats spec test test-parser test-backend test-frontend test-iris test-e2e \
         install install-backend install-frontend up up-iris down seed seed-users seed-doctor dev-backend dev-frontend openapi feedback-export demo-fixtures \
-        splits labels-stats index-train eval baseline ablation dev-set eval-dev-smoke baseline-dev eval-dev eval-dev-replay ablation-dev guard-final iris-check clean docker-up docker-down reset-iris reset-patients renew_all jdbc-driver \
+        demo-dataset build-demo load-demo splits labels-stats index-train eval baseline ablation dev-set eval-dev-smoke baseline-dev eval-dev eval-dev-replay ablation-dev guard-final iris-check clean docker-up docker-down reset-iris reset-patients renew_all jdbc-driver \
         test-cases fixtures-test build-test seed-test-analyses renew_test \
         split-cases fixtures-split build-split seed-split-analyses renew_split renew_demo \
         fixtures-split-force build-split-force ensure-iris load-split seed-split-analyses-run guard-split
@@ -36,6 +36,23 @@ validate:
 
 load:
 	$(PYTHON) -m xml_parser load --input out/fhir --base-url http://localhost:52773/fhir/r4 --workers $(LOAD_WORKERS) $(if $(FORCE),--force,)
+
+# ---------------------------------------------------------------- demo dataset (smyšlené identity)
+# documentation/demo_dataset.md – dataset_demo/ = dataset/synthetic + smyšlená jména, RČ, data 2022–2025, oddělení, lékaři.
+DEMO_SEED ?= 2026
+DEMO_FROM ?= 2022-01-01
+DEMO_TO ?= 2025-12-31
+
+demo-dataset:  ## přegeneruje dataset_demo/ z dataset/synthetic (deterministicky, DEMO_SEED)
+	$(PYTHON) scripts/make_demo_dataset.py --seed $(DEMO_SEED) --from $(DEMO_FROM) --to $(DEMO_TO)
+
+build-demo:  ## dataset_demo/ → FHIR Bundly v out-demo/fhir (parser + smyšlené identity)
+	$(PYTHON) -m xml_parser build --dataset dataset_demo --out out-demo
+	$(PYTHON) scripts/enrich_demo_fhir.py --fhir out-demo/fhir --identities dataset_demo/identities.csv
+
+load-demo:  ## nahraje out-demo do IRIS (nejdřív lékaře); přes už nahraná původní data: make load-demo FORCE=1
+	$(PYTHON) -m xml_parser load --input out-demo/practitioners --base-url http://localhost:52773/fhir/r4 --workers 1
+	$(PYTHON) -m xml_parser load --input out-demo/fhir --base-url http://localhost:52773/fhir/r4 --workers $(LOAD_WORKERS) $(if $(FORCE),--force,)
 
 #stats:
 #	$(PYTHON) -m xml_parser stats --dataset $(DATASET)

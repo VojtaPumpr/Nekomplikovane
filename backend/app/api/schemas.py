@@ -114,6 +114,7 @@ class EncounterSummary(BaseModel):
     is_current: bool = False
     overall_grade: OverallGrade
     analysis_state: AnalysisState = "none"
+    op_date: str | None = Field(None, description="calendar date of D+0 (operation day), ISO YYYY-MM-DD")
 
 
 class Quote(BaseModel):
@@ -210,6 +211,7 @@ class TimelineResponse(BaseModel):
     period_start: str | None = None
     period_end: str | None = None
     days: list[TimelineDay]
+    op_date: str | None = Field(None, description="calendar date of D+0 (operation day), ISO YYYY-MM-DD")
 
 
 class Highlight(BaseModel):
@@ -286,6 +288,7 @@ class MedicationResponse(BaseModel):
     items: list[MedicationEntry]
     allergies: list[AllergyEntry]
     adverse_effects: list[AdverseEffectEntry]
+    op_date: str | None = Field(None, description="calendar date of D+0 (operation day), ISO YYYY-MM-DD")
 
 
 class ConfirmRequest(BaseModel):
@@ -349,9 +352,10 @@ class StatsCell(BaseModel):
 
 class StatsRow(BaseModel):
     label: str
-    kind: Literal["reference", "group", "total"]
+    kind: Literal["reference", "group", "subgroup", "total"]
     n: int
     cells: dict[str, StatsCell]
+    children: list["StatsRow"] = Field(default_factory=list, description="drill-down: operating surgeons of a department")
 
 
 class StatsColumn(BaseModel):
@@ -392,7 +396,7 @@ class IndicatorTable(BaseModel):
     indicator_title: str
     source_url: str
     title: str
-    group_by: Literal["department", "operation"]
+    group_by: Literal["department", "operation", "operator"]
     period: StatsPeriod
     columns: list[StatsColumn]
     reference: StatsRow

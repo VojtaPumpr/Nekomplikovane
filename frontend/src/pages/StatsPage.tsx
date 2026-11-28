@@ -3,7 +3,7 @@ import { Navigate } from "react-router-dom";
 import { CdcDistributionTable, IndicatorLegend, IndicatorTable } from "@/components/IndicatorTable";
 import { Button, Card, ErrorState, Skeleton } from "@/components/ui";
 import type { StatsGroupBy } from "@/core/api/types";
-import { canSeeStats, indicatorCsv } from "@/core/domain/stats";
+import { GROUP_BY_LABELS, canSeeStats, indicatorCsv } from "@/core/domain/stats";
 import { useAuth } from "@/hooks/api";
 import { usePancreasStats } from "@/hooks/queries";
 
@@ -48,7 +48,7 @@ export function StatsPage() {
         <h1 className="text-xl font-bold text-primary">90denní mortalita pacientů po resekčním výkonu na pankreatu</h1>
         <div className="mt-3 flex flex-wrap items-center gap-4">
           <div role="radiogroup" aria-label="Seskupit podle" className="inline-flex overflow-hidden rounded-lg border border-surface-border">
-            {([["department", "Podle oddělení"], ["operation", "Podle typu výkonu"]] as const).map(([v, label]) => (
+            {(Object.entries(GROUP_BY_LABELS) as [StatsGroupBy, string][]).map(([v, label]) => (
               <button key={v} type="button" role="radio" aria-checked={groupBy === v} onClick={() => setGroupBy(v)}
                 className={`px-3 py-1.5 text-sm font-semibold ${groupBy === v ? "bg-primary text-primary-contrast" : "bg-surface text-primary hover:bg-surface-muted"}`}>
                 {label}
@@ -70,6 +70,9 @@ export function StatsPage() {
         <>
           <Card className="space-y-4 p-4">
             <h2 className="text-center text-2xl font-normal">{t.title}</h2>
+            {t.group_by === "department" && t.rows.some((r) => r.children.length > 0) && (
+              <p className="text-center text-sm text-ink-muted">Kliknutím na název oddělení zobrazíte výsledky jednotlivých lékařů (operatérů).</p>
+            )}
             {t.total.n === 0 ? (
               <p className="text-center text-ink-muted">Ve zvoleném období není žádná resekce pankreatu.</p>
             ) : (

@@ -58,6 +58,7 @@ const timeline = {
   discharge_day: 11,
   period_start: iso(-3, 8, 0),
   period_end: iso(11, 11, 0),
+  op_date: "2025-03-12",
   days: [
     { day: -3, section: "hospital", document_types: ["Přijímací zpráva"], is_admission: true, is_operation: false, is_discharge: false, complication_tone: null, complication_ids: [], complication_quote: null, summary: "Přijímací zpráva", summary_source: "documents" },
     { day: 0, section: "hospital", document_types: ["Operační protokol", "Epikríza"], is_admission: false, is_operation: true, is_discharge: false, complication_tone: null, complication_ids: [], complication_quote: null, summary: "Pylorus šetřící pankreatoduodenektomie", summary_source: "documents" },
@@ -348,6 +349,8 @@ async function main() {
   await waitFor(() => doc.querySelector('.tl-day[data-timeline-day="10"]'), 3000, "group expanded");
   const opDay = doc.querySelector('.tl-day[data-timeline-day="0"]');
   assert(!!opDay, "operation day row present");
+  // real dates instead of D±N (op_date from the timeline API)
+  assert(opDay.querySelector(".tl-label").textContent === "12. 3. 2025", "operation day shown as date, got " + opDay.querySelector(".tl-label").textContent);
 
   // Farmakoterapie + citations + editable complications (like the web app)
   assert(doc.body.textContent.includes("Farmakoterapie"), "medication section present");
@@ -368,6 +371,7 @@ async function main() {
   await waitFor(() => doc.querySelector('.tl-day[data-timeline-day="5"]').open, 5000, "cited day opened");
   await waitFor(() => doc.querySelector('#tlBody-5 mark[data-citation-ids~="c1"]'), 5000, "cited text highlighted");
   assert(doc.querySelector('#tlBody-5 .doc-text').textContent.includes("Od noci nauzea"), "day document text");
+  assert(doc.querySelector('#tlBody-5 .doc-time').textContent === "17. 3. 2025 05:43", "document time as date");
 
   // confirm a suspected complication (multiple grades -> chooser)
   doc.querySelector('[data-action="comp-confirm"][data-id="a.C2"]').click();
