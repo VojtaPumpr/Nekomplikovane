@@ -344,6 +344,10 @@ Důležité:
 - Se **skutečnými daty FN Brno** aplikaci po síti nesdílet, dokud nezměníte hesla (`DEMO_PASSWORD_*`) a `JWT_SECRET` v `.env`.
 - Chce-li kolega aplikaci dlouhodobě a s vlastními analýzami, ať si ji spustí sám podle návodu výše (s vlastním klíčem).
 
+## Zpětná vazba lékaře
+
+Lékař potvrzuje, mění stupeň, zamítá komplikace a může odebrat citaci AI jako nerelevantní (`×` u citace). Vše se ukládá jako review akce + FHIR `Provenance`; odebraná citace platí i pro novou analýzu. Export pro ladění promptu a pravidel: `make feedback-export`. Podrobně `documentation/zpetna_vazba.md`.
+
 ## Import XML
 
 Lékař nebo admin: menu uživatele → **Importovat XML** (nebo `POST /api/v1/imports`). Originál se uloží beze změny do `data/imports/`, převede parserem do FHIR, uloží a na pozadí se spustí analýza. Název souboru musí začínat pseudonymem (`SYN-0001_…xml`).

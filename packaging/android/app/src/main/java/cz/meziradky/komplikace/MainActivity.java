@@ -95,15 +95,22 @@ public class MainActivity extends Activity {
         url.appendQueryParameter("defaultApiBase", BuildConfig.API_BASE_URL);
 
         String override = intent == null ? null : intent.getStringExtra("apiBase");
+        Uri data = intent == null ? null : intent.getData();
         if (override == null && intent != null) {
             // Waydroid's unprivileged launch path (`waydroid app intent`) can only
             // pass data, not extras: kmr://open?apiBase=...
-            override = apiBaseFromData(intent.getData());
+            override = apiBaseFromData(data);
         }
         if (override != null && !override.trim().isEmpty()) {
             url.appendQueryParameter("apiBase", override.trim());
             url.appendQueryParameter("apiOverride", "1");
         }
+        // Optional deep links used by the Waydroid test scripts:
+        // kmr://open?...&patientId=pat-01&screen=visit
+        String patientId = data == null ? null : data.getQueryParameter("patientId");
+        String screen = data == null ? null : data.getQueryParameter("screen");
+        if (patientId != null) url.appendQueryParameter("patientId", patientId);
+        if (screen != null) url.appendQueryParameter("screen", screen);
         webView.loadUrl(url.build().toString());
     }
 

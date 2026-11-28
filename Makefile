@@ -10,8 +10,8 @@ LOAD_WORKERS ?= 8
 RENEW_DATASET ?= dataset/synthetic
 
 .PHONY: all parse build validate load stats spec test test-parser test-backend test-frontend test-iris test-e2e \
-        install install-backend install-frontend up up-iris down seed seed-users seed-doctor dev-backend dev-frontend openapi demo-fixtures \
-        splits labels-stats index-train eval baseline ablation iris-check clean docker-up docker-down reset-iris dev-set eval-dev-smoke baseline-dev eval-dev ablation-dev guard-final reset-iris reset-patients renew_all jdbc-driver \
+        install install-backend install-frontend up up-iris down seed seed-users seed-doctor dev-backend dev-frontend openapi feedback-export demo-fixtures \
+        splits labels-stats index-train eval baseline ablation dev-set eval-dev-smoke baseline-dev eval-dev eval-dev-replay ablation-dev guard-final iris-check clean docker-up docker-down reset-iris reset-patients renew_all jdbc-driver \
         test-cases fixtures-test build-test seed-test-analyses renew_test \
         split-cases fixtures-split build-split seed-split-analyses renew_split renew_demo \
         fixtures-split-force build-split-force ensure-iris load-split seed-split-analyses-run guard-split
@@ -22,6 +22,7 @@ all: build
 # ať je balení na jednom místě.
 include $(ROOT)/packaging/desktop/Makefile
 include $(ROOT)/packaging/android/Makefile
+include $(ROOT)/packaging/vps/Makefile
 
 # ---------------------------------------------------------------- XML -> FHIR parser (colleague)
 parse:
@@ -120,6 +121,9 @@ dev-frontend:
 openapi:  ## regenerate frontend TS types from the backend OpenAPI
 	$(PYTHON) scripts/export_openapi.py && cd frontend && npm run gen:api
 
+feedback-export:  ## zpětná vazba lékařů (potvrzení, změny stupně, odebrané citace) → runs/feedback/*.jsonl
+	$(PYTHON) scripts/export_feedback.py
+
 demo-fixtures:
 	$(PYTHON) scripts/make_demo_fixtures.py
 
@@ -158,6 +162,14 @@ eval-dev:  ## pipeline na dev sadě: make eval-dev NAME=popis_zmeny PREV=runs/<p
 	$(CDC) eval --split train --cases $(DEV_CASES) --workers $(WORKERS) \
 		$(if $(wildcard runs/baseline_dev/metrics.json),--baseline runs/baseline_dev,) \
 		$(if $(PREV),--previous $(PREV),) --out runs/$(TS)_dev_$(NAME) $(EVAL_ARGS)
+
+# Replay: znovu vyhodnotí uložené odpovědi modelu z běhu REPLAY_OF s aktuálními pravidly / citacemi /
+# agregací – bez volání LLM, zdarma, za pár sekund. Změny promptu tím ověřit NELZE.
+REPLAY_OF ?= $(lastword $(sort $(wildcard runs/2*_dev_v[0-9]*)))
+eval-dev-replay:  ## make eval-dev-replay REPLAY_OF=runs/<běh> NAME=popis
+	$(PYTHON) scripts/replay_fixtures.py --run $(REPLAY_OF) --out runs/replay_$(notdir $(REPLAY_OF))
+	$(CDC) eval --split train --cases $(DEV_CASES) --fake-llm runs/replay_$(notdir $(REPLAY_OF)) --no-few-shot \
+		--previous $(REPLAY_OF) --out runs/$(TS)_dev_replay_$(NAME) $(EVAL_ARGS)
 
 ablation-dev:  ## ablace na dev sadě (full / bez few-shot / N=1)
 	$(CDC) ablation --split train --cases $(DEV_CASES) --workers $(WORKERS) --out runs/$(TS)_ablation_dev

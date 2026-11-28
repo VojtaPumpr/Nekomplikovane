@@ -19,7 +19,7 @@ prompt:
   medication: "prompts/medication_v1.md"
   baseline: "prompts/baseline_v1.md"
   day_summary: "prompts/day_summary_v1.md"
-rules: "rules/cdc_v1.yaml"
+rules: "rules/cdc_v2.yaml"
 few_shot:
   enabled: true
   per_class: [IIIa, IIIb, IVa, IVb]
@@ -31,6 +31,9 @@ embedding:
   model: "intfloat/multilingual-e5-large"
   dim: 1024
   chunk_tokens: 480
+# Document types that are always empty in the source data (metadata-only records):
+# their emptiness is reported as info, not as a warning that lowers confidence.
+documents: { always_empty_types: [INP.HospZprava, RCP.Hlavicka, AMB.Karta] }
 citations: { fuzzy_threshold: 90, neighbor_lines: 1 }
 complications:
   match_day_tolerance: 1

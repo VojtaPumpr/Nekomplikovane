@@ -11,6 +11,7 @@ from ..models import GRADE_ORDER, GRADES
 
 WARN_ANESTHESIA_UNKNOWN = "ANESTHESIA_UNKNOWN"
 WARN_ORGAN_COUNT_UNKNOWN = "ORGAN_COUNT_UNKNOWN"
+WARN_ICU_WITHOUT_ORGAN = "ICU_WITHOUT_ORGAN_DYSFUNCTION"
 
 
 def sort_grades(grades) -> list[str]:
@@ -48,7 +49,10 @@ class CdcRules:
             cands = d["death"]
         elif ttype == "icu_management":
             icu = d["icu"]
-            if organ_count is None:
+            if icu.get("require_organ_dysfunction") and (organ_count is None or organ_count < 1):
+                cands = []  # monitoring without organ dysfunction: does not raise the grade
+                flags.append(WARN_ICU_WITHOUT_ORGAN)
+            elif organ_count is None:
                 cands = icu["organ_count_unknown"]
                 flags.append(WARN_ORGAN_COUNT_UNKNOWN)
             elif organ_count >= 2:
@@ -82,10 +86,11 @@ class CdcRules:
             graded.append(self.grade_treatment("death", "not_applicable", organ_count))
         if icu_admitted and "icu_management" not in types:
             graded.append(self.grade_treatment("icu_management", "not_applicable", organ_count))
-        if not graded:
-            return ComplicationGrade(sort_grades(self.data.get("no_treatment", ["I"])), [])
         flags = sorted({f for g in graded for f in g.flags})
-        return ComplicationGrade(max_of_sets([g.candidates for g in graded]), flags)
+        cands = max_of_sets([g.candidates for g in graded])
+        if not cands:  # no treatment, or only treatments that do not grade (ICU monitoring in v2)
+            cands = sort_grades(self.data.get("no_treatment", ["I"]))
+        return ComplicationGrade(cands, flags)
 
 
 def max_of_sets(sets: list[list[str]]) -> list[str]:

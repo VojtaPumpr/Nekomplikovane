@@ -42,16 +42,27 @@
     encounters: [],
     timeline: null,
     currentEncounter: null,
-    selectedDay: null,
     dayCache: {},
-    dayLoading: false,
+    dayLoading: {},
     plan: null,
     planDay: null,
     room: null,
+    ward: null,
+    roomNumber: null,
     complications: null,
     complicationsLoading: false,
     complicationsFor: null,
-    openSections: {},
+    // visit mode ("Dnešek")
+    visit: {
+      loading: false,
+      noteText: "",
+      status: "idle", // idle | loading | dirty | saving | saved | error
+      savedAt: null,
+      error: null,
+      timer: null,
+      seq: 0,
+      date: "",
+    },
   };
 
   var searchTimer = null;
@@ -145,6 +156,76 @@
     return ((parts[0] || "?")[0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
   }
 
+  function pad2(n) {
+    return n < 10 ? "0" + n : String(n);
+  }
+
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  function nowTime() {
+    var d = new Date();
+    return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+
+  function localWard(p) {
+    if (p && p.ward) return p.ward;
+    var raw = fold(p && p.room ? p.room : "");
+    if (raw.indexOf("jip") !== -1) return "JIP";
+    if (raw.indexOf("aro") !== -1) return "ARO";
+    if (raw.indexOf("orim") !== -1) return "ORIM";
+    if (raw.indexOf("standard") !== -1) return "standardní oddělení";
+    return p && p.room ? p.room : "Neuvedeno";
+  }
+
+  function localRoomNumber(p) {
+    if (p && p.room_number) return p.room_number;
+    var raw = p && p.room ? String(p.room) : "";
+    var m = /(?:pokoj|lůžko|ložko|room)\s*([0-9]+[A-Za-z]?)/i.exec(raw);
+    if (m) return m[1];
+    m = /\b(\d{1,4}[A-Za-z]?)\b/.exec(raw);
+    return m ? m[1] : null;
+  }
+
+  function locationLabel(p) {
+    var ward = localWard(p);
+    var room = localRoomNumber(p);
+    return ward + (room ? " · pokoj " + room : "");
+  }
+
+  function wardRank(ward) {
+    var w = fold(ward);
+    if (w.indexOf("jip") !== -1) return 0;
+    if (w.indexOf("aro") !== -1) return 1;
+    if (w.indexOf("orim") !== -1) return 2;
+    if (w.indexOf("standard") !== -1) return 3;
+    if (w.indexOf("neuvedeno") !== -1) return 99;
+    return 10;
+  }
+
+  function overallGradeLabel(o) {
+    if (!o) return "Analýza nedostupná";
+    if (o.tone === "certain") return "Clavien–Dindo: " + o.grade;
+    if (o.tone === "suspected") {
+      return o.grade
+        ? "Clavien–Dindo: " + o.grade + ", suspektně " + o.suspected_grade
+        : "Clavien–Dindo: suspektně " + o.suspected_grade;
+    }
+    if (o.tone === "none") return "Bez komplikací";
+    if (o.tone === "running") return "Analýza probíhá";
+    if (o.tone === "pending_review") return "Čeká na kontrolu lékařem";
+    return "Analýza nedostupná";
+  }
+
+  function gradeToneClass(tone) {
+    if (tone === "certain") return "grade-certain";
+    if (tone === "suspected") return "grade-suspected";
+    if (tone === "none") return "grade-safe";
+    return "grade-muted";
+  }
+
   function icon(name, size) {
     var s = size || 16;
     var paths = {
@@ -158,6 +239,14 @@
       warning: '<path fill="currentColor" d="M12 2 1 21h22L12 2Zm0 5 7.5 12h-15L12 7Zm-1 3v5h2v-5h-2Zm0 6v2h2v-2h-2Z"/>',
       doc: '<path fill="currentColor" d="M6 2h8l4 4v16H6V2Zm7 2v4h4l-4-4ZM8 11h8v2H8v-2Zm0 4h8v2H8v-2Z"/>',
       check: '<path fill="currentColor" d="m9.2 16.2-3.4-3.4L4.4 14.2 9.2 19l10-10-1.4-1.4-8.6 8.6Z"/>',
+      star: '<path fill="currentColor" d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/>',
+      scissors: '<path fill="currentColor" d="M9.6 7.4a3 3 0 1 0-1.2 2.3l2.3 2.3-2.3 2.3A3 3 0 1 0 8.4 19a3 3 0 0 0 2.3-5.1l2.3-2.3 5.3 5.2 1.4-1.4-9.3-9.1a3 3 0 0 0 .2-1.2 3 3 0 0 0-1-2.1ZM6 4.5A1.5 1.5 0 1 1 6 7.5 1.5 1.5 0 0 1 6 4.5Zm0 12A1.5 1.5 0 1 1 6 19.5 1.5 1.5 0 0 1 6 16.5Zm5.5-4.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/>',
+      door: '<path fill="currentColor" d="M5 3h14a1 1 0 0 1 1 1v17h-2v-2H6v2H4V4a1 1 0 0 1 1-1Zm7 9a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/>',
+      clipboard: '<path fill="currentColor" d="M9 2h6v2h3a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3V2Zm-1 4H6v15h12V6h-2v2H8V6Zm2 5h6v2H10v-2Zm0 4h6v2H10v-2Z"/>',
+      lab: '<path fill="currentColor" d="M9 2h6v2h-1v5.2l4.2 7.3A3 3 0 0 1 15.6 21H8.4a3 3 0 0 1-2.6-4.5L10 9.2V4H9V2Zm3 2v5.8l-4.1 7.1a1 1 0 0 0 .9 1.5h6.4a1 1 0 0 0 .9-1.5L12 9.8V4h-1Z"/>',
+      user: '<path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"/>',
+      note: '<path fill="currentColor" d="M4 3h16v14l-4 4H4V3Zm2 2v14h9v-3h3V5H6Zm2 4h8v2H8V9Zm0 4h5v2H8v-2Z"/>',
+      save: '<path fill="currentColor" d="M5 3h12l2 2v16H5V3Zm2 2v5h9V5H7Zm5 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/>',
     };
     return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" aria-hidden="true">' + (paths[name] || "") + "</svg>";
   }
@@ -254,14 +343,16 @@
     state.timeline = null;
     state.encounters = [];
     state.currentEncounter = null;
-    state.selectedDay = null;
     state.dayCache = {};
+    state.dayLoading = {};
     state.plan = null;
     state.planDay = null;
     state.room = null;
+    state.ward = null;
+    state.roomNumber = null;
     state.complications = null;
     state.complicationsFor = null;
-    state.openSections = {};
+    resetVisitNote();
   }
 
   async function bootstrap() {
@@ -274,6 +365,7 @@
       renderTopbar();
       render();
       await loadRooms();
+      await maybeDeepLink();
     } catch (err) {
       if (state.screen !== "login") {
         clearAuth();
@@ -283,6 +375,14 @@
         render();
       }
     }
+  }
+
+  // kmr://open?...&patientId=pat-01&screen=visit (used by Waydroid tests)
+  async function maybeDeepLink() {
+    var pid = params.get("patientId");
+    if (!pid) return;
+    await openPatient(pid);
+    if (params.get("screen") === "visit") openVisit();
   }
 
   async function login(loginName, password) {
@@ -306,6 +406,7 @@
       renderTopbar();
       render();
       await loadRooms();
+      await maybeDeepLink();
     } catch (err) {
       state.busy = false;
       state.authError = err.message;
@@ -324,13 +425,13 @@
   // ---------------------------------------------------------------- top bar
 
   function renderTopbar() {
-    var doctor = $("doctorName");
-    var mode = $("visitMode");
+    var initialsEl = $("doctorInitials");
+    var nameEl = $("doctorMenuName");
     var wrap = $("doctorWrap");
-    if (!doctor || !mode || !wrap) return;
-    doctor.textContent = state.user ? state.user.display_name : "";
+    if (!initialsEl || !nameEl || !wrap) return;
+    initialsEl.textContent = state.user ? initials(state.user.display_name) : "?";
+    nameEl.textContent = state.user ? state.user.display_name : "";
     wrap.hidden = !state.user;
-    mode.hidden = !state.user;
     if (!state.user) closeDoctorMenu();
   }
 
@@ -352,41 +453,58 @@
 
   // ---------------------------------------------------------------- rooms
 
-  function roomGroups(patients) {
-    var groups = {};
+  function wardGroups(patients) {
+    var wards = {};
     patients.forEach(function (p) {
-      var room = p.room && String(p.room).trim() ? String(p.room).trim() : "Pokoj neuveden";
-      if (!groups[room]) groups[room] = [];
-      groups[room].push(p);
+      var ward = localWard(p);
+      var room = localRoomNumber(p) || "";
+      if (!wards[ward]) wards[ward] = { rooms: {}, total: 0 };
+      if (!wards[ward].rooms[room]) wards[ward].rooms[room] = [];
+      wards[ward].rooms[room].push(p);
+      wards[ward].total += 1;
     });
-    return Object.keys(groups)
+    return Object.keys(wards)
       .sort(function (a, b) {
-        var d = roomRank(a) - roomRank(b);
+        var d = wardRank(a) - wardRank(b);
         return d !== 0 ? d : a.localeCompare(b, "cs");
       })
-      .map(function (room) {
-        return { room: room, patients: groups[room] };
+      .map(function (ward) {
+        var rooms = Object.keys(wards[ward].rooms).sort(function (a, b) {
+          if (!a) return 1;
+          if (!b) return -1;
+          return a.localeCompare(b, "cs", { numeric: true });
+        });
+        return {
+          ward: ward,
+          total: wards[ward].total,
+          rooms: rooms.map(function (room) {
+            return { room: room, patients: wards[ward].rooms[room] };
+          }),
+        };
       });
   }
 
-  function roomRank(room) {
-    var r = fold(room);
-    if (r.indexOf("jip") !== -1) return 0;
-    if (r.indexOf("orim") !== -1) return 1;
-    if (r.indexOf("standard") !== -1) return 2;
-    if (r.indexOf("neuveden") !== -1) return 99;
-    return 10;
-  }
-
   function patientMeta(p) {
-    var parts = [];
+    // Row subline: only the birth date (+ age) so it always fits under the name.
     if (p.birth_date) {
       var age = ageAt(p.birth_date);
-      parts.push("* " + formatDate(p.birth_date) + (age != null ? " (" + age + " let)" : ""));
+      return "* " + formatDate(p.birth_date) + (age != null ? " (" + age + " let)" : "");
     }
-    if (p.rc) parts.push("RČ: " + p.rc);
-    if (!p.rc && p.case_ids && p.case_ids.length) parts.push(p.case_ids.join(", "));
-    return parts.join(" · ");
+    return p.rc ? "RČ: " + p.rc : "";
+  }
+
+  function patientRowHtml(p) {
+    return (
+      '<button class="patient-row" type="button" data-action="open-patient" data-id="' + esc(p.id) + '">' +
+      '<span class="patient-avatar">' + esc(initials(p.name)) + "</span>" +
+      '<span class="patient-main">' +
+      '<span class="patient-name">' + esc(p.name) + "</span>" +
+      '<span class="patient-meta">' + esc(patientMeta(p)) + "</span>" +
+      "</span>" +
+      (p.is_favorite ? '<span class="patient-star" title="Můj pacient">' + icon("star", 16) + "</span>" : "") +
+      '<span class="chevron">' + icon("chevron", 18) + "</span>" +
+      "</button>"
+    );
   }
 
   function roomsHtml() {
@@ -400,7 +518,7 @@
       '<div class="search-wrap">' +
       icon("search", 18) +
       '<input id="patientSearch" class="input" type="search" inputmode="search" enterkeyhint="search" ' +
-      'placeholder="Vyhledat pacienta (jméno, RČ nebo ID)" aria-label="Vyhledat pacienta" autocomplete="off" value="' +
+      'placeholder="Vyhledat pacienta (jméno, ID nebo rodné číslo)" aria-label="Vyhledat pacienta" autocomplete="off" value="' +
       esc(state.query) +
       '">' +
       "</div>" +
@@ -429,43 +547,45 @@
       return;
     }
 
-    var groups = roomGroups(state.patients);
+    var wards = wardGroups(state.patients);
     if (count) {
-      count.textContent = pluralPatients(state.patients.length) + " · " + pluralRooms(groups.length);
+      count.textContent = pluralPatients(state.patients.length) + " · " + wards.length + " oddělení";
     }
 
-    if (!groups.length) {
+    if (!wards.length) {
       list.innerHTML = '<div class="card empty">' + (state.query.trim().length >= 2 ? "Nic nenalezeno." : "Žádní pacienti.") + "</div>";
       return;
     }
 
-    list.innerHTML = groups
-      .map(function (group) {
-        var rows = group.patients
-          .map(function (p) {
-            return (
-              '<button class="patient-row" type="button" data-action="open-patient" data-id="' +
-              esc(p.id) +
-              '">' +
-              '<span class="patient-avatar">' + esc(initials(p.name)) + "</span>" +
-              '<span class="patient-main">' +
-              '<span class="patient-name">' + esc(p.name) + "</span>" +
-              '<span class="patient-meta">' + esc(patientMeta(p)) + "</span>" +
-              "</span>" +
-              '<span class="chevron">' + icon("chevron", 18) + "</span>" +
-              "</button>"
-            );
-          })
-          .join("");
-        return (
-          '<section class="room-group">' +
-          '<div class="room-title">' + icon("bed", 17) + "<span>" + esc(group.room) + "</span>" +
-          '<span class="room-count">' + group.patients.length + "</span></div>" +
-          '<div class="patient-list">' + rows + "</div>" +
-          "</section>"
-        );
-      })
-      .join('<div style="height:10px"></div>');
+    list.innerHTML =
+      "<div>" +
+      wards
+        .map(function (w) {
+          var hasRooms = w.rooms.some(function (r) {
+            return !!r.room;
+          });
+          var blocks = w.rooms
+            .map(function (roomGroup) {
+              var rows = roomGroup.patients.map(patientRowHtml).join("");
+              var label = roomGroup.room ? "Pokoj " + roomGroup.room : "Bez pokoje";
+              return (
+                '<div class="room-block">' +
+                (roomGroup.room || hasRooms ? '<div class="room-subtitle">' + esc(label) + "</div>" : "") +
+                '<section class="room-group"><div class="patient-list">' + rows + "</div></section>" +
+                "</div>"
+              );
+            })
+            .join("");
+          return (
+            '<section class="ward-section">' +
+            '<h2 class="ward-title">' + icon("bed", 18) + "<span>" + esc(w.ward) + "</span>" +
+            '<span class="ward-count">' + w.total + "</span></h2>" +
+            blocks +
+            "</section>"
+          );
+        })
+        .join("") +
+      "</div>";
   }
 
   async function loadRooms() {
@@ -530,65 +650,64 @@
     state.encounters = [];
     state.timeline = null;
     state.currentEncounter = null;
-    state.selectedDay = null;
     state.dayCache = {};
+    state.dayLoading = {};
     state.plan = null;
     state.planDay = null;
     state.room = null;
+    state.ward = null;
+    state.roomNumber = null;
     state.complications = null;
     state.complicationsFor = null;
-    state.openSections = {};
+    resetVisitNote();
     renderTopbar();
     render();
     window.scrollTo(0, 0);
 
     try {
-      var results = await Promise.all([
-        api("/patients/" + encodeURIComponent(patientId)),
-        api("/patients/" + encodeURIComponent(patientId) + "/encounters"),
-      ]);
-      if (seq !== state.patientSeq) return;
-
-      var detail = results[0];
-      var encounters = results[1] || [];
-      var current = detail.current_encounter_id || (encounters[0] && encounters[0].id) || null;
-      var timeline = null;
-      if (current) {
-        try {
-          timeline = await api("/encounters/" + encodeURIComponent(current) + "/timeline");
-        } catch (ignored) {
-          timeline = null;
-        }
+      var detail = await api("/patients/" + encodeURIComponent(patientId));
+      var encounters;
+      try {
+        encounters = (await api("/patients/" + encodeURIComponent(patientId) + "/encounters")) || [];
+      } catch (ignored) {
+        encounters = [];
       }
       if (seq !== state.patientSeq) return;
+
+      var current = detail.current_encounter_id || (encounters[0] && encounters[0].id) || null;
 
       state.patient = detail;
       state.encounters = encounters;
       state.currentEncounter = current;
-      state.timeline = timeline;
       state.room = detail.room || null;
+      state.ward = localWard(detail);
+      state.roomNumber = localRoomNumber(detail);
       state.plan = detail.latest_plan || null;
       state.planDay = detail.latest_epikriza_day != null ? detail.latest_epikriza_day : null;
 
-      var days = timeline && timeline.days ? timeline.days : [];
-      state.selectedDay = days.length ? days[days.length - 1].day : null;
+      if (current) {
+        var loaded = await Promise.all([
+          api("/encounters/" + encodeURIComponent(current) + "/timeline").catch(function () {
+            return null;
+          }),
+          api("/encounters/" + encodeURIComponent(current) + "/complications").catch(function () {
+            return null;
+          }),
+        ]);
+        if (seq !== state.patientSeq) return;
+        state.timeline = loaded[0];
+        state.complications = loaded[1];
+        state.complicationsFor = current;
+      }
 
-      if ((!state.plan || !state.room) && current && timeline) {
-        var info = await resolveEpikrizaInfo(detail, timeline, current);
+      if ((!state.plan || !state.room) && current && state.timeline) {
+        var info = await resolveEpikrizaInfo(detail, state.timeline, current);
         if (seq !== state.patientSeq) return;
         state.room = info.room;
         state.plan = info.plan;
         state.planDay = info.day;
-      }
-
-      if (state.selectedDay != null && current) {
-        state.dayLoading = true;
-        try {
-          await ensureDay(state.selectedDay);
-        } catch (err) {
-          showToast(err.message);
-        }
-        state.dayLoading = false;
+        state.ward = localWard({ ward: state.ward, room: state.room });
+        state.roomNumber = state.roomNumber || localRoomNumber({ room: state.room });
       }
 
       state.loadingPatient = false;
@@ -600,6 +719,13 @@
       state.patientError = err.message;
       render();
     }
+  }
+
+  function showPatient() {
+    state.screen = "patient";
+    renderTopbar();
+    render();
+    window.scrollTo(0, 0);
   }
 
   function extractLast(regex, text) {
@@ -671,62 +797,29 @@
     return data;
   }
 
-  async function selectDay(day) {
-    if (state.selectedDay === day) return;
-    state.selectedDay = day;
-    var y = window.scrollY;
-    if (!state.dayCache[String(day)]) {
-      state.dayLoading = true;
-      render();
-      try {
-        await ensureDay(day);
-      } catch (err) {
-        showToast(err.message);
-      }
-      state.dayLoading = false;
-    }
-    render();
-    window.scrollTo(0, y);
+  function updateDayBody(day) {
+    var body = $("tlBody-" + day);
+    if (body) body.innerHTML = renderDayBody(day);
   }
 
-  async function ensureComplications() {
-    var eid = state.currentEncounter;
-    if (!eid) return;
-    if (state.complicationsFor === eid && state.complications) return;
-    if (state.complicationsLoading) return;
-
-    state.complicationsLoading = true;
-    updateComplicationsBody(loadingHtml("Načítám komplikace…"));
+  async function ensureTimelineDay(day) {
+    if (state.dayCache[String(day)]) {
+      updateDayBody(day);
+      return;
+    }
+    if (state.dayLoading[day]) return;
+    state.dayLoading[day] = true;
+    updateDayBody(day);
     try {
-      var data = await api("/encounters/" + encodeURIComponent(eid) + "/complications");
-      state.complications = data;
-      state.complicationsFor = eid;
-      updateComplicationsBody(renderComplicationsBody());
+      await ensureDay(day);
     } catch (err) {
-      updateComplicationsBody('<div class="error">' + esc(err.message) + "</div>");
-    } finally {
-      state.complicationsLoading = false;
+      showToast(err.message);
     }
+    delete state.dayLoading[day];
+    updateDayBody(day);
   }
 
-  function updateComplicationsBody(html) {
-    var body = $("complicationsBody");
-    if (body) body.innerHTML = html;
-  }
-
-  function updateDocsBody() {
-    var body = $("docsBody");
-    if (body) body.innerHTML = renderDocsBody();
-  }
-
-  function renderDocsBody() {
-    if (state.dayLoading && !state.dayCache[String(state.selectedDay)]) {
-      return loadingHtml("Načítám dokumenty…");
-    }
-    var detail = state.dayCache[String(state.selectedDay)];
-    if (!detail) return '<p class="muted small">Dokumenty nejsou dostupné.</p>';
-    var docs = detail.documents || [];
-    if (!docs.length) return '<p class="muted small">Žádné dokumenty.</p>';
+  function dayDocsHtml(docs) {
     return docs
       .map(function (d) {
         return (
@@ -742,29 +835,79 @@
       .join("");
   }
 
-  function renderComplicationsBody() {
-    var data = state.complications;
-    if (!data) return loadingHtml("Načítám komplikace…");
-    var rows = data.complications || [];
-    if (!rows.length) {
-      var stateText = data.analysis && data.analysis.state;
-      if (stateText === "none") return '<p class="muted small">Analýza zatím neproběhla.</p>';
-      if (stateText === "queued" || stateText === "running") return '<p class="muted small">Analýza právě probíhá…</p>';
-      if (stateText === "failed") return '<p class="muted small">Analýza selhala.</p>';
-      return '<p class="muted small">Bez nalezených komplikací.</p>';
+  function compMiniHtml(c) {
+    var tone = c.certainty === "certain" || c.status === "confirmed" || c.status === "regraded" ? "certain" : "suspected";
+    var grade = c.grade || (c.grade_candidates || []).join(" / ") || "—";
+    var gradeClass = tone === "certain" ? "chip-grade-certain" : "chip-grade-suspected";
+    var status = c.status === "confirmed" || c.status === "regraded" ? "potvrzeno" : tone === "certain" ? "jistá" : "suspektní";
+    var quote = (c.complication_quotes && c.complication_quotes[0] && c.complication_quotes[0].text) || "";
+    return (
+      '<div class="comp-mini" data-tone="' + tone + '">' +
+      '<div class="comp-mini-head"><span class="chip ' + gradeClass + '">' + esc(grade) + "</span>" +
+      "<span>" + esc(dayLabel(c.day)) + "</span><span>" + esc(status) + "</span></div>" +
+      '<p class="comp-mini-text">' + esc(c.description) + "</p>" +
+      (quote ? '<p class="comp-mini-quote">„' + esc(quote) + '“</p>' : "") +
+      "</div>"
+    );
+  }
+
+  function renderDayBody(day) {
+    if (state.dayLoading[day] && !state.dayCache[String(day)]) {
+      return loadingHtml("Načítám záznamy…");
     }
-    return rows
-      .map(function (c) {
-        var tone = c.certainty === "certain" ? "certain" : "suspected";
-        var grade = c.grade || (c.grade_candidates || []).join(" / ") || "—";
-        var gradeClass = tone === "certain" ? "chip-grade-certain" : "chip-grade-suspected";
+    var detail = state.dayCache[String(day)];
+    if (!detail) return '<p class="muted small">Záznamy nejsou dostupné.</p>';
+    var parts = [];
+    var comps = (detail.complications || []).map(compMiniHtml);
+    if (comps.length) parts.push(comps.join(""));
+    var docs = detail.documents || [];
+    if (docs.length) parts.push(dayDocsHtml(docs));
+    if (!parts.length) return '<p class="muted small">Žádné záznamy.</p>';
+    return parts.join("");
+  }
+
+  function timelineDayTitle(d) {
+    if (d.complication_tone === "certain") return { title: "Komplikace", text: d.complication_quote || null };
+    if (d.complication_tone === "suspected") return { title: "Suspektní komplikace", text: d.complication_quote || null };
+    if (d.is_operation) return { title: "Den operace", text: d.summary || null };
+    if (d.is_admission) return { title: "Den příjmu", text: d.summary || null };
+    if (d.is_discharge) return { title: "Den propuštění", text: d.summary || null };
+    if (d.summary_source === "ai") return { title: "Souhrn dne", text: d.summary || null };
+    return { title: "Záznamy", text: d.summary || null };
+  }
+
+  function timelineDayIcon(d) {
+    if (d.complication_tone) return icon("warning", 17);
+    if (d.is_operation) return icon("scissors", 17);
+    if (d.is_admission) return icon("bed", 17);
+    if (d.is_discharge) return icon("door", 17);
+    var types = (d.document_types || []).join(" ");
+    if (fold(types).indexOf("lab") !== -1 || fold(types).indexOf("rad") !== -1 || fold(types).indexOf("ris") !== -1) return icon("lab", 17);
+    return icon("clipboard", 17);
+  }
+
+  function timelineHtml(days) {
+    var sorted = days.slice().sort(function (a, b) {
+      return b.day - a.day;
+    });
+    return sorted
+      .map(function (d) {
+        var tone = d.complication_tone ? ' data-tone="' + d.complication_tone + '"' : "";
+        var info = timelineDayTitle(d);
+        var extra = "";
+        if (d.is_operation && !d.complication_tone) extra = '<span class="tl-marker">operace</span>';
+        if (d.complication_tone) extra = '<span class="tl-marker">' + (d.complication_tone === "certain" ? "komplikace" : "suspektní") + "</span>";
         return (
-          '<div class="comp" data-tone="' + tone + '">' +
-          '<div class="comp-head"><span class="chip ' + gradeClass + '">' + esc(grade) + "</span>" +
-          "<span>" + esc(dayLabel(c.day)) + "</span>" +
-          "<span>" + (tone === "certain" ? "jistá" : "suspektní") + "</span></div>" +
-          '<p class="comp-text">' + esc(c.description) + "</p>" +
-          "</div>"
+          '<details class="tl-day"' + tone + ' data-timeline-day="' + esc(d.day) + '">' +
+          '<summary class="tl-row">' +
+          '<span class="tl-label">' + esc(dayLabel(d.day)) + "</span>" +
+          '<span class="tl-icon">' + timelineDayIcon(d) + "</span>" +
+          '<span class="tl-main"><strong>' + esc(info.title) + "</strong>" +
+          (info.text ? ' <span class="tl-sub">– ' + esc(info.text) + "</span>" : "") + extra + "</span>" +
+          '<span class="tl-chev">' + icon("chevron", 16) + "</span>" +
+          "</summary>" +
+          '<div class="tl-body" id="tlBody-' + esc(d.day) + '">' + renderDayBody(d.day) + "</div>" +
+          "</details>"
         );
       })
       .join("");
@@ -783,12 +926,12 @@
       var deathAge = ageAt(p.birth_date, p.death_date);
       facts.push('<span class="fact">' + icon("calendar", 15) + "<span>† " + esc(formatDate(p.death_date)) + (deathAge != null ? " (" + esc(deathAge) + " let)" : "") + "</span></span>");
     }
-    if (state.room) {
-      facts.push('<span class="fact">' + icon("room", 15) + "<span>" + esc(state.room) + "</span></span>");
-    } else {
-      facts.push('<span class="fact">' + icon("room", 15) + "<span>Pokoj neuveden</span></span>");
-    }
+    facts.push('<span class="fact">' + icon("room", 15) + "<span>" + esc(locationLabel(p)) + "</span></span>");
     return facts.join("");
+  }
+
+  function gradeBadgeHtml(grade) {
+    return '<span class="grade-badge ' + gradeToneClass(grade.tone) + '">' + esc(overallGradeLabel(grade)) + "</span>";
   }
 
   function patientBadges(p) {
@@ -802,112 +945,213 @@
     return out.join("");
   }
 
-  function encounterHtml(e) {
-    var period = "";
-    if (e.period_start || e.period_end) {
-      period = formatDate(e.period_start) + (e.period_end ? " – " + formatDate(e.period_end) : "");
+  function complicationsSummaryHtml() {
+    var data = state.complications;
+    if (!data) {
+      return state.complicationsLoading ? loadingHtml("Načítám komplikace…") : '<p class="muted small">Komplikace nejsou dostupné.</p>';
     }
+    var rows = data.complications || [];
+    if (!rows.length) {
+      var st = data.analysis && data.analysis.state;
+      if (st === "none") return '<p class="muted small">Analýza zatím neproběhla.</p>';
+      if (st === "queued" || st === "running") return '<p class="muted small">Analýza právě probíhá…</p>';
+      if (st === "failed") return '<p class="muted small">Analýza selhala.</p>';
+      return '<p class="muted small">Bez nalezených komplikací.</p>';
+    }
+    return rows.map(compMiniHtml).join("");
+  }
+
+  function patientHeaderHtml(p, compact) {
     return (
-      '<div class="encounter">' +
-      '<div class="encounter-title">' + esc(e.case_id || e.id) + (e.is_current ? ' <span class="chip chip-room">aktuální</span>' : "") + "</div>" +
-      (period ? '<div class="encounter-meta">' + esc(period) + "</div>" : "") +
-      (e.reason ? '<div class="encounter-reason">' + esc(e.reason) + "</div>" : "") +
-      (e.operation_name ? '<div class="encounter-meta">Operace: ' + esc(e.operation_name) + "</div>" : "") +
-      "</div>"
+      '<section class="card patient-head">' +
+      (compact ? "" : '<h1 class="patient-title">' + esc(p.name) + "</h1>") +
+      '<div class="row-wrap">' + gradeBadgeHtml(p.overall_grade) + "</div>" +
+      '<div class="patient-facts">' + patientFacts(p) + "</div>" +
+      '<div class="row-wrap" style="margin-top:8px">' + patientBadges(p) + "</div>" +
+      "</section>"
     );
   }
 
   function patientHtml() {
     if (state.loadingPatient) {
       return (
-        '<button class="back-btn" type="button" data-action="back-rooms">' + icon("back", 17) + " Pokoje a pacienti</button>" +
+        '<button class="back-btn" type="button" data-action="back-rooms">' + icon("back", 17) + " Pacienti</button>" +
         '<div class="card">' + loadingHtml("Načítám pacienta…") + "</div>"
       );
     }
     if (state.patientError || !state.patient) {
       return (
-        '<button class="back-btn" type="button" data-action="back-rooms">' + icon("back", 17) + " Pokoje a pacienti</button>" +
+        '<button class="back-btn" type="button" data-action="back-rooms">' + icon("back", 17) + " Pacienti</button>" +
         '<div class="card card-pad">' + errorHtml(state.patientError || "Pacient nenalezen.", "retry-patient") + "</div>"
       );
     }
 
     var p = state.patient;
     var days = state.timeline && state.timeline.days ? state.timeline.days : [];
-    var dayDetail = state.dayCache[String(state.selectedDay)];
-    var docsCount = state.dayLoading && !dayDetail ? "…" : dayDetail ? pluralDocs((dayDetail.documents || []).length) : "—";
-    var planDayText = state.planDay != null ? dayLabel(state.planDay) : "nejnovější Epikríza";
-
-    var dayChips = days
-      .map(function (d) {
-        var tone = d.complication_tone ? " has-complication" : "";
-        var active = d.day === state.selectedDay ? " active" : "";
-        return (
-          '<button class="day-chip' + tone + active + '" type="button" data-action="select-day" data-day="' +
-          esc(d.day) + '" aria-pressed="' + (d.day === state.selectedDay) + '">' + esc(dayLabel(d.day)) + "</button>"
-        );
-      })
-      .join("");
-
-    var openDocs = state.openSections.docs ? " open" : "";
-    var openComplications = state.openSections.complications ? " open" : "";
-    var openEncounters = state.openSections.encounters ? " open" : "";
 
     return (
-      '<button class="back-btn" type="button" data-action="back-rooms">' + icon("back", 17) + " Pokoje a pacienti</button>" +
-      '<div class="stack">' +
-      '<section class="card patient-head">' +
-      '<h1 class="patient-title">' + esc(p.name) + "</h1>" +
-      '<div class="patient-facts">' + patientFacts(p) + "</div>" +
-      '<div class="row-wrap" style="margin-top:8px">' + patientBadges(p) + "</div>" +
-      "</section>" +
-
-      '<details class="section plan-details" open>' +
-      '<summary>' + icon("doc", 17) + "<span>Plán</span><span class=\"summary-meta\">" + esc(planDayText) + "</span>" +
-      '<span class="chev">' + icon("chevron", 16) + "</span></summary>" +
-      '<div class="section-body">' +
-      (state.plan
-        ? '<p class="plan-text">' + esc(state.plan) + "</p>"
-        : '<p class="muted small">V nejnovější Epikríze nebyl plán nalezen.</p>') +
-      (state.plan ? '<div class="plan-source">Nejnovější Epikríza' + (state.planDay != null ? " · " + esc(dayLabel(state.planDay)) : "") + "</div>" : "") +
-      "</div></details>" +
-
-      '<section class="card day-card">' +
-      '<div class="day-card-head"><span>Den hospitalizace</span>' +
-      (state.selectedDay != null && days.length && state.selectedDay === days[days.length - 1].day
-        ? '<span class="chip chip-room">poslední den</span>'
-        : '<span class="muted tiny">' + (days.length ? pluralDocs(days.length) : "") + "</span>") +
+      '<div class="patient-nav">' +
+      '<button class="back-btn" type="button" data-action="back-rooms">' + icon("back", 17) + " Pacienti</button>" +
+      '<button class="visit-btn" type="button" data-action="open-visit">' + icon("note", 15) + " Režim vizity</button>" +
       "</div>" +
-      (days.length
-        ? '<div class="day-scroll">' + dayChips + "</div>"
-        : '<div class="section-body"><p class="muted small">Časová osa není dostupná.</p></div>') +
+      '<div class="stack">' +
+      patientHeaderHtml(p, false) +
+      '<section class="card card-pad"><strong class="primary">Důvod hospitalizace: </strong>' + esc(p.admission_reason || "neuvedeno") + "</section>" +
+      '<section class="card card-pad">' +
+      '<div class="section-head">' + icon("warning", 17) + " Komplikace</div>" +
+      complicationsSummaryHtml() +
       "</section>" +
-
-      '<details class="section" data-section="docs"' + openDocs + ">" +
-      '<summary>' + icon("doc", 17) + "<span>Dokumenty dne " + esc(dayLabel(state.selectedDay)) + "</span>" +
-      '<span class="summary-meta">' + esc(docsCount) + "</span><span class=\"chev\">" + icon("chevron", 16) + "</span></summary>" +
-      '<div class="section-body" id="docsBody">' + renderDocsBody() + "</div>" +
-      "</details>" +
-
-      '<details class="section" data-section="complications"' + openComplications + ">" +
-      '<summary>' + icon("warning", 17) + "<span>Komplikace</span>" +
-      (state.complications ? '<span class="summary-meta">' + pluralFindings((state.complications.complications || []).length) + "</span>" : "") +
-      '<span class="chev">' + icon("chevron", 16) + "</span></summary>" +
-      '<div class="section-body" id="complicationsBody">' + renderComplicationsBody() + "</div>" +
-      "</details>" +
-
-      '<details class="section" data-section="encounters"' + openEncounters + ">" +
-      '<summary>' + icon("bed", 17) + "<span>Hospitalizace</span>" +
-      '<span class="summary-meta">' + pluralEncounters(state.encounters.length) + "</span><span class=\"chev\">" + icon("chevron", 16) + "</span></summary>" +
-      '<div class="section-body">' +
-      (state.encounters.length
-        ? state.encounters.map(encounterHtml).join("")
-        : '<p class="muted small">Žádné hospitalizace.</p>') +
-      "</div></details>" +
-
+      '<section class="card card-pad">' +
+      '<div class="section-head">' + icon("clipboard", 17) + " Časová osa" + "</div>" +
+      (days.length
+        ? '<div class="timeline">' + timelineHtml(days) + "</div>"
+        : '<p class="muted small">Časová osa není dostupná.</p>') +
+      "</section>" +
       "</div>"
     );
   }
 
+  // ---------------------------------------------------------------- visit mode
+
+  function resetVisitNote() {
+    state.visit = {
+      loading: false,
+      noteText: "",
+      status: "idle",
+      savedAt: null,
+      error: null,
+      timer: null,
+      seq: 0,
+      date: todayISO(),
+    };
+  }
+
+  async function openVisit() {
+    if (!state.patient) return;
+    var seq = ++state.patientSeq;
+    state.screen = "visit";
+    resetVisitNote();
+    state.visit.loading = true;
+    renderTopbar();
+    render();
+    window.scrollTo(0, 0);
+
+    if (state.currentEncounter) {
+      try {
+        var note = await api(
+          "/encounters/" + encodeURIComponent(state.currentEncounter) + "/visit-note?date=" + encodeURIComponent(state.visit.date)
+        );
+        if (seq !== state.patientSeq) return;
+        // Do not overwrite what the doctor has already typed while the note was loading.
+        if (state.visit.status === "idle" || state.visit.status === "loading") {
+          state.visit.noteText = note.text || "";
+        }
+      } catch (ignored) {
+        // note load is optional; typing still works and saves later
+      }
+    }
+    if (seq !== state.patientSeq) return;
+    state.visit.loading = false;
+    if (state.visit.status === "loading") state.visit.status = "idle";
+    render();
+  }
+
+  function visitNoteStatusHtml() {
+    var v = state.visit;
+    if (v.loading) return '<p class="note-status">Načítám poznámku…</p>';
+    if (v.status === "saving") return '<p class="note-status saving">Ukládám…</p>';
+    if (v.status === "saved") return '<p class="note-status saved">Uloženo ' + esc(nowTime()) + "</p>";
+    if (v.status === "error") return '<p class="note-status error">Nepodařilo se uložit – text zůstává v poli.</p>';
+    if (v.status === "dirty") return '<p class="note-status">Neuloženo</p>';
+    return "";
+  }
+
+  function scheduleVisitNoteSave() {
+    var v = state.visit;
+    if (v.timer) clearTimeout(v.timer);
+    v.status = "dirty";
+    updateNoteStatusEl();
+    v.timer = setTimeout(function () {
+      v.timer = null;
+      saveVisitNote();
+    }, 800);
+  }
+
+  function updateNoteStatusEl() {
+    var el = $("visitNoteStatus");
+    if (el) el.innerHTML = visitNoteStatusHtml();
+  }
+
+  async function saveVisitNote() {
+    var v = state.visit;
+    if (!state.currentEncounter || v.loading) return;
+    var seq = ++v.seq;
+    var text = v.noteText;
+    v.status = "saving";
+    updateNoteStatusEl();
+    try {
+      var note = await api("/encounters/" + encodeURIComponent(state.currentEncounter) + "/visit-note", {
+        method: "PUT",
+        body: { date: v.date, text: text },
+      });
+      if (seq !== v.seq) return;
+      v.status = "saved";
+      v.savedAt = nowTime();
+      updateNoteStatusEl();
+    } catch (err) {
+      if (seq !== v.seq) return;
+      v.status = "error";
+      v.error = err.message;
+      updateNoteStatusEl();
+    }
+  }
+
+  function visitHtml() {
+    if (!state.patient) {
+      return (
+        '<button class="back-btn" type="button" data-action="back-patient">' + icon("back", 17) + " Zpět na pacienta</button>" +
+        '<div class="card card-pad">' + errorHtml("Pacient nenalezen.", "back-rooms", "Pacienti") + "</div>"
+      );
+    }
+    var p = state.patient;
+    var days = state.timeline && state.timeline.days ? state.timeline.days : [];
+    var planDayText = state.planDay != null ? " z předchozí epikrízy (" + dayLabel(state.planDay) + ")" : " z předchozí epikrízy";
+
+    return (
+      '<div class="patient-nav">' +
+      '<button class="back-btn" type="button" data-action="back-patient">' + icon("back", 17) + " Zpět na pacienta</button>" +
+      '<span class="chip chip-room">Režim vizity</span>' +
+      "</div>" +
+      '<div class="stack">' +
+      '<section class="card patient-head">' +
+      '<h1 class="patient-title">' + esc(p.name) + "</h1>" +
+      '<div class="row-wrap">' + gradeBadgeHtml(p.overall_grade) + "</div>" +
+      '<div class="patient-facts">' + patientFacts(p) + "</div>" +
+      "</section>" +
+      '<section class="card card-pad"><strong class="primary">Důvod hospitalizace: </strong>' + esc(p.admission_reason || "neuvedeno") + "</section>" +
+      '<section class="card card-pad">' +
+      '<div class="section-head">' + icon("warning", 17) + " Komplikace</div>" +
+      complicationsSummaryHtml() +
+      "</section>" +
+      '<section class="card card-pad note-card">' +
+      '<div class="section-head">' + icon("note", 17) + "<span>Dnešek: " + esc(formatDate(state.visit.date)) + "</span></div>" +
+      '<div class="note-plan"><strong>Naplánováno' + esc(planDayText) + ":</strong>" +
+      (state.plan ? esc(state.plan) : " Předchozí epikríza plán neobsahuje.") +
+      "</div>" +
+      '<textarea class="note-textarea" id="visitNoteInput" placeholder="Dnešní epikríza / poznámky…">' +
+      esc(state.visit.noteText) +
+      "</textarea>" +
+      '<div id="visitNoteStatus">' + visitNoteStatusHtml() + "</div>" +
+      "</section>" +
+      '<section class="card card-pad">' +
+      '<div class="section-head">' + icon("clipboard", 17) + " Časová osa" + "</div>" +
+      (days.length
+        ? '<div class="timeline">' + timelineHtml(days) + "</div>"
+        : '<p class="muted small">Časová osa není dostupná.</p>') +
+      "</section>" +
+      "</div>"
+    );
+  }
   // ---------------------------------------------------------------- login screen
 
   function authHtml() {
@@ -1000,20 +1244,8 @@
       renderRoomsList();
     } else if (state.screen === "patient") {
       view.innerHTML = patientHtml();
-      // A re-render (e.g. after changing the day) must not lose an already open
-      // collapsed section – load its data again when needed.
-      if (state.openSections.complications) ensureComplications();
-      if (state.openSections.docs && !state.dayLoading && state.selectedDay != null && !state.dayCache[String(state.selectedDay)]) {
-        state.dayLoading = true;
-        ensureDay(state.selectedDay)
-          .catch(function (err) {
-            showToast(err.message);
-          })
-          .then(function () {
-            state.dayLoading = false;
-            updateDocsBody();
-          });
-      }
+    } else if (state.screen === "visit") {
+      view.innerHTML = visitHtml();
     }
     renderTopbar();
   }
@@ -1038,12 +1270,31 @@
       closeModal();
       return true;
     }
+    if (state.screen === "visit") {
+      backFromVisit();
+      return true;
+    }
     if (state.screen === "patient") {
       showRooms();
       return true;
     }
     return false;
   };
+
+  function backFromVisit() {
+    var v = state.visit;
+    if (v.timer) {
+      clearTimeout(v.timer);
+      v.timer = null;
+    }
+    if (v.status === "dirty" || v.status === "saving" || v.status === "error") {
+      saveVisitNote();
+    }
+    state.screen = "patient";
+    renderTopbar();
+    render();
+    window.scrollTo(0, 0);
+  }
 
   // ---------------------------------------------------------------- events
 
@@ -1063,8 +1314,10 @@
       openPatient(target.getAttribute("data-id"));
     } else if (action === "back-rooms") {
       showRooms();
-    } else if (action === "select-day") {
-      selectDay(Number(target.getAttribute("data-day")));
+    } else if (action === "open-visit") {
+      openVisit();
+    } else if (action === "back-patient") {
+      backFromVisit();
     } else if (action === "retry-rooms" || action === "refresh-rooms") {
       loadRooms();
     } else if (action === "retry-patient") {
@@ -1083,7 +1336,21 @@
 
   document.addEventListener("input", function (event) {
     if (event.target && event.target.id === "patientSearch") onSearchInput(event.target.value);
+    else if (event.target && event.target.id === "visitNoteInput") {
+      state.visit.noteText = event.target.value;
+      scheduleVisitNoteSave();
+    }
   });
+
+  document.addEventListener("blur", function (event) {
+    if (event.target && event.target.id === "visitNoteInput" && (state.visit.status === "dirty" || state.visit.status === "error")) {
+      if (state.visit.timer) {
+        clearTimeout(state.visit.timer);
+        state.visit.timer = null;
+      }
+      saveVisitNote();
+    }
+  }, true);
 
   document.addEventListener("submit", function (event) {
     if (event.target && event.target.id === "loginForm") {
@@ -1101,21 +1368,10 @@
     "toggle",
     function (event) {
       var el = event.target;
-      if (!el || el.tagName !== "DETAILS" || !el.getAttribute("data-section")) return;
-      var key = el.getAttribute("data-section");
-      state.openSections[key] = el.open;
-      if (el.open && key === "complications") ensureComplications();
-      if (el.open && key === "docs" && !state.dayLoading && state.selectedDay != null && !state.dayCache[String(state.selectedDay)]) {
-        state.dayLoading = true;
-        updateDocsBody();
-        ensureDay(state.selectedDay)
-          .catch(function (err) {
-            showToast(err.message);
-          })
-          .then(function () {
-            state.dayLoading = false;
-            updateDocsBody();
-          });
+      if (!el || el.tagName !== "DETAILS") return;
+      var dayAttr = el.getAttribute("data-timeline-day");
+      if (dayAttr != null && el.open) {
+        ensureTimelineDay(Number(dayAttr));
       }
     },
     true

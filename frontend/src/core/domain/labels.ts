@@ -41,4 +41,6 @@ export const HISTORY_ACTION_LABELS: Record<string, string> = {
   reject: "Zamítnuto",
   regrade: "Změna stupně",
   undo: "Vráceno",
+  remove_citation: "Citace odebrána jako nerelevantní",
+  restore_citation: "Citace obnovena",
 };

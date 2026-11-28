@@ -2,6 +2,8 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ComplicationsTable, type ReviewHandlers } from "@/components/ComplicationsTable";
 import { Timeline } from "@/components/Timeline";
+import { DocumentText } from "@/components/DocumentText";
+import { DayPanel } from "@/components/DayPanel";
 import { buildTimelineRows } from "@/core/domain/timeline";
 import { comp, day, response } from "./fixtures";
 
@@ -27,22 +29,27 @@ describe("ComplicationsTable", () => {
     const table = screen.getByTestId("complications-table");
     const rows = within(table).getAllByTestId("complication-row");
     expect(rows.map((r) => r.dataset.tone)).toEqual(["certain", "suspected"]);
-    expect(within(rows[0]).getByText("„Od noci nauzea, 2x zvracela“")).toBeInTheDocument();
-    expect(within(rows[0]).getByTestId("grade-cell")).toHaveTextContent("I");
-    expect(within(rows[1]).getByTestId("grade-cell")).toHaveTextContent("Suspektní komplikace (IIIa/IIIb)");
-    expect(within(rows[0]).queryByText("Potvrdit")).toBeNull(); // only yellow rows
-    expect(within(rows[1]).getByText("Potvrdit")).toBeInTheDocument();
+    expect(within(rows[0]).getByText("Od noci nauzea, 2x zvracela")).toBeInTheDocument(); // no quotation marks in the table
+    expect(within(rows[0]).getByTestId("grade-cell").textContent).toBe("I"); // only the grade, no icons
+    expect(within(rows[0]).getByTestId("grade-cell").querySelector("svg")).toBeNull();
+    expect(within(rows[1]).getByTestId("grade-cell").textContent).toBe("susp. IIIa/IIIb");
+    // confirmation checkbox in the last column, for every complication
+    expect(within(rows[0]).getByRole("checkbox", { name: "Potvrdit komplikaci" })).not.toBeChecked();
+    expect(within(rows[1]).getByRole("checkbox", { name: "Potvrdit komplikaci" })).not.toBeChecked();
+    expect(within(rows[0]).queryByText("Zamítnout")).toBeNull(); // reject button only on yellow rows
+    expect(within(rows[1]).getByText("Zamítnout")).toBeInTheDocument();
   });
 
   it("calls handlers and hides review actions for non-doctors", async () => {
     const h = handlers(true);
     const data = response({ complications: [comp({ status: "ai_suspected", certainty: "suspected", grade: null, grade_candidates: ["II"] })] });
     const { unmount } = render(<ComplicationsTable data={data} {...h} onQuoteClick={() => {}} />);
-    await userEvent.click(within(screen.getByTestId("complications-table")).getByText("Potvrdit"));
+    await userEvent.click(within(screen.getByTestId("complications-table")).getByRole("checkbox", { name: "Potvrdit komplikaci" }));
     expect(h.calls).toEqual(["confirm:an-1.C1"]);
     unmount();
     render(<ComplicationsTable data={data} {...handlers(false)} onQuoteClick={() => {}} />);
-    expect(within(screen.getByTestId("complications-table")).queryByText("Potvrdit")).toBeNull();
+    expect(within(screen.getByTestId("complications-table")).queryByRole("checkbox")).toBeNull();
+    expect(within(screen.getByTestId("complications-table")).getByTestId("confirm-cell")).toHaveTextContent("—");
   });
 
   it("quote click opens the day", async () => {
@@ -90,5 +97,121 @@ describe("Timeline", () => {
   it("renders the open day content", () => {
     render(<Timeline rows={buildTimelineRows(days, new Set())} openDay={10} onToggleDay={() => {}} onToggleGroup={() => {}} renderDay={(d) => <p>obsah dne {d}</p>} />);
     expect(screen.getByText("obsah dne 10")).toBeInTheDocument();
+  });
+});
+
+
+describe("AnalysisNotes in ComplicationsTable", () => {
+  const analysis = (over = {}) => ({ ...response().analysis, confidence_level: "high", ...over });
+
+  it("shows warnings for staff and no confidence label", () => {
+    const data = response({ analysis: analysis({ warning_details: [{ code: "ICU_WITHOUT_ORGAN_DYSFUNCTION", severity: "warning" as const, message: "Pobyt na JIP bez doloženého selhání orgánu" }] }) });
+    render(<ComplicationsTable data={data} {...handlers(true)} onQuoteClick={() => {}} showAnalysisNotes />);
+    expect(screen.getByTestId("analysis-warnings")).toHaveTextContent("Pobyt na JIP bez doloženého selhání orgánu");
+    expect(screen.queryByTestId("abstention")).toBeNull();
+    expect(screen.queryByText(/jistota/i)).toBeNull();
+  });
+
+  it("shows abstention with candidate grades", () => {
+    const data = response({ analysis: analysis({ confidence_level: "low", grade: "not_assigned", grade_candidates: ["none", "I", "II"] }) });
+    render(<ComplicationsTable data={data} {...handlers(true)} onQuoteClick={() => {}} showAnalysisNotes />);
+    expect(screen.getByTestId("abstention")).toHaveTextContent("Stupeň nepřidělen");
+    expect(screen.getByTestId("abstention")).toHaveTextContent("bez komplikací / I / II");
+  });
+
+  it("is hidden for patients", () => {
+    const data = response({ analysis: analysis({ grade: "not_assigned", grade_candidates: ["I", "II"] }) });
+    render(<ComplicationsTable data={data} {...handlers(false)} onQuoteClick={() => {}} />);
+    expect(screen.queryByTestId("analysis-notes")).toBeNull();
+  });
+});
+
+describe("Citation feedback and document view", () => {
+  it("lets the doctor remove a citation and restore it", async () => {
+    const h = handlers(true);
+    const calls: string[] = [];
+    const data = response({
+      complications: [comp({ removed_quotes: [{ citation_id: "cit-9", text: "plánovaná extrakce", document_id: "doc-1", document_type: "INP.Epikriza", day: 5, relative_time: null, start: 1, end: 5 }] })],
+    });
+    render(<ComplicationsTable data={data} {...h} onQuoteClick={() => {}}
+      onRemoveCitation={(c, q) => calls.push(`remove:${c.id}:${q.citation_id}`)}
+      onRestoreCitation={(c, q) => calls.push(`restore:${c.id}:${q.citation_id}`)} />);
+    const table = screen.getByTestId("complications-table");
+    await userEvent.click(within(table).getAllByTestId("remove-citation")[0]);
+    expect(calls).toEqual(["remove:an-1.C1:cit-1"]);
+    const removed = within(table).getByTestId("removed-quotes");
+    expect(removed).toHaveTextContent("Odebrané citace (1)");
+    expect(removed).toHaveTextContent("plánovaná extrakce");
+    await userEvent.click(within(removed).getByText("Obnovit"));
+    expect(calls).toEqual(["remove:an-1.C1:cit-1", "restore:an-1.C1:cit-9"]);
+  });
+
+  it("hides citation removal for non-doctors", () => {
+    const data = response({ complications: [comp({ removed_quotes: [{ citation_id: "cit-9", text: "x", document_id: "d", document_type: "t", day: 5, relative_time: null, start: 1, end: 2 }] })] });
+    render(<ComplicationsTable data={data} {...handlers(false)} onQuoteClick={() => {}} onRemoveCitation={() => {}} />);
+    expect(screen.queryByTestId("remove-citation")).toBeNull();
+    expect(screen.queryByTestId("removed-quotes")).toBeNull();
+  });
+});
+
+describe("DocumentText and DayPanel", () => {
+  const doc = { id: "doc-1", document_type: "INP.Epikriza", document_type_label: "Epikríza", relative_time: "D+5 05:43", day: 5,
+    text: "Od noci nauzea, 2x zvracela, opětovně zavedena NGS.", has_text: true, note: null,
+    highlights: [{ start: 0, end: 27, kind: "complication", tone: "certain", citation_id: "cit-1", complication_id: "an-1.C1" }] } as any;
+
+  it("highlights a citation with the original text only", () => {
+    render(<DocumentText doc={doc} />);
+    const mark = screen.getByTestId("document-text").querySelector("mark")!;
+    expect(mark.textContent).toBe("Od noci nauzea, 2x zvracela");
+  });
+
+  it("does not repeat the complication box above the documents", () => {
+    const detail = { day: 5, documents: [doc], complications: [comp()] } as any;
+    render(<DayPanel detail={detail} loading={false} />);
+    expect(screen.queryByTestId("complication-card")).toBeNull();
+    expect(screen.getByTestId("document-text")).toBeInTheDocument();
+  });
+});
+
+import { MedicationView } from "@/components/MedicationView";
+
+describe("MedicationView", () => {
+  const q = { citation_id: "cit-9", text: "Alergie: PNC - exantém", document_id: "doc-2", document_type: "AMB.Zaznam", day: -3, relative_time: "D-3 12:50", start: 0, end: 22 };
+  const data = {
+    analysis_state: "done",
+    allergies: [{ substance: "PNC", reaction: "exantém", quote: q }],
+    adverse_effects: [{ drug: "X", effect: "Y", quote: null }],
+    items: [
+      { id: "m1", name: "cefazolin", dose: "2 g i.v.", phase: "perioperative", category: "antibiotic", atc: "J01DB04", atc_is_guess: false, source: "text", quote: { ...q, citation_id: "cit-10", text: "ATB profylaxe: cefazolin 2 g i.v." }, day: 0 },
+      { id: "med-rx-1", name: "CLEXANE", dose: "0-0-1", phase: "discharge", category: "anticoagulant", atc: "B01AB05", atc_is_guess: false, source: "eRecept", day: 11,
+        quote: { ...q, citation_id: "rx-med-1", text: "LekNazev: CLEXANE", document_id: "med-1", document_type: "RCP.Lek", start: 40, end: 57 } },
+    ],
+  } as any;
+
+  it("opens the source from the drug / allergen name, without the grey citation and without adverse effects", async () => {
+    const opened: string[] = [];
+    render(<MedicationView data={data} monitoredOnly={false} onToggleMonitored={() => {}} onQuote={(x) => opened.push(x.citation_id)} />);
+    expect(screen.queryByText(/Alergie: PNC - exantém/)).toBeNull();
+    expect(screen.queryByText(/Nežádoucí účinky/)).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "PNC" }));
+    await userEvent.click(screen.getByRole("button", { name: "cefazolin" }));
+    expect(opened).toEqual(["cit-9", "cit-10"]);
+    // eRecept: the drug name opens the RCP.Lek record, the "eRecept" label is only a label
+    await userEvent.click(screen.getByRole("button", { name: "CLEXANE" }));
+    expect(opened).toEqual(["cit-9", "cit-10", "rx-med-1"]);
+    expect(screen.getByTestId("erecept-label").tagName).toBe("SPAN");
+  });
+});
+
+
+describe("Confirmed by physician column", () => {
+  it("shows a ticked, disabled checkbox with the mark for a confirmed complication", () => {
+    const data = response({ complications: [comp({ status: "confirmed" })] });
+    render(<ComplicationsTable data={data} {...handlers(true)} onQuoteClick={() => {}} />);
+    const row = within(screen.getByTestId("complications-table")).getByTestId("complication-row");
+    const box = within(row).getByRole("checkbox", { name: "Potvrdit komplikaci" });
+    expect(box).toBeChecked();
+    expect(box).toBeDisabled();
+    expect(within(row).getByTestId("confirm-cell")).toHaveTextContent("Potvrzeno");
   });
 });

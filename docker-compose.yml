@@ -20,12 +20,14 @@ services:
       IRIS_HOST: iris
       IRIS_FHIR_URL: http://iris:52773/fhir/r4
     volumes: ["app-data:/app/data"]
-    ports: ["8000:8000"]
+    # VPS override: BACKEND_BIND=127.0.0.1: BACKEND_PORT=8000
+    ports: ["${BACKEND_BIND:-}${BACKEND_PORT:-8000}:8000"]
 
   frontend:
     build: { context: ., dockerfile: frontend/Dockerfile }
     depends_on: [backend]
-    ports: ["8080:80"]
+    # VPS override: FRONTEND_BIND=127.0.0.1: FRONTEND_PORT=8081
+    ports: ["${FRONTEND_BIND:-}${FRONTEND_PORT:-8080}:80"]
 
 volumes:
   iris-data:

@@ -2,13 +2,13 @@ from cdc_harness.config import load_config
 from cdc_harness.rules.engine import CdcRules, max_of_sets, patient_candidates
 
 
-def rules():
+def rules(version="cdc_v1"):
     cfg = load_config()
-    return CdcRules.load(cfg.path(cfg["rules"]))
+    return CdcRules.load(cfg.path(f"rules/{version}.yaml"))
 
 
-def g(treatments, organ_count=None, death=False, icu=False):
-    return rules().grade_complication(treatments, organ_count, death, icu)
+def g(treatments, organ_count=None, death=False, icu=False, version="cdc_v1"):
+    return rules(version).grade_complication(treatments, organ_count, death, icu)
 
 
 def test_simple_grades():
@@ -45,3 +45,24 @@ def test_max_of_sets():
     assert max_of_sets([["IVa", "IVb"], ["IIIa", "IIIb"]]) == ["IVa", "IVb"]
     assert max_of_sets([["I"], ["II"]]) == ["II"]
     assert patient_candidates([]) == ["none"]
+
+
+def test_v2_icu_requires_organ_dysfunction():
+    v2 = "cdc_v2"
+    # dev run v1: relaparotomy in CA + "Pobyt: JIP" (no organ failure) must stay IIIb
+    res = g([("intervention_surgical", "general")], organ_count=None, icu=True, version=v2)
+    assert res.candidates == ["IIIb"] and "ICU_WITHOUT_ORGAN_DYSFUNCTION" in res.flags
+    res = g([("intervention_radiological", "local")], organ_count=0, icu=True, version=v2)
+    assert res.candidates == ["IIIa"]
+    # ICU monitoring alone: verified complication without a grading treatment -> I
+    assert g([("icu_management", "not_applicable")], organ_count=0, version=v2).candidates == ["I"]
+    # real grade IV keeps working (all IV labels in train have organ support)
+    assert g([("icu_management", "not_applicable")], organ_count=1, version=v2).candidates == ["IVa"]
+    assert g([("other_drug", "not_applicable")], organ_count=3, icu=True, version=v2).candidates == ["IVb"]
+    assert g([("grade1_drug", "not_applicable")], death=True, version=v2).candidates == ["V"]
+
+
+def test_default_config_uses_v2():
+    cfg = load_config()
+    assert cfg["rules"].endswith("cdc_v2.yaml")
+    assert CdcRules.load(cfg.path(cfg["rules"])).version == "cdc_v2"

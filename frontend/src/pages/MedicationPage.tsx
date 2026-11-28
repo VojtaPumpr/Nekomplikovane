@@ -12,7 +12,7 @@ function QuoteDocument({ encounterId, quote, onClose }: { encounterId: string; q
   const api = useApi();
   const doc = useQuery({ queryKey: ["document", encounterId, quote.document_id], queryFn: () => api.document(encounterId, quote.document_id) });
   return (
-    <Modal title={`${quote.document_type} ${quote.relative_time ?? ""}`} onClose={onClose}>
+    <Modal title={`${quote.document_type === "RCP.Lek" ? "eRecept (RCP.Lek)" : quote.document_type} ${quote.relative_time ?? ""}`} onClose={onClose}>
       {doc.data ? (
         <DocumentText doc={{ ...doc.data, highlights: [{ start: quote.start, end: quote.end, kind: "intraoperative", tone: "info", citation_id: quote.citation_id, complication_id: null }] }}
           focusCitationId={quote.citation_id} />

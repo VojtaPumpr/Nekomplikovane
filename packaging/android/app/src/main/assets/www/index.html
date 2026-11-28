@@ -18,16 +18,11 @@
         </span>
       </button>
       <div class="doctor-wrap" id="doctorWrap" hidden>
-        <button class="doctor-btn" id="doctorMenuBtn" type="button" aria-haspopup="menu" aria-expanded="false" data-action="toggle-doctor-menu">
-          <span class="doctor-text">
-            <span class="visit-mode" id="visitMode">Režim vizity</span>
-            <span class="doctor-name" id="doctorName"></span>
-          </span>
-          <svg class="doctor-chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-            <path fill="currentColor" d="m7 10 5 5 5-5H7Z"/>
-          </svg>
+        <button class="doctor-avatar" id="doctorMenuBtn" type="button" aria-haspopup="menu" aria-expanded="false" data-action="toggle-doctor-menu">
+          <span id="doctorInitials">?</span>
         </button>
         <div class="menu" id="doctorMenu" role="menu" hidden>
+          <div class="menu-head" id="doctorMenuName"></div>
           <button class="menu-item" type="button" role="menuitem" data-action="open-settings">Nastavení serveru</button>
           <button class="menu-item menu-item-danger" type="button" role="menuitem" data-action="logout">Odhlásit</button>
         </div>

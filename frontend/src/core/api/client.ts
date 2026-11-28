@@ -117,6 +117,10 @@ export class ApiClient {
   regrade = (cid: string, grade: Grade, reason_code: ReasonCode, reason_text?: string) =>
     this.request<Complication>("POST", `/complications/${cid}/regrade`, { grade, reason_code, reason_text });
   undo = (cid: string) => this.request<Complication>("POST", `/complications/${cid}/undo`);
+  removeCitation = (cid: string, citationId: string, reason_text?: string) =>
+    this.request<Complication>("POST", `/complications/${cid}/citations/${citationId}/remove`, reason_text ? { reason_text } : {});
+  restoreCitation = (cid: string, citationId: string) =>
+    this.request<Complication>("POST", `/complications/${cid}/citations/${citationId}/restore`);
 
   // analyses and imports
   startAnalysis = (eid: string) => this.request<AnalysisJob>("POST", `/encounters/${eid}/analyses`, {});

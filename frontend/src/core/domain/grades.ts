@@ -24,7 +24,7 @@ export function complicationTone(c: Pick<Complication, "status" | "certainty">):
 /** Text of the Clavien–Dindo cell. */
 export function gradeCellText(c: Pick<Complication, "status" | "grade" | "grade_candidates" | "certainty">): string {
   if (complicationTone(c) === "certain" && c.grade) return c.grade;
-  return `Suspektní komplikace (${c.grade_candidates.join("/")})`;
+  return `susp. ${c.grade_candidates.join("/")}`;
 }
 
 export function isPhysicianConfirmed(c: Pick<Complication, "status">): boolean {

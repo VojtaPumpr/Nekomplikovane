@@ -260,6 +260,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/encounters/{encounter_id}/visit-note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Visit Note */
+        get: operations["visit_note_api_v1_encounters__encounter_id__visit_note_get"];
+        /** Save Visit Note */
+        put: operations["save_visit_note_api_v1_encounters__encounter_id__visit_note_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/complications/{complication_id}/confirm": {
         parameters: {
             query?: never;
@@ -469,8 +487,30 @@ export interface components {
             grade: string | null;
             /** Confidence Level */
             confidence_level: string | null;
-            /** Warnings */
+            /**
+             * Grade Candidates
+             * @description possible grades when the grade is not assigned (abstention)
+             */
+            grade_candidates: string[];
+            /**
+             * Warnings
+             * @description warning codes
+             */
             warnings: string[];
+            /** Warning Details */
+            warning_details: components["schemas"]["AnalysisWarningInfo"][];
+        };
+        /** AnalysisWarningInfo */
+        AnalysisWarningInfo: {
+            /** Code */
+            code: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "info" | "warning" | "critical";
+            /** Message */
+            message: string;
         };
         /** AnalysisJob */
         AnalysisJob: {
@@ -518,6 +558,11 @@ export interface components {
             complication_quotes: components["schemas"]["Quote"][];
             /** Intervention Quotes */
             intervention_quotes: components["schemas"]["Quote"][];
+            /**
+             * Removed Quotes
+             * @description AI citations the physician removed as irrelevant (kept for audit / restore)
+             */
+            removed_quotes: components["schemas"]["Quote"][];
             /** Ai Grade Candidates */
             ai_grade_candidates: string[];
             /**
@@ -672,7 +717,7 @@ export interface components {
              * Action
              * @enum {string}
              */
-            action: "ai_proposal" | "confirm" | "reject" | "regrade" | "undo";
+            action: "ai_proposal" | "confirm" | "reject" | "regrade" | "undo" | "remove_citation" | "restore_citation";
             /** Grade */
             grade: string | null;
             /** Reason Code */
@@ -865,6 +910,16 @@ export interface components {
              */
             room: string | null;
             /**
+             * Ward
+             * @description normalized ward: JIP / ARO / ORIM / standardní oddělení
+             */
+            ward: string | null;
+            /**
+             * Room Number
+             * @description room number if present in Pobyt
+             */
+            room_number: string | null;
+            /**
              * Latest Plan
              * @description plan parsed from the newest Epikríza
              */
@@ -897,6 +952,16 @@ export interface components {
              * @description ward/room parsed from the newest Epikríza
              */
             room: string | null;
+            /**
+             * Ward
+             * @description normalized ward: JIP / ARO / ORIM / standardní oddělení
+             */
+            ward: string | null;
+            /**
+             * Room Number
+             * @description room number if present in Pobyt
+             */
+            room_number: string | null;
         };
         /** Quote */
         Quote: {
@@ -918,6 +983,14 @@ export interface components {
             end: number;
         };
         /** RegradeRequest */
+        /** CitationReviewRequest */
+        CitationReviewRequest: {
+            /**
+             * Reason Text
+             * @description optional note why the citation is not relevant
+             */
+            reason_text?: string | null;
+        };
         RegradeRequest: {
             /**
              * Grade
@@ -1024,6 +1097,29 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VisitNote */
+        VisitNote: {
+            /** Encounter Id */
+            encounter_id: string;
+            /** Date */
+            date: string;
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+            /** Updated At */
+            updated_at: string | null;
+            /** Updated By */
+            updated_by: string | null;
+        };
+        /** VisitNoteRequest */
+        VisitNoteRequest: {
+            /** Date */
+            date: string;
+            /** Text */
+            text: string;
         };
     };
     responses: never;
@@ -1510,6 +1606,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DocumentView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    visit_note_api_v1_encounters__encounter_id__visit_note_get: {
+        parameters: {
+            query: {
+                /** @description YYYY-MM-DD */
+                date: string;
+            };
+            header?: never;
+            path: {
+                encounter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitNote"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_visit_note_api_v1_encounters__encounter_id__visit_note_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitNoteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitNote"];
                 };
             };
             /** @description Validation Error */

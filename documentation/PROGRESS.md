@@ -84,3 +84,9 @@
 - Backend: `room`, `latest_plan`, `latest_epikriza_day` v `PatientSummary`/`PatientDetail`, `death_date` v detailu; parsery `latest_epikriza`/`parse_room`/`parse_plan` + testy.
 - Testování: `make android-apk`, `make android-waydroid` (VANILLA obraz, instalace a rovnou spuštění), `.github/workflows/android-apk.yml` (artifact + release při tagu).
 - Jak ověřit: `cd packaging/android && ./gradlew assembleDebug`; UI lze otevřít i v prohlížeči nad `assets/www` s `?defaultApiBase=http://localhost:8000`.
+
+## M11b – Mobil: režim vizity (zadání mobile_isseues) — HOTOVO (2026-11-28)
+- Hotovo: seznam pacientů seskupený podle oddělení (JIP/ARO/ORIM/standard) a pokojů s hvězdičkou „Moji pacienti“, vyhledávání (jméno, ID, RČ); detail pacienta (info, důvod hospitalizace, varování komplikací, svislá rozklikávací časová osa se zvýrazněnými dny operace/komplikací); obrazovka Režim vizity s polem „Dnešek“ (plán z předchozí epikrízy + psaní dnešní epikrízy s auto-save) a časovou osou s výsledky vyšetření.
+- Backend: `ward`, `room_number` v `PatientSummary`/`PatientDetail`; `GET/PUT /encounters/{id}/visit-note` (verzovaně v AppRepository); testy (22 unit/API nových, celkem 72 passed).
+- Testy: `make test-android` (jsdom smoke test mobilního frontendu). Vizuálně ověřeno ve Waydroidu.
+- Problémy/otázky: `documentation/mobile_isseues.md`.

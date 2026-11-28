@@ -49,6 +49,22 @@ class MedicationOrder:
     atc: str | None
     dosage: str | None
     rel_time: RelTime | None
+    # original ``Metadata/Item`` values of the RCP.Lek record, in source order: [(Key, value), ...]
+    source_items: list[tuple[str, str]] = field(default_factory=list)
+
+    def record_text(self) -> str:
+        """The eRecept record as it is in the source XML, one ``Key: value`` line per item."""
+        return "\n".join(f"{k}: {v}" for k, v in self.source_items)
+
+    def name_span(self) -> tuple[int, int] | None:
+        """Position of the ``LekNazev`` line in :meth:`record_text` (what a click highlights)."""
+        pos = 0
+        for k, v in self.source_items:
+            line = f"{k}: {v}"
+            if k == "LekNazev":
+                return pos, pos + len(line)
+            pos += len(line) + 1
+        return None
 
 
 @dataclass(slots=True)
@@ -116,6 +132,18 @@ def _source_attributes(resource: dict) -> dict[str, str]:
             if e.get("url") == "attributes":
                 return {x["url"]: x.get("valueString", "") for x in e.get("extension", [])}
     return {}
+
+
+def _source_items(resource: dict) -> list[tuple[str, str]]:
+    """``Metadata/Item`` of the source document (lossless parser extension), in source order."""
+    items: list[tuple[int, str, str]] = []
+    for ext in _ext(resource, EXT_META):
+        for e in ext.get("extension", []):
+            if e.get("url") != "item":
+                continue
+            f = {x["url"]: x.get("valueString", x.get("valueInteger")) for x in e.get("extension", []) if x["url"] != "attributes"}
+            items.append((int(f.get("index") or 0), str(f.get("key") or ""), str(f.get("value") or "")))
+    return [(k, v) for _, k, v in sorted(items)]
 
 
 def _decode(attachment: dict | None) -> str:
@@ -208,7 +236,8 @@ def case_from_bundle(bundle: dict) -> CaseInput:
             atc = next((c.get("code") for c in med.get("coding", []) if "atc" in c.get("system", "")), None)
             dosage = (r.get("dosageInstruction") or [{}])[0].get("text")
             medications.append(
-                MedicationOrder(id=ref, name=med.get("text", ""), atc=atc, dosage=dosage, rel_time=_doc_time(rel))
+                MedicationOrder(id=ref, name=med.get("text", ""), atc=atc, dosage=dosage, rel_time=_doc_time(rel),
+                                source_items=_source_items(r))
             )
         elif rt == "Procedure" and r["id"].startswith("proc-surg") and procedure_id is None:
             procedure_id = ref

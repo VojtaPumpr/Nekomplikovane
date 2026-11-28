@@ -28,7 +28,7 @@ ifeq ($(shell test "$(ANDROID_JAVA_MAJOR)" -ge 24 2>/dev/null && echo yes),yes)
   endif
 endif
 
-.PHONY: android android-sdk android-apk android-install android-waydroid android-clean
+.PHONY: android android-sdk android-apk android-install android-waydroid android-clean test-android
 
 android: android-apk
 
@@ -60,3 +60,6 @@ android-waydroid: android-apk  ## smallest Waydroid image + phone window + auto-
 
 android-clean:
 	cd $(ANDROID_DIR) && $(ANDROID_JAVA_CMD) ./gradlew clean
+
+test-android:  ## smoke test of the mobile frontend (jsdom + fake backend)
+	node "$(ANDROID_DIR)/tests/smoke.js"
