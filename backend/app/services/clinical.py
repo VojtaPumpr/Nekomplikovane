@@ -8,7 +8,7 @@ import time
 import unicodedata
 from datetime import date, datetime, timedelta
 
-from cdc_harness.case import PSEUDONYM_SYSTEM, CaseDocument, CaseInput, case_from_bundle
+from cdc_harness.case import PSEUDONYM_SYSTEM, CaseDocument, CaseInput, case_from_bundle, identifier_value
 
 RC_SYSTEM = "https://mezi-radky.duckdns.org/fhir/sid/rodne-cislo"
 CLINICAL_TYPES = ("DocumentReference", "DiagnosticReport", "MedicationRequest", "Procedure", "Condition")
@@ -54,11 +54,11 @@ def patient_name(p: dict) -> str:
 
 
 def pseudonym(resource: dict) -> str | None:
-    return next((i["value"] for i in resource.get("identifier", []) if i.get("system") == PSEUDONYM_SYSTEM), None)
+    return identifier_value(resource, PSEUDONYM_SYSTEM)
 
 
 def patient_rc(p: dict) -> str | None:
-    return next((i["value"] for i in p.get("identifier", []) if i.get("system") == RC_SYSTEM), None)
+    return identifier_value(p, RC_SYSTEM)
 
 
 def patient_phone(p: dict) -> str | None:
