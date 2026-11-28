@@ -130,3 +130,8 @@ Popis: `documentation/analyzy_demo.md`.
 - **2026-11-28 – Počet běhů extrakce zůstává 5 (`runs.n`); env `ANALYSIS_RUNS` ho umí přepsat.** – Krátce zkoušeno 3, tým se vrátil k 5 (srovnatelnost s dev evaluací, podpora komplikace 2/5).
 - **2026-11-28 – IRIS SQL přes jeden zámek na proces (`storage/iris/connection.DB_LOCK`); `app.Store` zapisuje jen změněné tabulky; po dávkové analýze se backend restartuje (`make app-reload`, automaticky z `make analyze-demo`).** – Ovladač `intersystems-irispython` hlásil při paralelních jobech „Invalid number of parameters“ (few-shot pak vypadl); backend i skript drží vlastní kopii app store načtenou při startu a dřív při každém zápisu přepisovaly všechny tabulky té druhé.
 - **2026-11-28 – Chyba FHIR serveru (např. 400 při zápisu výsledku jako FHIR) se loguje i s textem OperationOutcome.** – Bez něj nejde zjistit, co IRIS odmítl.
+
+## Farmakoterapie
+
+- **2026-11-28 – Filtr „Jen sledované kategorie“ odstraněn a seznam léků se nezobrazuje po kategoriích (Antibiotika, Antikoagulancia, …), ale jen po fázích.** – Zpětná vazba týmu: má být vidět všechno; nadpisy kategorií seznam zbytečně prodlužují a nejsou potřeba. Týká se webu i mobilu.
+- **2026-11-28 – U propouštěcí medikace je ATC kód schovaný za rozbalením „ATC“; jinde zůstává viditelný. Štítek eRecept je před názvem léku.** – Propouštěcí seznam je dlouhý a ATC ho znepřehledňoval; eRecept je důležitý údaj o zdroji, proto jde první.

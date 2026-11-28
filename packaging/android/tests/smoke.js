@@ -121,6 +121,14 @@ const medication = {
       atc: "N02BE01", atc_is_guess: false, source: "analysis",
       quote: { citation_id: "c3", text: "Dnes lepší", document_id: "d1", document_type: "INP.Epikriza", day: 5, relative_time: "D+5 05:43", start: DAY5_TEXT.indexOf("Dnes lepší"), end: DAY5_TEXT.indexOf("Dnes lepší") + 10 },
     },
+    {
+      name: "Controloc", dose: "40 mg", phase: "preoperative", category: "other", day: -3,
+      atc: "A02BC02", atc_is_guess: false, source: "analysis", quote: null,
+    },
+    {
+      name: "CLEXANE", dose: "0-0-1", phase: "discharge", category: "anticoagulant", day: 11,
+      atc: "B01AB05", atc_is_guess: false, source: "eRecept", quote: null,
+    },
   ],
   allergies: [],
   adverse_effects: [],
@@ -381,6 +389,19 @@ async function main() {
   // Farmakoterapie + citations + editable complications (like the web app)
   assert(doc.body.textContent.includes("Farmakoterapie"), "medication section present");
   assert(doc.body.textContent.includes("Paracetamol"), "medication item rendered");
+  assert(doc.body.textContent.includes("Controloc"), "medication from all categories rendered");
+  assert(!doc.body.textContent.includes("Antibiotika") && !doc.body.textContent.includes("Antikoagulancia"), "no category headings");
+  var medItems = Array.from(doc.querySelectorAll(".med-item"));
+  var paracetamolItem = medItems.find((li) => li.textContent.includes("Paracetamol"));
+  assert(!paracetamolItem.querySelector(".atc-inline"), "ATC visible for non-discharge medication");
+  var clexaneItem = medItems.find((li) => li.textContent.includes("CLEXANE"));
+  assert(clexaneItem.textContent.trim().indexOf("eRecept CLEXANE") === 0, "eRecept badge before the drug name");
+  var clexaneAtc = clexaneItem.querySelector(".atc-inline");
+  assert(clexaneAtc && !clexaneAtc.open, "ATC collapsed for discharge medication");
+  assert(clexaneAtc.querySelector("summary").textContent === "ATC", "ATC opens on tap");
+  clexaneAtc.open = true;
+  clexaneAtc.dispatchEvent(new window.Event("toggle"));
+  assert(clexaneAtc.textContent.includes("B01AB05"), "ATC code after expanding");
   assert(doc.querySelectorAll(".comp-mini").length === 2, "two complication cards");
   assert(doc.querySelectorAll(".citation-link").length >= 2, "citations are links");
   assert(!!doc.querySelector('[data-action="comp-reject"]'), "doctor can reject");

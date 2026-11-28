@@ -1198,30 +1198,8 @@ details.section[open] > summary { border-bottom: 1px solid var(--border); }
 .note-status.error { color: var(--certain); }
 
 /* ---------------------------------------------------------------- medication */
-.med-filter {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin-bottom: 8px;
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 700;
-}
-
 .med-phase + .med-phase { margin-top: 6px; }
 .med-phase { border-radius: 9px; }
-
-.med-group { padding: 2px 0 4px; }
-.med-group + .med-group { margin-top: 6px; }
-
-.med-cat {
-  color: var(--ink-muted);
-  font-size: 11px;
-  font-weight: 850;
-  text-transform: uppercase;
-  letter-spacing: .02em;
-  margin-bottom: 2px;
-}
 
 .med-list { list-style: none; margin: 0; padding: 0; }
 
@@ -1241,6 +1219,24 @@ details.section[open] > summary { border-bottom: 1px solid var(--border); }
   font-size: 13px;
   font-weight: 750;
 }
+
+.atc-inline {
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.atc-inline > summary {
+  display: inline;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 750;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+
+.atc-inline > summary::-webkit-details-marker { display: none; }
+
+.atc-inline[open] > summary { margin-right: 4px; }
 
 .hl-intraoperative-info {
   background: var(--info-bg);

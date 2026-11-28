@@ -59,7 +59,6 @@
     complicationsFor: null,
     medication: null,
     medicationFor: null,
-    medMonitored: true,
     consents: null,
     consentsLoading: false,
     // timeline UI state (kept across re-renders)
@@ -1529,15 +1528,6 @@
     { phase: "postoperative", label: "Pooperační" },
     { phase: "discharge", label: "Propouštěcí medikace" },
   ];
-  var MED_CATEGORIES = [
-    { category: "chemotherapy", label: "Chemoterapie" },
-    { category: "antibiotic", label: "Antibiotika" },
-    { category: "antiplatelet", label: "Antiagregancia" },
-    { category: "anticoagulant", label: "Antikoagulancia" },
-    { category: "thrombolytic", label: "Trombolytika" },
-    { category: "analgesic", label: "Analgetika" },
-    { category: "other", label: "Ostatní" },
-  ];
 
   function medItemHtml(m) {
     var name = m.name;
@@ -1551,11 +1541,19 @@
     } else {
       name = "<strong>" + esc(m.name) + "</strong>";
     }
-    var parts = [name];
+    var parts = [];
+    if (m.source === "eRecept") parts.push('<span class="chip chip-case">eRecept</span>');
+    parts.push(name);
     if (m.dose) parts.push(esc(m.dose));
     if (m.day != null) parts.push('<span class="muted">' + esc(dayLabel(m.day)) + "</span>");
-    if (m.atc) parts.push('<span class="tiny muted">ATC ' + esc(m.atc) + (m.atc_is_guess ? " (odhad)" : "") + "</span>");
-    if (m.source === "eRecept") parts.push('<span class="chip chip-case">eRecept</span>');
+    if (m.atc) {
+      var atc = "ATC " + esc(m.atc) + (m.atc_is_guess ? " (odhad)" : "");
+      if (m.phase === "discharge") {
+        parts.push('<details class="atc-inline"><summary>ATC</summary><span class="tiny muted">' + atc + "</span></details>");
+      } else {
+        parts.push('<span class="tiny muted">' + atc + "</span>");
+      }
+    }
     return '<li class="med-item">' + parts.join(" ") + "</li>";
   }
 
@@ -1586,29 +1584,17 @@
       );
     }
     MED_PHASES.forEach(function (ph) {
-      var groups = [];
-      MED_CATEGORIES.forEach(function (cat) {
-        if (state.medMonitored && cat.category === "other") return;
-        var items = (data.items || []).filter(function (i) {
-          return i.phase === ph.phase && i.category === cat.category;
-        });
-        if (items.length) groups.push({ label: cat.label, items: items });
+      var items = (data.items || []).filter(function (i) {
+        return i.phase === ph.phase;
       });
-      if (!groups.length) return;
+      if (!items.length) return;
       out.push(
         '<details class="section med-phase" open>' +
         '<summary>' + icon("doc", 16) + "<span>" + esc(ph.label) + "</span>" +
-        '<span class="summary-meta">' + groups.reduce(function (n, g) { return n + g.items.length; }, 0) + "</span>" +
+        '<span class="summary-meta">' + items.length + "</span>" +
         '<span class="chev">' + icon("chevron", 15) + "</span></summary>" +
         '<div class="section-body">' +
-        groups
-          .map(function (g) {
-            return (
-              '<div class="med-group"><div class="med-cat">' + esc(g.label) + "</div>" +
-              '<ul class="med-list">' + g.items.map(medItemHtml).join("") + "</ul></div>"
-            );
-          })
-          .join("") +
+        '<ul class="med-list">' + items.map(medItemHtml).join("") + "</ul>" +
         "</div></details>"
       );
     });
@@ -1624,7 +1610,6 @@
     return (
       '<section class="card card-pad">' +
       '<div class="section-head">' + icon("lab", 17) + " Farmakoterapie" + "</div>" +
-      '<label class="med-filter"><input type="checkbox" id="medMonitored"' + (state.medMonitored ? " checked" : "") + "> Jen sledované kategorie</label>" +
       '<div id="medCardBody">' + medicationHtml() + "</div>" +
       "</section>"
     );

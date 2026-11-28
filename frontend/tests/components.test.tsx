@@ -190,7 +190,7 @@ describe("MedicationView", () => {
 
   it("opens the source from the drug / allergen name, without the grey citation and without adverse effects", async () => {
     const opened: string[] = [];
-    render(<MedicationView data={data} monitoredOnly={false} onToggleMonitored={() => {}} onQuote={(x) => opened.push(x.citation_id)} />);
+    render(<MedicationView data={data} onQuote={(x) => opened.push(x.citation_id)} />);
     expect(screen.queryByText(/Alergie: PNC - exantém/)).toBeNull();
     expect(screen.queryByText(/Nežádoucí účinky/)).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "PNC" }));
@@ -200,6 +200,17 @@ describe("MedicationView", () => {
     await userEvent.click(screen.getByRole("button", { name: "CLEXANE" }));
     expect(opened).toEqual(["cit-9", "cit-10", "rx-med-1"]);
     expect(screen.getByTestId("erecept-label").tagName).toBe("SPAN");
+
+    // eRecept badge comes before the drug name; ATC is collapsed only for discharge medication
+    const clexaneRow = screen.getByRole("button", { name: "CLEXANE" }).closest("li")!;
+    expect(clexaneRow.textContent).toMatch(/^eRecept\s*CLEXANE/);
+    const atcDetails = within(clexaneRow).getByTestId("atc-details") as HTMLDetailsElement;
+    expect(atcDetails.open).toBe(false);
+    expect(within(atcDetails).getByText("ATC")).toBeInTheDocument();
+    expect(within(atcDetails).getByText(/B01AB05/)).toBeInTheDocument();
+    const cefazolinRow = screen.getByRole("button", { name: "cefazolin" }).closest("li")!;
+    expect(within(cefazolinRow).queryByTestId("atc-details")).toBeNull();
+    expect(cefazolinRow.textContent).toContain("J01DB04");
   });
 });
 

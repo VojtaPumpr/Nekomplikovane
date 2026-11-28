@@ -67,18 +67,16 @@ describe("highlights", () => {
 });
 
 describe("medication grouping", () => {
-  it("orders phases/categories and lists only categories with records", () => {
+  it("orders phases and lists all medication without categories", () => {
     const phases = groupMedication([
       { id: "1", name: "cefazolin", dose: "", phase: "perioperative", category: "antibiotic", atc: "J01DB04", atc_is_guess: true, source: "text", day: 0, quote: null },
       { id: "2", name: "Controloc", dose: "", phase: "preoperative", category: "other", atc: null, atc_is_guess: false, source: "text", day: -3, quote: null },
-    ], true);
+    ]);
     expect(phases.map((p) => p.phase)).toEqual(["preoperative", "perioperative", "postoperative", "discharge"]);
-    const peri = phases[1].groups;
-    expect(peri.map((g) => g.label)).toEqual(["Antibiotika"]); // empty monitored categories are not listed
-    expect(peri[0].items).toHaveLength(1);
-    expect(phases[2].groups).toEqual([]); // phase without medication
-    expect(phases[0].groups.some((g) => g.category === "other")).toBe(false); // monitored only
-    expect(groupMedication([], false)[0].groups.some((g) => g.category === "other")).toBe(false); // empty "other" hidden
+    expect(phases[0].items.map((m) => m.name)).toEqual(["Controloc"]);
+    expect(phases[1].items.map((m) => m.name)).toEqual(["cefazolin"]);
+    expect(phases[2].items).toEqual([]); // phase without medication
+    expect(groupMedication([])[0].items).toEqual([]);
   });
 });
 
