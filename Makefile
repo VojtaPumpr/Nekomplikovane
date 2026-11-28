@@ -11,7 +11,7 @@ RENEW_DATASET ?= dataset/synthetic
 
 .PHONY: all parse build validate load stats spec test test-parser test-backend test-frontend test-iris test-e2e \
         install install-backend install-frontend up up-iris down seed seed-users seed-doctor dev-backend dev-frontend openapi feedback-export demo-fixtures \
-        demo-dataset build-demo load-demo select-demo index-train-iris analyze-demo export-analyses import-analyses splits labels-stats index-train eval baseline ablation dev-set eval-dev-smoke baseline-dev eval-dev eval-dev-replay ablation-dev guard-final iris-check clean docker-up docker-down reset-iris reset-patients renew_all jdbc-driver \
+        demo-dataset build-demo load-demo select-demo index-train-iris index-train-docker few-shot-check analyze-demo export-analyses import-analyses splits labels-stats index-train eval baseline ablation dev-set eval-dev-smoke baseline-dev eval-dev eval-dev-replay ablation-dev guard-final iris-check clean docker-up docker-down reset-iris reset-patients renew_all jdbc-driver \
         test-cases fixtures-test build-test seed-test-analyses renew_test \
         split-cases fixtures-split build-split seed-split-analyses renew_split renew_demo \
         fixtures-split-force build-split-force ensure-iris load-split seed-split-analyses-run guard-split
@@ -73,6 +73,13 @@ select-demo:  ## vybere 100 demo případů pro analýzu (train split, všechny 
 
 index-train-iris:  ## few-shot index (train split) do IRIS vector search – jednou; potřebuje pip install sentence-transformers
 	$(IRIS_ENV) $(CDC) index-train
+
+index-train-docker:  ## few-shot index do IRIS z kontejneru backendu (server; image s FEWSHOT=1 v .env)
+	FEWSHOT=1 $(BACKEND_RUN) backend python -m cdc_harness index-train
+
+few-shot-check:  ## ověří few-shot v kontejneru backendu: počet případů v IRIS indexu + načtení modelu
+	FEWSHOT=1 $(BACKEND_RUN) backend python -c "from app.container import Container; r = Container().retriever(); \
+		print('few-shot OK, index:', r.index.count(), 'případů') if r else (print('few-shot NEDOSTUPNÝ (index nebo sentence-transformers)'), exit(1))"
 
 # Klíč z proměnné prostředí terminálu: export LLM_API_KEY="$$(cat ~/api_keys/cuni_litellm)".
 # Bez few-shot indexu skript skončí; analýza bez few-shot: make analyze-demo NO_FEW_SHOT=1.
