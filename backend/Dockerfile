@@ -19,5 +19,6 @@ ENV PYTHONPATH=/app/backend:/app/src DATA_DIR=/app/data HF_HOME=/app/data/hf-cac
 WORKDIR /app/backend
 EXPOSE 8000
 # seeds demo data on first start (empty store: full demo for memory, accounts only for
-# IRIS – real patients come from IRIS FHIR), then serves the API
-CMD ["sh", "-c", "python /app/scripts/seed_if_empty.py && exec uvicorn --factory app.main:create_app --host 0.0.0.0 --port 8000"]
+# IRIS – real patients come from IRIS FHIR), builds the few-shot index in IRIS in the background
+# when it is empty (FEWSHOT=1 image + IRIS only, scripts/ensure_fewshot_index.py), then serves the API
+CMD ["sh", "-c", "python /app/scripts/seed_if_empty.py && (python /app/scripts/ensure_fewshot_index.py &) && exec uvicorn --factory app.main:create_app --host 0.0.0.0 --port 8000"]

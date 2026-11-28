@@ -130,26 +130,22 @@ Import (`scripts/import_analyses.py`):
   pacient je v aplikaci „analyzovaný“ a statistiky (blok Clavien–Dindo) ho započtou,
 - je opakovatelný: už naimportované výsledky přeskočí.
 
-## 4. Few-shot na serveru (pro nové analýzy)
+## 4. Few-shot na serveru (pro nové analýzy) – automaticky
 
-Zobrazení naimportovaných výsledků few-shot nepotřebuje. Pro **nové** analýzy na serveru musí mít
-backend `sentence-transformers` a IRIS na serveru vlastní few-shot index:
+Zobrazení naimportovaných výsledků few-shot nepotřebuje. Pro **nové** analýzy na serveru se few-shot
+zapne a naplní sám, ručně se nic nespouští:
 
-```
-ssh vps && cd mezi-radky
-free -h                                # model e5-large potřebuje ~2–3 GB RAM navíc k IRIS
-echo 'FEWSHOT=1' >> .env               # image backendu s CPU torch + sentence-transformers (~1 GB)
-make index-train-docker                # jednou: 349 train případů → IRIS; stáhne model do volume app-data
-make few-shot-check                    # „few-shot OK, index: 349 případů“
-docker compose … up -d --build backend # backend znovu sestavit s FEWSHOT=1 (compose soubory jako při deployi)
-```
+1. **Deploy** (`packaging/vps/fewshot-env.sh`, volá ho `deploy.sh`): když serverový `.env` ještě nemá
+   `FEWSHOT`, úložiště je IRIS a server má ≥ 8 GB RAM, zapíše `FEWSHOT=1`, jinak `FEWSHOT=0`.
+   Existující řádek `FEWSHOT` v `.env` nemění (ruční přepnutí).
+2. **Build image** s `FEWSHOT=1` přidá CPU torch + `sentence-transformers` (~1 GB, bez CUDA).
+3. **Start backendu** (`scripts/ensure_fewshot_index.py` na pozadí): když je few-shot index v IRIS
+   prázdný, naplní ho z train splitu (`dataset/` v image) – jednou na databázi, další starty ho
+   přeskočí. Model e5 se stáhne do volume `app-data` (`HF_HOME`). API mezitím běží, analýzy
+   spuštěné před dokončením jdou bez few-shot. Průběh: `docker compose logs backend | grep few-shot`.
 
-- `FEWSHOT` je build argument (`docker-compose.yml` → `backend/Dockerfile`); výchozí `0`, aby lokální
-  `make up` zůstal lehký. Torch se instaluje z CPU indexu PyTorch (bez CUDA).
-- Model se stahuje při prvním použití do `HF_HOME=/app/data/hf-cache` (volume `app-data`), přežije
-  rebuild image.
-- Index se plní ze `dataset/` (originální anonymizované texty train splitu, součást image), stejně jako lokálně.
-- Když RAM nestačí: `FEWSHOT=0` – analýzy poběží bez few-shot (backend to zaloguje jedním řádkem).
+Ruční varianty (není potřeba): `make index-train-docker`, kontrola `make few-shot-check`
+(„few-shot OK, index: 349 případů“).
 
 ## 5. Klíč na serveru pro nové analýzy (Claude)
 

@@ -13,6 +13,8 @@ if [ ! -f .env ]; then
   chmod 600 .env
 fi
 
+./packaging/vps/fewshot-env.sh
+
 echo "== Docker compose (backend+frontend) =="
 # Host 8080 is already taken by another project on this VPS, 8000/8081 are free.
 # Bound to 127.0.0.1 only; traffic goes through the host nginx.
