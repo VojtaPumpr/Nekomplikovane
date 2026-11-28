@@ -8,7 +8,7 @@ from .connection import iris_settings
 def _check(r: httpx.Response) -> None:
     """raise_for_status with the server's OperationOutcome text (IRIS explains a 400 there)."""
     try:
-        _check(r)
+        r.raise_for_status()
     except httpx.HTTPStatusError as exc:
         detail = r.text[:1500] if r.content else ""
         raise httpx.HTTPStatusError(f"{exc} – {detail}", request=exc.request, response=exc.response) from None
