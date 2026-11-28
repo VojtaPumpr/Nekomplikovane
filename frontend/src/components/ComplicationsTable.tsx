@@ -219,8 +219,8 @@ export function ComplicationsTable(props: ComplicationsTableProps) {
           <thead>
             <tr className="bg-surface-muted text-left">
               <th className="rounded-l-md px-3 py-2">Den</th>
-              <th className="px-3 py-2">Komplikace <span className="font-normal text-ink-muted">(přesná citace)</span></th>
-              <th className="px-3 py-2">Intervence <span className="font-normal text-ink-muted">(přesná citace)</span></th>
+              <th className="px-3 py-2">Komplikace</th>
+              <th className="px-3 py-2">Intervence</th>
               <th className="px-3 py-2">Clavien–Dindo klasifikace</th>
               <th className="rounded-r-md px-3 py-2">Potvrzeno lékařem</th>
             </tr>

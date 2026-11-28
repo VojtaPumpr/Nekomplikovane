@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { AdmissionReason, PatientHeader } from "@/components/PatientHeader";
 import { ConsentsModal, MedicationTeaser, PreviousEncounters } from "@/components/Panels";
-import { Card, ErrorState, Skeleton } from "@/components/ui";
+import { IconClipboard } from "@/components/Icons";
+import { Button, Card, ErrorState, Skeleton } from "@/components/ui";
 import { useConsents, useEncounters, usePatient } from "@/hooks/queries";
 import { useAuth } from "@/hooks/api";
 import { DailyRecordSection } from "./DailyRecordSection";
@@ -14,26 +15,49 @@ export function PatientPage() {
   const patient = usePatient(patientId);
   const encounters = useEncounters(patientId);
   const [consentsOpen, setConsentsOpen] = useState(false);
+  const [visitMode, setVisitMode] = useState(false);
   const consents = useConsents(patientId, consentsOpen);
   const { user } = useAuth();
+
+  // Switching to another patient must not keep the visit mode (and its editor) open.
+  useEffect(() => {
+    setVisitMode(false);
+  }, [patientId]);
 
   if (patient.isLoading) return <Card><Skeleton lines={5} /></Card>;
   if (patient.isError || !patient.data) return <Card><ErrorState message={(patient.error as Error)?.message} onRetry={() => patient.refetch()} /></Card>;
   const p = patient.data;
   const current = p.current_encounter_id;
   const previous = (encounters.data ?? []).filter((e) => !e.is_current);
+  const canUseVisitMode = !!current && !!user && user.role !== "patient";
 
   return (
     <div className="mx-auto max-w-6xl space-y-3">
       <PatientHeader patient={p} onOpenConsents={() => setConsentsOpen(true)} />
       <AdmissionReason reason={p.admission_reason} />
-      {current && user && user.role !== "patient" && <DailyRecordSection key={`daily-${current}`} encounterId={current} />}
       {current ? (
         <EncounterSection
           key={current}
           encounterId={current}
           title="Současná hospitalizace"
-          between={<MedicationTeaser onOpen={() => navigate(`/patients/${p.id}/encounters/${current}/medication`)} />}
+          between={
+            <>
+              <MedicationTeaser onOpen={() => navigate(`/patients/${p.id}/encounters/${current}/medication`)} />
+              {canUseVisitMode && (
+                <>
+                  <Button
+                    variant="primary"
+                    className="w-full justify-center py-3 text-base"
+                    aria-expanded={visitMode}
+                    onClick={() => setVisitMode((open) => !open)}
+                  >
+                    <IconClipboard /> Režim vizity
+                  </Button>
+                  {visitMode && <DailyRecordSection key={`daily-${current}`} encounterId={current} />}
+                </>
+              )}
+            </>
+          }
         />
       ) : (
         <Card className="p-4 text-sm text-ink-muted">Pacient nemá v systému žádnou hospitalizaci.</Card>

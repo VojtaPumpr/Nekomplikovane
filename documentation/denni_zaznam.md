@@ -9,7 +9,9 @@ Cíl: zjednodušit lékaři psaní dnešního záznamu, který se z velké čás
      zeptá, jestli text nahradit); lékař ho upraví,
    - **Uložit do dokumentace** – uloží text jako dnešní záznam do dokumentace pacienta.
    Psaný text se průběžně ukládá jako **koncept** (jako dosud).
-2. **Počítač – detail pacienta, karta „Dnešní záznam“** (nad komplikacemi současné hospitalizace):
+2. **Počítač – detail pacienta:** za kartou **Farmakoterapie** je tlačítko
+   **„Režim vizity“**; teprve po jeho rozkliknutí se zobrazí karta
+   **„Dnešní záznam“**:
    - pole se automaticky vyplní **konceptem z telefonu**, nebo už **uloženým dnešním záznamem**,
      lékař si ho může přečíst a případně dopsat (není to povinné),
    - stejná tlačítka „Vložit včerejší záznam“ a „Uložit do dokumentace“ / „Uložit změny do

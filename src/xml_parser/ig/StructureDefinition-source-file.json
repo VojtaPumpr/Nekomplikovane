@@ -1,0 +1,55 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "source-file",
+  "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
+  "version": "1.0.0",
+  "name": "SourceFile",
+  "title": "Source XML file",
+  "status": "active",
+  "experimental": false,
+  "date": "2026-11-29",
+  "publisher": "mezi-radky",
+  "fhirVersion": "4.0.1",
+  "kind": "complex-type",
+  "abstract": false,
+  "context": [
+    {
+      "type": "element",
+      "expression": "Resource"
+    }
+  ],
+  "type": "Extension",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Extension",
+        "path": "Extension",
+        "short": "Source XML file",
+        "min": 0,
+        "max": "*"
+      },
+      {
+        "id": "Extension.extension",
+        "path": "Extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.url",
+        "path": "Extension.url",
+        "fixedUri": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file"
+      },
+      {
+        "id": "Extension.value[x]",
+        "path": "Extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,1091 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "source-metadata",
+  "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
+  "version": "1.0.0",
+  "name": "SourceMetadata",
+  "title": "Raw source XML metadata",
+  "status": "active",
+  "experimental": false,
+  "date": "2026-11-29",
+  "publisher": "mezi-radky",
+  "fhirVersion": "4.0.1",
+  "kind": "complex-type",
+  "abstract": false,
+  "context": [
+    {
+      "type": "element",
+      "expression": "Resource"
+    }
+  ],
+  "type": "Extension",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Extension",
+        "path": "Extension",
+        "short": "Raw source XML metadata",
+        "min": 0,
+        "max": "*"
+      },
+      {
+        "id": "Extension.extension:attributes",
+        "path": "Extension.extension",
+        "sliceName": "attributes",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:attributes.extension",
+        "path": "Extension.extension.extension",
+        "max": "*"
+      },
+      {
+        "id": "Extension.extension:attributes.extension:DateEnd",
+        "path": "Extension.extension.extension",
+        "sliceName": "DateEnd",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:attributes.extension:DateEnd.extension",
+        "path": "Extension.extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:attributes.extension:DateEnd.url",
+        "path": "Extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "DateEnd"
+      },
+      {
+        "id": "Extension.extension:attributes.extension:DateEnd.value[x]",
+        "path": "Extension.extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:attributes.extension:DateStart",
+        "path": "Extension.extension.extension",
+        "sliceName": "DateStart",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:attributes.extension:DateStart.extension",
+        "path": "Extension.extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:attributes.extension:DateStart.url",
+        "path": "Extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "DateStart"
+      },
+      {
+        "id": "Extension.extension:attributes.extension:DateStart.value[x]",
+        "path": "Extension.extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:attributes.extension:Reason",
+        "path": "Extension.extension.extension",
+        "sliceName": "Reason",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:attributes.extension:Reason.extension",
+        "path": "Extension.extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:attributes.extension:Reason.url",
+        "path": "Extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "Reason"
+      },
+      {
+        "id": "Extension.extension:attributes.extension:Reason.value[x]",
+        "path": "Extension.extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:attributes.extension:TypDokumentu",
+        "path": "Extension.extension.extension",
+        "sliceName": "TypDokumentu",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:attributes.extension:TypDokumentu.extension",
+        "path": "Extension.extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:attributes.extension:TypDokumentu.url",
+        "path": "Extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "TypDokumentu"
+      },
+      {
+        "id": "Extension.extension:attributes.extension:TypDokumentu.value[x]",
+        "path": "Extension.extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:attributes.url",
+        "path": "Extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "attributes"
+      },
+      {
+        "id": "Extension.extension:attributes.value[x]",
+        "path": "Extension.extension.value[x]",
+        "min": 0,
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:item",
+        "path": "Extension.extension",
+        "sliceName": "item",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:item.extension",
+        "path": "Extension.extension.extension",
+        "max": "*"
+      },
+      {
+        "id": "Extension.extension:item.extension:key",
+        "path": "Extension.extension.extension",
+        "sliceName": "key",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:item.extension:key.extension",
+        "path": "Extension.extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:item.extension:key.url",
+        "path": "Extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "key"
+      },
+      {
+        "id": "Extension.extension:item.extension:key.value[x]",
+        "path": "Extension.extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:item.extension:index",
+        "path": "Extension.extension.extension",
+        "sliceName": "index",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:item.extension:index.extension",
+        "path": "Extension.extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:item.extension:index.url",
+        "path": "Extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "index"
+      },
+      {
+        "id": "Extension.extension:item.extension:index.value[x]",
+        "path": "Extension.extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:item.extension:value",
+        "path": "Extension.extension.extension",
+        "sliceName": "value",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:item.extension:value.extension",
+        "path": "Extension.extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:item.extension:value.url",
+        "path": "Extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "value"
+      },
+      {
+        "id": "Extension.extension:item.extension:value.value[x]",
+        "path": "Extension.extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:item.extension:empty",
+        "path": "Extension.extension.extension",
+        "sliceName": "empty",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:item.extension:empty.extension",
+        "path": "Extension.extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:item.extension:empty.url",
+        "path": "Extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "empty"
+      },
+      {
+        "id": "Extension.extension:item.extension:empty.value[x]",
+        "path": "Extension.extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "boolean"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:item.extension:attributes",
+        "path": "Extension.extension.extension",
+        "sliceName": "attributes",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:item.extension:attributes.extension",
+        "path": "Extension.extension.extension.extension",
+        "max": "*"
+      },
+      {
+        "id": "Extension.extension:item.extension:attributes.extension:Key",
+        "path": "Extension.extension.extension.extension",
+        "sliceName": "Key",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:item.extension:attributes.extension:Key.extension",
+        "path": "Extension.extension.extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:item.extension:attributes.extension:Key.url",
+        "path": "Extension.extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "Key"
+      },
+      {
+        "id": "Extension.extension:item.extension:attributes.extension:Key.value[x]",
+        "path": "Extension.extension.extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:item.extension:attributes.url",
+        "path": "Extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "attributes"
+      },
+      {
+        "id": "Extension.extension:item.extension:attributes.value[x]",
+        "path": "Extension.extension.extension.value[x]",
+        "min": 0,
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:item.url",
+        "path": "Extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "item"
+      },
+      {
+        "id": "Extension.extension:item.value[x]",
+        "path": "Extension.extension.value[x]",
+        "min": 0,
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:note",
+        "path": "Extension.extension",
+        "sliceName": "note",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:note.extension",
+        "path": "Extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:note.url",
+        "path": "Extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "note"
+      },
+      {
+        "id": "Extension.extension:note.value[x]",
+        "path": "Extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:operation",
+        "path": "Extension.extension",
+        "sliceName": "operation",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:operation.extension",
+        "path": "Extension.extension.extension",
+        "max": "*"
+      },
+      {
+        "id": "Extension.extension:operation.extension:DTPrijeti",
+        "path": "Extension.extension.extension",
+        "sliceName": "DTPrijeti",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:operation.extension:DTPrijeti.extension",
+        "path": "Extension.extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:operation.extension:DTPrijeti.url",
+        "path": "Extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "DTPrijeti"
+      },
+      {
+        "id": "Extension.extension:operation.extension:DTPrijeti.value[x]",
+        "path": "Extension.extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:operation.extension:DTPropusteni",
+        "path": "Extension.extension.extension",
+        "sliceName": "DTPropusteni",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:operation.extension:DTPropusteni.extension",
+        "path": "Extension.extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:operation.extension:DTPropusteni.url",
+        "path": "Extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "DTPropusteni"
+      },
+      {
+        "id": "Extension.extension:operation.extension:DTPropusteni.value[x]",
+        "path": "Extension.extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:operation.extension:op_start",
+        "path": "Extension.extension.extension",
+        "sliceName": "op_start",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:operation.extension:op_start.extension",
+        "path": "Extension.extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:operation.extension:op_start.url",
+        "path": "Extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "op_start"
+      },
+      {
+        "id": "Extension.extension:operation.extension:op_start.value[x]",
+        "path": "Extension.extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:operation.extension:op_end",
+        "path": "Extension.extension.extension",
+        "sliceName": "op_end",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:operation.extension:op_end.extension",
+        "path": "Extension.extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:operation.extension:op_end.url",
+        "path": "Extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "op_end"
+      },
+      {
+        "id": "Extension.extension:operation.extension:op_end.value[x]",
+        "path": "Extension.extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:operation.extension:window_start",
+        "path": "Extension.extension.extension",
+        "sliceName": "window_start",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:operation.extension:window_start.extension",
+        "path": "Extension.extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:operation.extension:window_start.url",
+        "path": "Extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "window_start"
+      },
+      {
+        "id": "Extension.extension:operation.extension:window_start.value[x]",
+        "path": "Extension.extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:operation.extension:window_end",
+        "path": "Extension.extension.extension",
+        "sliceName": "window_end",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:operation.extension:window_end.extension",
+        "path": "Extension.extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:operation.extension:window_end.url",
+        "path": "Extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "window_end"
+      },
+      {
+        "id": "Extension.extension:operation.extension:window_end.value[x]",
+        "path": "Extension.extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:operation.url",
+        "path": "Extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "operation"
+      },
+      {
+        "id": "Extension.extension:operation.value[x]",
+        "path": "Extension.extension.value[x]",
+        "min": 0,
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:redcap",
+        "path": "Extension.extension",
+        "sliceName": "redcap",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:redcap.extension",
+        "path": "Extension.extension.extension",
+        "max": "*"
+      },
+      {
+        "id": "Extension.extension:redcap.extension:dg",
+        "path": "Extension.extension.extension",
+        "sliceName": "dg",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:redcap.extension:dg.extension",
+        "path": "Extension.extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:redcap.extension:dg.url",
+        "path": "Extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "dg"
+      },
+      {
+        "id": "Extension.extension:redcap.extension:dg.value[x]",
+        "path": "Extension.extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:redcap.extension:op_date_start",
+        "path": "Extension.extension.extension",
+        "sliceName": "op_date_start",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:redcap.extension:op_date_start.extension",
+        "path": "Extension.extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:redcap.extension:op_date_start.url",
+        "path": "Extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "op_date_start"
+      },
+      {
+        "id": "Extension.extension:redcap.extension:op_date_start.value[x]",
+        "path": "Extension.extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:redcap.extension:op_date_end",
+        "path": "Extension.extension.extension",
+        "sliceName": "op_date_end",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:redcap.extension:op_date_end.extension",
+        "path": "Extension.extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:redcap.extension:op_date_end.url",
+        "path": "Extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "op_date_end"
+      },
+      {
+        "id": "Extension.extension:redcap.extension:op_date_end.value[x]",
+        "path": "Extension.extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:redcap.extension:op_time_start",
+        "path": "Extension.extension.extension",
+        "sliceName": "op_time_start",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:redcap.extension:op_time_start.extension",
+        "path": "Extension.extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:redcap.extension:op_time_start.url",
+        "path": "Extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "op_time_start"
+      },
+      {
+        "id": "Extension.extension:redcap.extension:op_time_start.value[x]",
+        "path": "Extension.extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:redcap.extension:op_time_end",
+        "path": "Extension.extension.extension",
+        "sliceName": "op_time_end",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:redcap.extension:op_time_end.extension",
+        "path": "Extension.extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:redcap.extension:op_time_end.url",
+        "path": "Extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "op_time_end"
+      },
+      {
+        "id": "Extension.extension:redcap.extension:op_time_end.value[x]",
+        "path": "Extension.extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:redcap.url",
+        "path": "Extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "redcap"
+      },
+      {
+        "id": "Extension.extension:redcap.value[x]",
+        "path": "Extension.extension.value[x]",
+        "min": 0,
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:root",
+        "path": "Extension.extension",
+        "sliceName": "root",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:root.extension",
+        "path": "Extension.extension.extension",
+        "max": "*"
+      },
+      {
+        "id": "Extension.extension:root.extension:rc",
+        "path": "Extension.extension.extension",
+        "sliceName": "rc",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:root.extension:rc.extension",
+        "path": "Extension.extension.extension.extension",
+        "max": "*"
+      },
+      {
+        "id": "Extension.extension:root.extension:rc.extension:empty",
+        "path": "Extension.extension.extension.extension",
+        "sliceName": "empty",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:root.extension:rc.extension:empty.extension",
+        "path": "Extension.extension.extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:root.extension:rc.extension:empty.url",
+        "path": "Extension.extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "empty"
+      },
+      {
+        "id": "Extension.extension:root.extension:rc.extension:empty.value[x]",
+        "path": "Extension.extension.extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "boolean"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:root.extension:rc.url",
+        "path": "Extension.extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "rc"
+      },
+      {
+        "id": "Extension.extension:root.extension:rc.value[x]",
+        "path": "Extension.extension.extension.value[x]",
+        "min": 0,
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:root.url",
+        "path": "Extension.extension.url",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "root"
+      },
+      {
+        "id": "Extension.extension:root.value[x]",
+        "path": "Extension.extension.value[x]",
+        "min": 0,
+        "max": "0"
+      },
+      {
+        "id": "Extension.url",
+        "path": "Extension.url",
+        "fixedUri": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata"
+      },
+      {
+        "id": "Extension.value[x]",
+        "path": "Extension.value[x]",
+        "min": 0,
+        "max": "0"
+      }
+    ]
+  }
+}

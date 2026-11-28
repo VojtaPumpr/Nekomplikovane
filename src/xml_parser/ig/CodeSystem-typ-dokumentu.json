@@ -1,0 +1,69 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "typ-dokumentu",
+  "language": "cs",
+  "url": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
+  "version": "1",
+  "name": "TypDokumentu",
+  "title": "Typ dokumentu",
+  "status": "active",
+  "experimental": false,
+  "date": "2026-11-29",
+  "publisher": "mezi-radky",
+  "caseSensitive": true,
+  "content": "fragment",
+  "text": {
+    "status": "generated",
+    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>CodeSystem typ-dokumentu</p></div>"
+  },
+  "concept": [
+    {
+      "code": "AMB.Karta"
+    },
+    {
+      "code": "AMB.Zaznam"
+    },
+    {
+      "code": "INP.Epikriza"
+    },
+    {
+      "code": "INP.HospZprava"
+    },
+    {
+      "code": "INP.PrijmaciZprava"
+    },
+    {
+      "code": "INP.ZaverecnaZprava"
+    },
+    {
+      "code": "LAB.Metoda"
+    },
+    {
+      "code": "LAB.Zadanka"
+    },
+    {
+      "code": "OPE.Protokol"
+    },
+    {
+      "code": "PAC.Alergie"
+    },
+    {
+      "code": "PAC.Anamneza"
+    },
+    {
+      "code": "RCP.Hlavicka"
+    },
+    {
+      "code": "RCP.Lek"
+    },
+    {
+      "code": "RIS.Nalez"
+    },
+    {
+      "code": "RIS.Vysetreni"
+    },
+    {
+      "code": "RIS.Zadanka"
+    }
+  ]
+}

@@ -59,6 +59,8 @@ class SpecManager:
         self.item_keys = _load_json(self._paths["item_keys"])
         self.fhir_defaults = _load_json(self._paths["fhir_defaults"])
         self.dataset = _load_json(self._paths["dataset"])
+        icd10_path = self.spec_dir / "icd10_map.json"
+        self.icd10_map = _load_json(icd10_path) if icd10_path.exists() else {"codes": {}}
         self.dirty = False
 
     # ------------------------------------------------------------------
@@ -108,6 +110,10 @@ class SpecManager:
     def is_known_key(self, key: str) -> bool:
         entry = self._keys().get(key)
         return isinstance(entry, dict) and entry.get("status") in {"mapped", "raw"}
+
+    def icd10_for(self, code: str) -> dict | None:
+        value = self.icd10_map.get("codes", {}).get(code)
+        return value if isinstance(value, dict) else None
 
     def structural_defaults(self, resource_type: str) -> dict:
         value = self.fhir_defaults.get(resource_type)

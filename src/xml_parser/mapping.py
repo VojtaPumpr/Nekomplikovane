@@ -10,6 +10,7 @@ Pravidla:
 from __future__ import annotations
 
 import base64
+import html
 import re
 import uuid
 from datetime import date, datetime
@@ -24,6 +25,7 @@ from .spec import SpecManager
 # (dlp-atc) is the Czech national version of the WHO ATC classification.
 MKN10_SYS = "https://uzis.cz/terminology/CodeSystem/mkn-10"
 ATC_CZ_SYS = "https://sukl.cz/terminology/CodeSystem/dlp-atc"
+ICD10_SYS = "http://hl7.org/fhir/sid/icd-10"
 LOINC_SYS = "http://loinc.org"
 UCUM_SYS = "http://unitsofmeasure.org"
 OBSERVATION_CATEGORY_SYS = "http://terminology.hl7.org/CodeSystem/observation-category"
@@ -144,6 +146,8 @@ class Mapper:
         if redcap_dg.strip():
             self._add(self._redcap_condition(redcap_dg))
 
+        for resource in self._resources:
+            self._add_narrative(resource)
         return list(self._resources)
 
     # ------------------------------------------------------------------
@@ -161,6 +165,59 @@ class Mapper:
             return
         self._resource_keys.add(key)
         self._resources.append(resource)
+
+    _NARRATIVE_PREFIXES = {
+        "Condition": "Diagnóza",
+        "Procedure": "Procedura",
+        "Observation": "Pozorování",
+        "AllergyIntolerance": "Alergie",
+        "ServiceRequest": "Žádanka",
+        "DiagnosticReport": "Nález",
+    }
+
+    def _add_narrative(self, resource: dict) -> None:
+        if "text" in resource:
+            return
+        summary = self._narrative_summary(resource)
+        resource["text"] = {
+            "status": "generated",
+            "div": (
+                '<div xmlns="http://www.w3.org/1999/xhtml" '
+                'xml:lang="cs" lang="cs"><p>'
+                f"{html.escape(summary)}</p></div>"
+            ),
+        }
+
+    def _narrative_summary(self, resource: dict) -> str:
+        resource_type = resource["resourceType"]
+        pseudonym = self.patient.pseudonym if self.patient else resource.get("id", "")
+        if resource_type == "Patient":
+            return f"Pacient {pseudonym}"
+        if resource_type == "Encounter":
+            period = resource.get("period") or {}
+            if period.get("start") and period.get("end"):
+                return (
+                    f"Hospitalizace {pseudonym}: "
+                    f"{period['start']} – {period['end']}"
+                )
+            return f"Hospitalizace {pseudonym}"
+        if resource_type == "DocumentReference":
+            text = (resource.get("type") or {}).get("text")
+            if text:
+                return f"Dokument: {text}"
+        if resource_type == "MedicationRequest":
+            text = (resource.get("medicationCodeableConcept") or {}).get("text")
+            if text:
+                return f"Lék: {text}"
+        code = resource.get("code")
+        if isinstance(code, dict):
+            text = code.get("text")
+            if not text and code.get("coding"):
+                text = code["coding"][0].get("code")
+            prefix = self._NARRATIVE_PREFIXES.get(resource_type)
+            if text and prefix:
+                return f"{prefix}: {text}"
+        return f"{resource_type}/{resource.get('id', '')}"
 
     def _warn(
         self,
@@ -600,10 +657,14 @@ class Mapper:
         code = _normalize_mkn10(raw)
         text = display if display is not None and display.strip() else raw
         if code:
-            return {
-                "coding": [{"system": MKN10_SYS, "code": code}],
-                "text": text,
-            }
+            codings = [{"system": MKN10_SYS, "code": code}]
+            icd10 = self.spec.icd10_for(code)
+            if icd10:
+                coding = {"system": ICD10_SYS, "code": str(icd10.get("code", ""))}
+                if icd10.get("display"):
+                    coding["display"] = str(icd10["display"])
+                codings.append(coding)
+            return {"coding": codings, "text": text}
         return {"text": text}
 
     def _reason_codes(self, doc: RawDocument, keys: Iterable[str]) -> list[dict]:

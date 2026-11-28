@@ -63,7 +63,11 @@
       "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Pacient SYN-0001</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -188,7 +192,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Hospitalizace SYN-0001: 2020-01-03T08:00:00+01:00 – 2020-01-17T12:00:00+01:00</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -358,7 +366,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: AMB.Karta</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -562,7 +574,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: AMB.Zaznam</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -580,6 +596,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "ZN - hlava slinivky břišní [caput pancreatis]"
@@ -631,7 +652,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: ZN - hlava slinivky břišní [caput pancreatis]</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -801,7 +826,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: AMB.Karta</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -1264,7 +1293,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: INP.HospZprava</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -1282,6 +1315,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -1333,7 +1371,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -1351,6 +1393,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -1402,7 +1449,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -1420,6 +1471,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -1471,7 +1527,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -1489,6 +1549,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -1540,7 +1605,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -1744,7 +1813,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: AMB.Zaznam</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -1762,6 +1835,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "ZN - hlava slinivky břišní [caput pancreatis]"
@@ -1813,7 +1891,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: ZN - hlava slinivky břišní [caput pancreatis]</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -1965,7 +2047,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: PAC.Anamneza</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -2117,7 +2203,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: PAC.Anamneza</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -2477,7 +2567,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: INP.PrijmaciZprava</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -2565,7 +2659,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Pozorování: Vyska</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -2653,7 +2751,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Pozorování: Vaha</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -2741,7 +2843,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Pozorování: Teplota</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -2829,7 +2935,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Pozorování: Tep</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -2958,6 +3068,10 @@
      "profile": [
       "http://hl7.org/fhir/StructureDefinition/vitalsigns"
      ]
+    },
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Pozorování: Krevní tlak</p></div>"
     }
    },
    "request": {
@@ -3046,7 +3160,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Pozorování: Dechu</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -3064,6 +3182,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -3115,7 +3238,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -3319,7 +3446,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: AMB.Zaznam</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -3337,6 +3468,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "ZN - hlava slinivky břišní [caput pancreatis]"
@@ -3388,7 +3524,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: ZN - hlava slinivky břišní [caput pancreatis]</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -3514,7 +3654,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>ServiceRequest/sr-202ec17f-59d9-58fd-a778-b75506a98760</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -3699,7 +3843,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Procedura: Vygenerováno</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -4126,7 +4274,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Nález: RIS.Nalez</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -4304,7 +4456,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: INP.Epikriza</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -4322,6 +4478,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -4373,7 +4534,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -4785,7 +4950,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: OPE.Protokol</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -4823,6 +4992,11 @@
        {
         "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
         "code": "C250"
+       },
+       {
+        "system": "http://hl7.org/fhir/sid/icd-10",
+        "code": "C25.0",
+        "display": "Malignant neoplasm of head of pancreas"
        }
       ],
       "text": "C250"
@@ -4998,7 +5172,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Procedura: Pancreatoduodenectomia - pylorus preserving</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -5016,6 +5194,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -5067,7 +5250,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -5245,7 +5432,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: INP.Epikriza</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -5263,6 +5454,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -5314,7 +5510,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -5492,7 +5692,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: INP.Epikriza</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -5510,6 +5714,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -5561,7 +5770,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -5739,7 +5952,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: INP.Epikriza</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -5757,6 +5974,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -5808,7 +6030,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -5986,7 +6212,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: INP.Epikriza</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -6004,6 +6234,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -6055,7 +6290,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -6233,7 +6472,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: INP.Epikriza</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -6251,6 +6494,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -6302,7 +6550,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -6480,7 +6732,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: INP.Epikriza</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -6498,6 +6754,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -6549,7 +6810,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -6727,7 +6992,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: INP.Epikriza</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -6745,6 +7014,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -6796,7 +7070,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -6922,7 +7200,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>ServiceRequest/sr-bfa573f9-8882-5483-9c13-c4ca2c4487cd</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -7107,7 +7389,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Procedura: Vygenerováno</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -7534,7 +7820,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Nález: RIS.Nalez</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -7712,7 +8002,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: INP.Epikriza</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -7730,6 +8024,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -7781,7 +8080,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -7985,7 +8288,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: AMB.Zaznam</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -8003,6 +8310,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "ZN - hlava slinivky břišní [caput pancreatis]"
@@ -8054,7 +8366,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: ZN - hlava slinivky břišní [caput pancreatis]</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -8232,7 +8548,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: INP.Epikriza</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -8250,6 +8570,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -8301,7 +8626,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -8479,7 +8808,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: INP.Epikriza</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -8497,6 +8830,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -8548,7 +8886,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -8724,7 +9066,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: RCP.Hlavicka</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -8742,6 +9088,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -8793,7 +9144,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -8845,6 +9200,11 @@
        {
         "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
         "code": "C250"
+       },
+       {
+        "system": "http://hl7.org/fhir/sid/icd-10",
+        "code": "C25.0",
+        "display": "Malignant neoplasm of head of pancreas"
        }
       ],
       "text": "C250"
@@ -9110,7 +9470,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Lék: CONTROLOC 40MG</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -9128,6 +9492,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -9179,7 +9548,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -9231,6 +9604,11 @@
        {
         "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
         "code": "C250"
+       },
+       {
+        "system": "http://hl7.org/fhir/sid/icd-10",
+        "code": "C25.0",
+        "display": "Malignant neoplasm of head of pancreas"
        }
       ],
       "text": "C250"
@@ -9496,7 +9874,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Lék: CLEXANE</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -9514,6 +9896,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -9565,7 +9952,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -9617,6 +10008,11 @@
        {
         "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
         "code": "C250"
+       },
+       {
+        "system": "http://hl7.org/fhir/sid/icd-10",
+        "code": "C25.0",
+        "display": "Malignant neoplasm of head of pancreas"
        }
       ],
       "text": "C250"
@@ -9882,7 +10278,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Lék: NOVALGIN</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -9900,6 +10300,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -9951,7 +10356,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -10155,7 +10564,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: INP.ZaverecnaZprava</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -10173,6 +10586,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -10224,7 +10642,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -10428,7 +10850,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Dokument: AMB.Zaznam</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -10446,6 +10872,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "ZN - hlava slinivky břišní [caput pancreatis]"
@@ -10497,7 +10928,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: ZN - hlava slinivky břišní [caput pancreatis]</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -10515,6 +10950,11 @@
       {
        "system": "https://uzis.cz/terminology/CodeSystem/mkn-10",
        "code": "C250"
+      },
+      {
+       "system": "http://hl7.org/fhir/sid/icd-10",
+       "code": "C25.0",
+       "display": "Malignant neoplasm of head of pancreas"
       }
      ],
      "text": "C250"
@@ -10558,7 +10998,11 @@
        }
       ]
      }
-    ]
+    ],
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>Diagnóza: C250</p></div>"
+    }
    },
    "request": {
     "method": "PUT",
@@ -10578,6 +11022,10 @@
     "status": "active",
     "caseSensitive": true,
     "content": "fragment",
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"cs\" lang=\"cs\"><p>CodeSystem typ-dokumentu</p></div>"
+    },
     "concept": [
      {
       "code": "AMB.Karta"

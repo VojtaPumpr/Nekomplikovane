@@ -27,6 +27,7 @@ describe("ComplicationsTable", () => {
     });
     render(<ComplicationsTable data={data} {...handlers(true)} onQuoteClick={() => {}} />);
     const table = screen.getByTestId("complications-table");
+    expect(within(table).queryByText(/přesná citace/)).toBeNull();
     const rows = within(table).getAllByTestId("complication-row");
     expect(rows.map((r) => r.dataset.tone)).toEqual(["certain", "suspected"]);
     expect(within(rows[0]).getByText("Od noci nauzea, 2x zvracela")).toBeInTheDocument(); // no quotation marks in the table
