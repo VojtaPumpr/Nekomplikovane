@@ -69,6 +69,46 @@ přesto chceš, spusť `STORAGE_BACKEND=iris make seed` (nebo `make seed` před 
 
 Úklid: `make down` (aplikace) a `make docker-down` (IRIS, data zůstávají ve volume).
 
+### Čistý restart IRIS s daty přímo z parseru
+
+Celé jedním příkazem: `make renew_all` – čistá IRIS → build z `dataset/synthetic` → load → jeden testovací lékař → aplikace. Ekvivalent ručně:
+
+```bash
+make reset-iris                 # smaže volume a spustí čistý IRIS + FHIR server (ptá se na potvrzení; YES=1 bez dotazu)
+make build DATASET=dataset/synthetic
+make load                       # 500 případů / 39 096 entry, ~40 s
+make seed-doctor                # jediné konto: lekar / demo (bez demo pacientů)
+make up-iris
+```
+
+`make seed-doctor` založí jen testovacího lékaře `lekar`; pacienti a dokumenty se čtou z IRIS FHIR.
+`make seed-users` naopak založí všech pět demo účtů (`lekar`, `lekar2`, `sestra`, `pacient`, `admin`).
+Účty jsou uložené v IRIS (`app.Store`, namespace `FHIRSERVER`), takže restart kontejneru je nesmaže –
+zmizí až s volume při `make reset-iris`.
+
+## Desktopová aplikace (Electron)
+
+Frontend lze spustit i jako desktopovou appku. Electron zabalí **jen zbuilděný
+frontend** (bez Python backendu), servíruje ho lokálně a `/api` proxuje na běžící
+backend – default `http://localhost:8000` (Docker `make up` nebo `make dev-backend`).
+Balení je celé v `packaging/desktop/` – detaily v
+[`packaging/desktop/README.md`](packaging/desktop/README.md).
+
+```bash
+make desktop-install   # npm deps frontendu + Electronu
+make up                # backend (nebo make dev-backend)
+make desktop-dev       # zbuildí frontend a spustí Electron
+make desktop-build     # AppImage/deb/NSIS/DMG podle platformy → packaging/desktop/dist/
+```
+
+Jiný backend se předá přes `make desktop-dev DESKTOP_API_URL=http://host:8000`
+(u nainstalované appky proměnnou prostředí). Push tagu `v*` navíc zbuildí
+instalátory pro Linux/Windows/macOS a přiloží je k GitHub Release
+(`.github/workflows/release-desktop.yml`; výchozí API URL je zatím
+`http://localhost:8000` s TODO na produkční adresu). Alternativy jsou PWA instalace
+z prohlížeče (bez offline startu) nebo Tauri (menší binárka, ale vyžaduje Rust);
+srovnání je v README balení.
+
 ## Klíč k LLM bráně
 
 Do `.env` (nikdy do repozitáře):

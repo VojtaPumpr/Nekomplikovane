@@ -1,0 +1,100 @@
+name: release-desktop
+
+# Při pushnutí tagu (např. v0.1.0) zbuildí Electron aplikaci pro Linux/Windows/macOS
+# a přiloží instalátory k GitHub Release.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+env:
+  # TODO(release): změň na produkční adresu backendu, až nebude běžet jen lokálně.
+  # Hodnota se zapéká do buildu jako packaging/desktop/package.json → desktopApiUrl
+  # (krok "Bake API URL"). Uživatel ji pak může přebít DESKTOP_API_URL nebo --api-url.
+  DESKTOP_API_URL: "http://localhost:8000"
+
+jobs:
+  build:
+    name: build (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: linux
+            artifact: desktop-linux
+            files: |
+              packaging/desktop/dist/*.AppImage
+              packaging/desktop/dist/*.deb
+          - os: windows-latest
+            target: win
+            artifact: desktop-win
+            files: packaging/desktop/dist/*.exe
+          - os: macos-latest
+            target: mac
+            artifact: desktop-mac
+            files: packaging/desktop/dist/*.dmg
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            packaging/desktop/package-lock.json
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          cd frontend && npm ci
+          cd ../packaging/desktop && npm ci
+
+      # TODO(release): tady se nastavuje výchozí API URL zabudovaná do aplikace.
+      - name: Bake API URL
+        shell: bash
+        run: |
+          cd packaging/desktop
+          npm pkg set desktopApiUrl="$DESKTOP_API_URL"
+          node -e "console.log('desktopApiUrl =', require('./package.json').desktopApiUrl)"
+
+      - name: Build frontend
+        shell: bash
+        run: |
+          cd frontend
+          npx --no-install vite build
+          node -e "const fs=require('node:fs');const p=require('node:path');const out=p.resolve('../packaging/desktop/build/web');fs.rmSync(out,{recursive:true,force:true});fs.cpSync('dist',out,{recursive:true});"
+
+      - name: Build Electron package
+        shell: bash
+        run: cd packaging/desktop && npm run dist:${{ matrix.target }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+
+  release:
+    name: publish release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Upload assets to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*
+          fail_on_unmatched_files: true
+          generate_release_notes: true

@@ -1,0 +1,45 @@
+appId: cz.meziradky.komplikace
+productName: Komplikace mezi řádky
+copyright: "#HACKJAKBRNO 2026"
+artifactName: ${name}-${version}-${os}-${arch}.${ext}
+
+directories:
+  output: dist
+  buildResources: resources
+
+files:
+  - main.cjs
+  - preload.cjs
+  - package.json
+
+# Obsah, který Electron servíruje: zkompilovaný frontend (Vite).
+extraResources:
+  - from: build/web
+    to: web
+
+asar: true
+
+linux:
+  target:
+    - AppImage
+    - deb
+  category: Office
+  icon: resources/icon.png
+  synopsis: Hledání pooperačních komplikací v hospitalizační dokumentaci
+  maintainer: "#HACKJAKBRNO 2026"
+
+win:
+  target:
+    - nsis
+  icon: resources/icon.png
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+
+mac:
+  target:
+    - dmg
+  icon: resources/icon.png
+  category: public.app-category.medical

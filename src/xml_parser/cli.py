@@ -41,6 +41,31 @@ def _load_spec(args: argparse.Namespace) -> SpecManager:
     )
 
 
+def _filter_cases(patients, cases_file: str | None):
+    """Keep only pseudonyms listed in ``cases_file`` (one per line)."""
+    if not cases_file:
+        return patients
+    path = Path(cases_file)
+    if not path.exists():
+        raise FileNotFoundError(f"Soubor s případy neexistuje: {cases_file}")
+    wanted = {line.strip() for line in path.read_text(encoding="utf-8").splitlines() if line.strip()}
+    selected = [patient for patient in patients if patient.pseudonym in wanted]
+    missing = wanted - {patient.pseudonym for patient in selected}
+    if missing:
+        print(
+            f"  cases-file: {len(missing)} případů není v datasetu: {', '.join(sorted(missing)[:10])}",
+            file=sys.stderr,
+        )
+    return selected
+
+
+def _load_patients(args: argparse.Namespace, spec: SpecManager, issues: list[Issue]):
+    patients = parse_dataset(_resolve_dataset(args.dataset), args.limit, issues)
+    patients = _filter_cases(patients, getattr(args, "cases_file", None))
+    issues.extend(spec.register_patients(patients))
+    return patients
+
+
 def _resolved_config(args: argparse.Namespace, spec: SpecManager) -> tuple:
     anchor = parse_anchor(args.anchor or spec.anchor)
     tz = get_timezone(args.tz or spec.timezone)
@@ -50,11 +75,9 @@ def _resolved_config(args: argparse.Namespace, spec: SpecManager) -> tuple:
 
 
 def cmd_parse(args: argparse.Namespace) -> int:
-    dataset = _resolve_dataset(args.dataset)
     spec = _load_spec(args)
     issues: list[Issue] = []
-    patients = parse_dataset(dataset, args.limit, issues)
-    issues.extend(spec.register_patients(patients))
+    patients = _load_patients(args, spec, issues)
     path = write_canonical(patients, Path(args.out))
     if not args.no_spec_update:
         spec.save()
@@ -68,13 +91,11 @@ def cmd_parse(args: argparse.Namespace) -> int:
 
 
 def cmd_build(args: argparse.Namespace) -> int:
-    dataset = _resolve_dataset(args.dataset)
     spec = _load_spec(args)
     anchor, tz, base_url, version = _resolved_config(args, spec)
 
     issues: list[Issue] = []
-    patients = parse_dataset(dataset, args.limit, issues)
-    issues.extend(spec.register_patients(patients))
+    patients = _load_patients(args, spec, issues)
     print(
         f"Načteno {len(patients)} pacientů, "
         f"{sum(len(p.operation.documents) for p in patients)} dokumentů"
@@ -166,11 +187,9 @@ def cmd_load(args: argparse.Namespace) -> int:
 
 
 def cmd_stats(args: argparse.Namespace) -> int:
-    dataset = _resolve_dataset(args.dataset)
     spec = _load_spec(args)
     issues: list[Issue] = []
-    patients = parse_dataset(dataset, args.limit, issues)
-    issues.extend(spec.register_patients(patients))
+    patients = _load_patients(args, spec, issues)
     docs = [doc for patient in patients for doc in patient.operation.documents]
     print(f"Soubory: {len(patients)}")
     print(f"Dokumenty: {len(docs)}")
@@ -185,11 +204,9 @@ def cmd_stats(args: argparse.Namespace) -> int:
 
 
 def cmd_spec(args: argparse.Namespace) -> int:
-    dataset = _resolve_dataset(args.dataset)
     spec = _load_spec(args)
     issues: list[Issue] = []
-    patients = parse_dataset(dataset, args.limit, issues)
-    issues.extend(spec.register_patients(patients))
+    patients = _load_patients(args, spec, issues)
     if not args.no_spec_update:
         spec.save()
     summary = spec.spec_summary()
@@ -227,6 +244,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
         type=int,
         default=argparse.SUPPRESS,
         help="Omezit počet XML souborů (pro vývoj)",
+    )
+    common.add_argument(
+        "--cases-file",
+        default=argparse.SUPPRESS,
+        help="Soubor s pseudonymy (jeden na řádek); zpracují se jen tyto případy",
     )
     common.add_argument(
         "--spec-dir",

@@ -1,0 +1,66 @@
+"""Spustí analýzu pro všechny hospitalizace nahrané v IRIS FHIR.
+
+Používá se po ``make build-test && make load``: data obsahují jen test split, takže
+vzniknou analýzy s citacemi přesně pro testovací případy. Bez LLM klíče se použijí
+syntetické fixtures z ``backend/tests/fixtures/llm_test`` (``LLM_MODE=fake``).
+
+    LLM_MODE=fake STORAGE_BACKEND=iris python scripts/seed_test_analyses.py
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(REPO / "backend"), str(REPO / "src")]
+
+from app.settings import _load_dotenv  # noqa: E402
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--timeout", type=float, default=1800, help="Max. čekání na analýzy (s)")
+    ap.add_argument("--skip-existing", action="store_true", help="Přeskočit hospitalizace, které už mají výsledek")
+    args = ap.parse_args()
+
+    _load_dotenv()
+    os.environ.setdefault("LLM_MODE", "fake")
+
+    from app.container import Container
+
+    container = Container()
+    backend = container.settings.storage_backend
+    if backend != "iris":
+        print(f"Pozor: STORAGE_BACKEND={backend!r}, očekávám 'iris'.", file=sys.stderr)
+
+    encounters: list[str] = []
+    patients = container.clinical.patients()
+    for patient in patients:
+        for encounter in container.clinical.encounters(patient["id"]):
+            encounters.append(encounter["id"])
+
+    if args.skip_existing:
+        done = {job["encounter_id"] for job in container.app.list_jobs() if job.get("status") == "done"}
+        encounters = [eid for eid in encounters if eid not in done]
+
+    print(f"Pacientů: {len(patients)}, hospitalizací k analýze: {len(encounters)}")
+    if not encounters:
+        return 0
+
+    jobs = [container.jobs.submit_analysis(eid)["id"] for eid in encounters]
+    container.jobs.wait(timeout=args.timeout)
+
+    finished = {job["id"]: job for job in container.app.list_jobs()}
+    selected = [finished[jid] for jid in jobs if jid in finished]
+    failed = [job for job in selected if job.get("status") != "done"]
+    print(f"Analýz: {len(selected)}, hotovo: {len(selected) - len(failed)}, selhalo: {len(failed)}")
+    for job in failed[:15]:
+        print(f"  {job['encounter_id']}: {job.get('error')}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

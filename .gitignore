@@ -12,6 +12,9 @@ http/http-client.private.env.json
 # IRIS JDBC driver (stahuje se z kontejneru: make jdbc-driver)
 docker/iris-fhir/drivers/
 
+# Syntetické fixtures pro test split (generuje: make fixtures-test)
+backend/tests/fixtures/llm_test/
+
 .idea
 .claude
 # Python
@@ -34,3 +37,8 @@ frontend/dist/
 frontend/test-results/
 frontend/playwright-report/
 frontend/tsconfig.tsbuildinfo
+
+# Desktop packaging (Electron)
+packaging/desktop/node_modules/
+packaging/desktop/build/
+packaging/desktop/dist/

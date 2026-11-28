@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Komplikace mezi řádky">
+  <rect x="8" y="8" width="496" height="496" rx="112" fill="#13235b"/>
+  <rect x="130" y="86" width="252" height="340" rx="30" fill="#ffffff"/>
+  <g stroke-linecap="round" stroke-width="16">
+    <line x1="180" y1="168" x2="332" y2="168" stroke="#8a96b8"/>
+    <line x1="180" y1="214" x2="332" y2="214" stroke="#8a96b8"/>
+    <line x1="180" y1="260" x2="332" y2="260" stroke="#d64545"/>
+    <line x1="180" y1="306" x2="332" y2="306" stroke="#8a96b8"/>
+    <line x1="180" y1="352" x2="332" y2="352" stroke="#33406b"/>
+  </g>
+</svg>

@@ -1,0 +1,22 @@
+{
+  "name": "komplikace-mezi-radky-desktop",
+  "productName": "Komplikace mezi řádky",
+  "version": "0.1.0",
+  "description": "Desktopový obal (Electron) pro frontend aplikace Komplikace mezi řádky",
+  "desktopApiUrl": "http://localhost:8000",
+  "private": true,
+  "main": "main.cjs",
+  "author": "#HACKJAKBRNO 2026",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:linux": "electron-builder --linux AppImage deb",
+    "dist:win": "electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac dmg"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  }
+}

@@ -76,9 +76,11 @@ def demo_bundle(case_id: str, pid: str, shift_days: int = 0) -> dict:
     return bundle
 
 
-def seed_users(container) -> None:
+def seed_users(container, only: set[str] | None = None) -> None:
     """Demo accounts only (used when real patients come from IRIS FHIR)."""
     for uid, login, name, role, patient, env in USERS:
+        if only and login not in only:
+            continue
         container.app.add_user({"id": uid, "login": login, "display_name": name, "role": role, "patient_id": patient,
                                 "password_hash": hash_password(os.environ.get(env, "demo"))})
 
@@ -124,6 +126,8 @@ def main() -> None:
     ap.add_argument("--real-llm", action="store_true", help="analyses with the real LLM (needs LLM_API_KEY)")
     ap.add_argument("--keep", action="store_true", help="do not delete existing data/store")
     ap.add_argument("--users-only", action="store_true", help="only demo accounts, no patients/analyses (IRIS FHIR holds the real ones)")
+    ap.add_argument("--only-user", action="append", metavar="LOGIN",
+                    help="with --users-only: seed only this login (repeatable), e.g. --only-user lekar")
     args = ap.parse_args()
     from app.settings import _load_dotenv
 
@@ -138,8 +142,10 @@ def main() -> None:
 
     c = Container()
     if args.users_only:
-        seed_users(c)
-        print(f"Seed hotov: {len(USERS)} uživatelů (pacienti se berou z FHIR/IRIS).")
+        only = set(args.only_user or [])
+        seed_users(c, only)
+        count = sum(1 for u in USERS if not only or u[1] in only)
+        print(f"Seed hotov: {count} uživatelů (pacienti se berou z FHIR/IRIS).")
         return
     before = {j["id"] for j in c.app.list_jobs()}
     seed(c)

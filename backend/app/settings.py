@@ -44,7 +44,11 @@ class Settings:
         fixture_dirs = (
             [Path(p) for p in fixtures.split(os.pathsep) if p]
             if fixtures
-            else [BACKEND_DIR / "tests" / "fixtures" / "llm", BACKEND_DIR / "tests" / "fixtures" / "llm_demo"]
+            else [
+                BACKEND_DIR / "tests" / "fixtures" / "llm_test",
+                BACKEND_DIR / "tests" / "fixtures" / "llm",
+                BACKEND_DIR / "tests" / "fixtures" / "llm_demo",
+            ]
         )
         return cls(
             jwt_secret=os.environ.get("JWT_SECRET") or cls.jwt_secret,
