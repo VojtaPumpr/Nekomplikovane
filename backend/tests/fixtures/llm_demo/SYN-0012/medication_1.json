@@ -4,13 +4,13 @@
   "response": {
     "medications": [
       {
-        "name": "Controloc",
+        "name": "Amlodipin",
         "dose": "",
         "phase": "preoperative",
         "category": "other",
         "atc_guess": null,
-        "segment_id": "D03:L8",
-        "quote": "FA: Controloc 20 mg 1-0-0"
+        "segment_id": "D03:L10",
+        "quote": "FA: Amlodipin 5 mg 1-0-0, Rosuvastatin 10 mg 0-0-1, ASA 100 mg 1-0-0, Controloc 20 mg 1-0-0"
       },
       {
         "name": "cefazolin",
@@ -27,11 +27,18 @@
         "phase": "discharge",
         "category": "anticoagulant",
         "atc_guess": null,
-        "segment_id": "D23:L23",
+        "segment_id": "D18:L25",
         "quote": "LMWH profylaxe do 28 dnů od operace"
       }
     ],
-    "allergies": [],
+    "allergies": [
+      {
+        "substance": "Algifen",
+        "reaction": "",
+        "segment_id": "D06:L5",
+        "quote": "Alergie: Algifen"
+      }
+    ],
     "adverse_effects": []
   }
 }

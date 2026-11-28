@@ -14,7 +14,7 @@ RENEW_DATASET ?= dataset/synthetic
         splits labels-stats index-train eval baseline ablation iris-check clean docker-up docker-down reset-iris renew_all jdbc-driver \
         test-cases fixtures-test build-test seed-test-analyses renew_test \
         split-cases fixtures-split build-split seed-split-analyses renew_split renew_demo \
-        fixtures-split-force build-split-force ensure-iris load-split seed-split-analyses-run
+        fixtures-split-force build-split-force ensure-iris load-split seed-split-analyses-run guard-split
 
 all: build
 
@@ -186,7 +186,16 @@ BUILD_FP := $(STATE_DIR)/$(SPLIT).build
 LOADED_FP := $(STATE_DIR)/$(SPLIT).loaded
 ANALYSES_FP := $(STATE_DIR)/$(SPLIT).analyses
 
-split-cases:
+# Test split se do aplikace nenahrává, dokud neproběhne finální evaluace (test je held-out).
+# Vědomé přebití: make renew_test ALLOW_TEST_SHOWCASE=1
+guard-split:
+	@if [ "$(SPLIT)" = "test" ] && [ "$(ALLOW_TEST_SHOWCASE)" != "1" ]; then \
+		echo "STOP: SPLIT=test nahraje testové případy (s odpověďmi odvozenými z labelů) do aplikace." >&2; \
+		echo "      Test je vyhrazený pro finální evaluaci (make eval). Až po ní: ALLOW_TEST_SHOWCASE=1" >&2; \
+		exit 1; \
+	fi
+
+split-cases: guard-split
 	$(PYTHON) scripts/cases_for_split.py --split $(SPLIT) --out out/$(SPLIT)_cases.txt
 
 fixtures-split: split-cases  ## fixtures pro SPLIT; přegeneruje jen při změně labels/splits/XML
@@ -256,6 +265,7 @@ seed-split-analyses-run:
 		backend python /app/scripts/seed_test_analyses.py --timeout 1800 $(ARGS)
 
 renew_split:  ## inkrementální obnova splitu: změní jen to, co se skutečně změnilo
+	$(MAKE) guard-split SPLIT=$(SPLIT)
 	$(MAKE) ensure-iris SPLIT=$(SPLIT)
 	$(MAKE) fixtures-split SPLIT=$(SPLIT)
 	$(MAKE) build-split SPLIT=$(SPLIT)
@@ -267,7 +277,7 @@ renew_split:  ## inkrementální obnova splitu: změní jen to, co se skutečně
 renew_demo:  ## !!! demo nad train splitem (test zůstává čistý pro evaluaci)
 	$(MAKE) renew_split SPLIT=train
 
-renew_test:  ## !!! test showcase (label-derived fixtures; NENÍ evaluace)
+renew_test:  ## !!! test showcase (label-derived fixtures; NENÍ evaluace; jen s ALLOW_TEST_SHOWCASE=1 po finální evaluaci)
 	$(MAKE) renew_split SPLIT=test
 
 # aliasy pro starší názvy

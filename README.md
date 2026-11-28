@@ -31,11 +31,11 @@ Demo pacienti (všechny osobní údaje jsou **smyšlené**, rodná čísla zač�
 |---|---|---|
 | Jana Nováková | SYN-0001 | komplikace I potvrzená lékařem, alergie PNC, souhlasy |
 | Petr Dvořák | SYN-0004 + SYN-0006 | IIIa (absces, CT drenáž v LA) + předchozí hospitalizace bez komplikací |
-| Marie Svobodová | SYN-0003 | bez komplikací (zelené pole) |
+| Marie Svobodová | SYN-0012 | bez komplikací (zelené pole) |
 | Josef Černý | SYN-0010 | jistá II + **suspektní IIIb** (žlutá, „II, suspektně IIIb“) |
 | Eva Procházková | SYN-0002 | IVa (renální selhání, ORIM, CVVHDF) |
 | Karel Veselý | SYN-0005 | analýza neproběhla („Analýza nedostupná“, „Spustit analýzu“) |
-| Alena Horáková | SYN-0009 | I (paralytický ileus) |
+| Alena Horáková | SYN-0272 | I (paralytický ileus) |
 
 ## Celé demo v Dockeru
 
@@ -75,9 +75,12 @@ Demo stojí na **train** splitu, test zůstává čistý pro evaluaci (viz `docu
 
 ```bash
 make renew_demo                 # čistá IRIS + 349 train případů + lékaři + analýzy s citacemi + aplikace
-make renew_test                 # test showcase (151 případů, label-derived fixtures – NENÍ evaluace)
+make renew_test ALLOW_TEST_SHOWCASE=1  # test showcase (151 případů, label-derived fixtures – NENÍ evaluace)
 make renew_all                  # všech 500 případů, bez rozdělení na splity
 ```
+
+> **Pozor:** výsledky analýz v demu (`renew_demo`, `make seed`) **nejsou výstup modelu** – jsou to syntetické fixtures odvozené z labelů / ručně napsané. Neprezentovat je jako přesnost klasifikace; tu měří jen `make eval`.
+> `make renew_test` (a cokoli se `SPLIT=test`) bez `ALLOW_TEST_SHOWCASE=1` skončí chybou: testové případy se do aplikace nenahrávají, dokud neproběhne finální evaluace – jinak by je tým viděl i s „odpověďmi“ a test by přestal být nezávislý.
 
 `renew_demo` i `renew_test` jsou zkratky nad `make renew_split SPLIT=train|test`:
 

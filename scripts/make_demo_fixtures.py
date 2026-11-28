@@ -51,8 +51,9 @@ DEMO = {
          [("intervention_surgical", "general", 7, "Po relaparotomii a resutuře anastomózy", "relaparotomie, resutura")],
          False, 0, [], [], {1, 2, 3}),
     ],
-    "SYN-0009": [],  # filled below after inspecting the text (paralytic ileus)
-    "SYN-0003": [],
+    # Demo uses TRAIN cases only (test split stays held-out for evaluation).
+    "SYN-0272": [],  # filled below after inspecting the text (paralytic ileus)
+    "SYN-0012": [],
     "SYN-0006": [],
 }
 
@@ -133,10 +134,10 @@ def build(case_id: str, comps) -> None:
 
 
 if __name__ == "__main__":
-    prepared9 = prepare_case(case_from_xml(REPO / "dataset" / "synthetic" / "SYN-0009_documents_content.xml"))
+    prepared9 = prepare_case(case_from_xml(REPO / "dataset" / "synthetic" / "SYN-0272_documents_content.xml"))
     hit = find_line(prepared9, r"Břicho meteoristické, peristaltika neslyšná, plyny neodchází")
     day9 = next(d.doc.day for d in prepared9.documents if any(s.segment_id == hit[0] for s in d.segments))
-    DEMO["SYN-0009"] = [
+    DEMO["SYN-0272"] = [
         ("prolongovaný paralytický ileus", day9,
          [(day9, "Břicho meteoristické, peristaltika neslyšná, plyny neodchází.")],
          [("grade1_drug", "not_applicable", day9, "prokinetika", "prokinetika"),
