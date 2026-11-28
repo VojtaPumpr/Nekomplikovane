@@ -61,8 +61,9 @@ CASES ?= dataset_demo/vyber_analyzy.csv
 ANALYZE_WORKERS ?= 2
 EXPORT_FILE ?= runs/export/analyzy.json
 IRIS_COMPOSE ?= -f docker-compose.yml -f docker-compose.iris.yml
-BACKEND_RUN = docker compose $(IRIS_COMPOSE) run --rm --no-deps --build \
-	-v "$(ROOT)/dataset_demo:/app/dataset_demo:ro" -v "$(ROOT)/runs:/app/runs"
+# Bez bind mountů: soubory vývojáře (umask 077 → práva 600) nemusí být v kontejneru čitelné,
+# proto se výběr předává na stdin a export čte ze stdout (-T = bez TTY, aby šlo přesměrovat).
+BACKEND_RUN = docker compose $(IRIS_COMPOSE) run --rm --no-deps --build -T
 
 select-demo:  ## vybere 100 demo případů pro analýzu (train split, všechny stupně) → dataset_demo/vyber_analyzy.csv
 	$(PYTHON) scripts/select_demo_sample.py
@@ -73,17 +74,19 @@ select-demo:  ## vybere 100 demo případů pro analýzu (train split, všechny 
 analyze-demo:  ## analyzuje vybrané demo případy skutečným LLM (klíč z exportované LLM_API_KEY); LIMIT=5 na zkoušku
 	@[ -n "$$LLM_API_KEY" ] || grep -Eq '^LLM_API_KEY=.+' .env 2>/dev/null || { \
 		echo 'Chybí klíč: export LLM_API_KEY="$$(cat ~/api_keys/cuni_litellm)" (jen v tomto terminálu)'; exit 1; }
-	@mkdir -p runs
 	$(BACKEND_RUN) -e LLM_API_KEY -e ANALYSIS_WORKERS=$(ANALYZE_WORKERS) \
 		backend python /app/scripts/seed_test_analyses.py --real-llm --skip-existing --timeout 172800 \
-		--cases /app/$(CASES) $(if $(LIMIT),--limit $(LIMIT),)
+		--cases - $(if $(LIMIT),--limit $(LIMIT),) < "$(CASES)"
 
 export-analyses:  ## hotové analýzy z IRIS → $(EXPORT_FILE) (bez klíče); jen vybrané: CASES=…
 	@mkdir -p "$(dir $(EXPORT_FILE))"
-	$(BACKEND_RUN) backend python /app/scripts/export_analyses.py --out /app/$(EXPORT_FILE) --cases /app/$(CASES)
+	$(BACKEND_RUN) backend python /app/scripts/export_analyses.py --out - --cases - \
+		< "$(CASES)" > "$(EXPORT_FILE).tmp"
+	@$(PYTHON) -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["count"], "analýz v souboru")' "$(EXPORT_FILE).tmp" \
+		&& mv "$(EXPORT_FILE).tmp" "$(EXPORT_FILE)" && ls -lh "$(EXPORT_FILE)"
 
 import-analyses:  ## naimportuje $(EXPORT_FILE) do IRIS (klíč není potřeba); DRY=1 jen kontrola
-	$(BACKEND_RUN) backend python /app/scripts/import_analyses.py /app/$(EXPORT_FILE) $(if $(DRY),--dry-run,)
+	$(BACKEND_RUN) backend python /app/scripts/import_analyses.py - $(if $(DRY),--dry-run,) < "$(EXPORT_FILE)"
 
 #stats:
 #	$(PYTHON) -m xml_parser stats --dataset $(DATASET)

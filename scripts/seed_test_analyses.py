@@ -114,8 +114,12 @@ def main() -> int:
 
 
 def read_case_ids(path: Path) -> list[str]:
-    """Case IDs in file order: a ``;``/``,`` CSV with a ``case_id`` column, or one ID per line."""
-    lines = path.read_text(encoding="utf-8").splitlines()
+    """Case IDs in file order: a ``;``/``,`` CSV with a ``case_id`` column, or one ID per line.
+
+    ``-`` reads standard input (``make analyze-demo`` pipes the file in, because bind mounts
+    of the developer's files are not readable in the container on every Docker setup)."""
+    text = sys.stdin.read() if str(path) == "-" else path.read_text(encoding="utf-8")
+    lines = text.splitlines()
     if lines and "case_id" in lines[0]:
         delim = ";" if ";" in lines[0] else ","
         ids = [row["case_id"].strip() for row in csv.DictReader(lines, delimiter=delim)]
