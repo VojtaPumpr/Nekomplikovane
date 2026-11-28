@@ -72,7 +72,9 @@ make analyze-demo              # zbytek výběru
 - Odhad z dosavadních logů (`runs/llm_logs/calls.jsonl`): ~5–6 volání na pacienta, ~25 s
   a ~12 tis. vstupních / ~1,7 tis. výstupních tokenů na volání → 100 pacientů ≈ 550 volání,
   řádově 1–3 hodiny podle limitů serveru.
-- Logy volání (celé prompty) jsou v `runs/llm_logs/` – nejsou v gitu a na server se nekopírují.
+- Kontejner nemá připojené žádné složky vývojáře (soubory s právy `600` by v něm nemusely být
+  čitelné): výběr dostane na stdin, export posílá na stdout. Logy volání (celé prompty) proto
+  zůstávají jen v kontejneru a s ním zaniknou – výsledky jsou v IRIS.
 
 ## 2. Export
 

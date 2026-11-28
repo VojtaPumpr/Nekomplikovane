@@ -61,7 +61,7 @@ def export(container, wanted: list[str] | None = None) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", type=Path, default=REPO / "runs" / "export" / "analyzy.json")
+    ap.add_argument("--out", type=Path, default=REPO / "runs" / "export" / "analyzy.json", help="Soubor, nebo - (stdout)")
     ap.add_argument("--cases", type=Path, help="Jen vybrané případy (stejný formát jako seed_test_analyses.py)")
     args = ap.parse_args()
 
@@ -72,10 +72,18 @@ def main() -> int:
     container = Container()
     wanted = set(read_case_ids(args.cases)) if args.cases else None
     data = export(container, wanted)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-    size = args.out.stat().st_size / 1e6
-    print(f"Exportováno analýz: {data['count']} (model: {', '.join(data['models']) or '–'}) -> {args.out} ({size:.1f} MB)")
+    text = json.dumps(data, ensure_ascii=False)
+    if str(args.out) == "-":
+        sys.stdout.write(text)
+        sys.stdout.flush()
+        target = "stdout"
+    else:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(text, encoding="utf-8")
+        target = str(args.out)
+    size = len(text.encode("utf-8")) / 1e6
+    print(f"Exportováno analýz: {data['count']} (model: {', '.join(data['models']) or '–'}) -> {target} ({size:.1f} MB)",
+          file=sys.stderr)
     if wanted is not None and data["count"] < len(wanted):
         print(f"Pozor: z {len(wanted)} vybraných případů má výsledek jen {data['count']}.", file=sys.stderr)
     return 0 if data["count"] else 1

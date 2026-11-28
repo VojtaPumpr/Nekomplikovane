@@ -115,14 +115,15 @@ def import_items(container, data: dict, dry_run: bool = False) -> dict[str, list
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("file", type=Path, help="JSON z export_analyses.py")
+    ap.add_argument("file", type=Path, help="JSON z export_analyses.py, nebo - (stdin)")
     ap.add_argument("--dry-run", action="store_true", help="Jen zkontrolovat, nic neukládat")
     args = ap.parse_args()
 
     _load_dotenv()
     from app.container import Container
 
-    data = json.loads(args.file.read_text(encoding="utf-8"))
+    raw = sys.stdin.read() if str(args.file) == "-" else args.file.read_text(encoding="utf-8")
+    data = json.loads(raw)
     container = Container()
     report = import_items(container, data, dry_run=args.dry_run)
     verb = "Zkontrolováno (dry-run)" if args.dry_run else "Naimportováno"
