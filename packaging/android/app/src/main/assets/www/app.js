@@ -2495,13 +2495,6 @@
     }
   }, true);
 
-  document.addEventListener("change", function (event) {
-    if (event.target && event.target.id === "medMonitored") {
-      state.medMonitored = event.target.checked;
-      updateMedicationBody();
-    }
-  });
-
   document.addEventListener("submit", function (event) {
     if (event.target && event.target.id === "loginForm") {
       event.preventDefault();
