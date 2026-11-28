@@ -31,6 +31,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   staff: "Personál",
   patient: "Pacient",
   admin: "Administrátor",
+  management: "Vedení",
 };
 
 export const GENDER_LABELS: Record<string, string> = { male: "Muž", female: "Žena", other: "Jiné", unknown: "Neuvedeno" };

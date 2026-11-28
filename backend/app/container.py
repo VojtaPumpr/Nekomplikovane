@@ -12,6 +12,7 @@ from .jobs.queue import JobQueue
 from .services.clinical import ClinicalService
 from .services.results import ResultsService
 from .services.review import ReviewService
+from .services.stats import StatsService
 from .settings import Settings
 
 log = logging.getLogger(__name__)
@@ -27,6 +28,7 @@ class Container:
         self.clinical = ClinicalService(self.fhir)
         self.results = ResultsService(self.app, self.clinical, self.settings.undo_window_minutes)
         self.review = ReviewService(self.app, self.fhir, self.results)
+        self.stats = StatsService(self.fhir, self.clinical, self.results)
         self.jobs = JobQueue(self, self.settings.analysis_workers)
 
     def llm_client(self):

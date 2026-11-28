@@ -264,12 +264,28 @@
     state.openSections = {};
   }
 
+  // Management accounts see only aggregated statistics, which the mobile app does not offer
+  // (documentation/statistiky_vedeni.md). Refuse them with an explanation instead of 403s.
+  var MANAGEMENT_MSG = "Účet vedení má přístup jen ke statistikám ve webové a desktopové aplikaci.";
+
+  function refuseManagement(user) {
+    if (!user || user.role !== "management") return false;
+    clearAuth();
+    state.busy = false;
+    state.authError = MANAGEMENT_MSG;
+    state.screen = "login";
+    renderTopbar();
+    render();
+    return true;
+  }
+
   async function bootstrap() {
     renderTopbar();
     render();
     if (!state.token) return;
     try {
       state.user = await api("/me");
+      if (refuseManagement(state.user)) return;
       state.screen = "rooms";
       renderTopbar();
       render();
@@ -298,6 +314,7 @@
       state.token = data.access_token;
       localStorage.setItem(TOKEN_KEY, data.access_token);
       state.user = data.user;
+      if (refuseManagement(data.user)) return;
       state.busy = false;
       state.query = "";
       state.patients = [];

@@ -8,12 +8,14 @@ import type {
   EncounterSummary,
   Grade,
   ImportRecord,
+  IndicatorTable,
   Me,
   MedicationResponse,
   OperationView,
   PatientDetail,
   PatientSummary,
   ReasonCode,
+  StatsQuery,
   TimelineResponse,
   TokenResponse,
 } from "./types";
@@ -122,4 +124,13 @@ export class ApiClient {
   startAnalysis = (eid: string) => this.request<AnalysisJob>("POST", `/encounters/${eid}/analyses`, {});
   job = (id: string) => this.request<AnalysisJob>("GET", `/analyses/${id}`);
   importFiles = (form: FormData) => this.request<{ imports: ImportRecord[] }>("POST", "/imports", undefined, form);
+
+  // management statistics (role management / admin)
+  pancreasStats = (q: StatsQuery = {}) => {
+    const params = Object.entries(q)
+      .filter(([, v]) => v !== undefined && v !== null)
+      .map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`)
+      .join("&");
+    return this.request<IndicatorTable>("GET", `/stats/pancreas-resections${params ? `?${params}` : ""}`);
+  };
 }

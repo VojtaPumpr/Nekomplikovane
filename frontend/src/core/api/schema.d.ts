@@ -396,6 +396,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stats/pancreas-resections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pancreas Resections
+         * @description VUK_CHI_003_21 – 90denní mortalita po resekci pankreatu, porovnání výstupů dle oddělení.
+         */
+        get: operations["pancreas_resections_api_v1_stats_pancreas_resections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -732,7 +752,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "doctor" | "staff" | "patient" | "admin";
+            role: "doctor" | "staff" | "patient" | "admin" | "management";
             /** Patient Id */
             patient_id: string | null;
         };
@@ -1024,6 +1044,121 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** CdcDistribution */
+        CdcDistribution: {
+            /** Label */
+            label: string;
+            /** N */
+            n: number;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Pending Review */
+            pending_review: number;
+            /** Not Analysed */
+            not_analysed: number;
+        };
+        /** IndicatorTable */
+        IndicatorTable: {
+            /** Indicator Code */
+            indicator_code: string;
+            /** Indicator Title */
+            indicator_title: string;
+            /** Source Url */
+            source_url: string;
+            /** Title */
+            title: string;
+            /**
+             * Group By
+             * @enum {string}
+             */
+            group_by: "department" | "operation";
+            period: components["schemas"]["StatsPeriod"];
+            /** Columns */
+            columns: components["schemas"]["StatsColumn"][];
+            reference: components["schemas"]["StatsRow"];
+            /** Rows */
+            rows: components["schemas"]["StatsRow"][];
+            total: components["schemas"]["StatsRow"];
+            /** Notes */
+            notes: string[];
+            /** Legend */
+            legend: components["schemas"]["StatsLegendItem"][];
+            /** Cdc Distribution */
+            cdc_distribution: components["schemas"]["CdcDistribution"][];
+            model: components["schemas"]["StatsModelInfo"];
+        };
+        /** StatsCell */
+        StatsCell: {
+            /**
+             * Text
+             * @description formatted exactly like the KZP portal (Czech decimal comma)
+             */
+            text: string;
+            /** Value */
+            value: number | null;
+            /** Count */
+            count: number | null;
+            /** Signal */
+            signal: ("red" | "orange" | "green") | null;
+            /** Note */
+            note: string | null;
+        };
+        /** StatsColumn */
+        StatsColumn: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Group */
+            group: string;
+        };
+        /** StatsLegendItem */
+        StatsLegendItem: {
+            /** Abbr */
+            abbr: string;
+            /** Text */
+            text: string;
+        };
+        /** StatsModelInfo */
+        StatsModelInfo: {
+            /** Fitted */
+            fitted: boolean;
+            /** Deaths 90 */
+            deaths_90: number;
+            /** Deaths Hospital */
+            deaths_hospital: number;
+            /** Alpha 90 */
+            alpha_90: number;
+            /** Alpha Hospital */
+            alpha_hospital: number;
+        };
+        /** StatsPeriod */
+        StatsPeriod: {
+            /** Year From */
+            year_from: number | null;
+            /** Year To */
+            year_to: number | null;
+            /** Available Years */
+            available_years: number[];
+        };
+        /** StatsRow */
+        StatsRow: {
+            /** Label */
+            label: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "reference" | "group" | "total";
+            /** N */
+            n: number;
+            /** Cells */
+            cells: {
+                [key: string]: components["schemas"]["StatsCell"];
+            };
         };
     };
     responses: never;
@@ -1805,6 +1940,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    pancreas_resections_api_v1_stats_pancreas_resections_get: {
+        parameters: {
+            query?: {
+                /** @description řádky podle oddělení nebo typu výkonu */
+                group_by?: string;
+                year_from?: number | null;
+                year_to?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IndicatorTable"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -33,6 +33,7 @@ USERS = [
     ("u-staff", "sestra", "Bc. Lucie Pokorná (personál)", "staff", None, "DEMO_PASSWORD_STAFF"),
     ("u-pat", "pacient", "Jana Nováková", "patient", "pat-01", "DEMO_PASSWORD_PATIENT"),
     ("u-admin", "admin", "Administrátor", "admin", None, "DEMO_PASSWORD_ADMIN"),
+    ("u-mgmt", "vedeni", "Vedení nemocnice", "management", None, "DEMO_PASSWORD_MANAGEMENT"),
 ]
 
 # id, name, gender, birth date, RČ (fictional, prefix 99), phone, [current case, previous cases...], analyse?

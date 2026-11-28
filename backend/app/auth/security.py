@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 import bcrypt
 import jwt
 
-ROLES = ("doctor", "staff", "patient", "admin")
+ROLES = ("doctor", "staff", "patient", "admin", "management")
 
 
 def hash_password(password: str) -> str:

@@ -3,6 +3,7 @@ import { Outlet, useNavigate, useParams } from "react-router-dom";
 import { ImportDialog } from "@/components/ImportDialog";
 import { Sidebar } from "@/components/Sidebar";
 import { TopBar } from "@/components/TopBar";
+import { canSeePatients, canSeeStats } from "@/core/domain/stats";
 import { useAuth } from "@/hooks/api";
 import { useFavorites, useImportFiles, usePatientSearch, useToggleFavorite } from "@/hooks/queries";
 import { useToast } from "./toast";
@@ -16,7 +17,7 @@ export function AppLayout() {
   const [importOpen, setImportOpen] = useState(false);
   const toast = useToast();
   const isDoctor = user?.role === "doctor";
-  const showSidebar = user?.role !== "patient";
+  const showSidebar = user?.role !== "patient" && canSeePatients(user?.role);
   const search = usePatientSearch(showSidebar ? query : "");
   const favorites = useFavorites(isDoctor);
   const toggle = useToggleFavorite();
@@ -44,7 +45,9 @@ export function AppLayout() {
   return (
     <div className="flex h-full flex-col">
       <TopBar user={user} onLogout={() => { logout(); navigate("/login"); }} showMenuButton={showSidebar} onMenu={() => setDrawer(true)}
-        onImport={user.role === "doctor" || user.role === "admin" ? () => setImportOpen(true) : undefined} />
+        onImport={user.role === "doctor" || user.role === "admin" ? () => setImportOpen(true) : undefined}
+        onStats={canSeeStats(user.role) ? () => navigate("/statistiky") : undefined}
+        onHome={canSeePatients(user.role) && user.role !== "patient" ? () => navigate("/") : undefined} />
       <div className="flex min-h-0 flex-1">
         {showSidebar && <aside className="hidden w-72 shrink-0 md:block">{sidebar}</aside>}
         {showSidebar && drawer && (

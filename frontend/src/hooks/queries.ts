@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { Complication, ComplicationsResponse, Grade, PatientSummary, ReasonCode } from "@/core/api/types";
+import type { Complication, ComplicationsResponse, Grade, PatientSummary, ReasonCode, StatsQuery } from "@/core/api/types";
 import { useApi } from "./api";
 
 export const keys = {
@@ -13,6 +13,7 @@ export const keys = {
   day: (eid: string, day: number) => ["day", eid, day] as const,
   operation: (eid: string) => ["operation", eid] as const,
   medication: (eid: string) => ["medication", eid] as const,
+  pancreasStats: (q: StatsQuery) => ["stats", "pancreas", q.group_by ?? "department", q.year_from ?? null, q.year_to ?? null] as const,
 };
 
 export function usePatientSearch(q: string) {
@@ -182,4 +183,11 @@ export function useImportFiles() {
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["patients"] }),
   });
+}
+
+
+/** Indicator table VUK_CHI_003_21 for management (aggregated, no patient data). */
+export function usePancreasStats(q: StatsQuery, enabled = true) {
+  const api = useApi();
+  return useQuery({ queryKey: keys.pancreasStats(q), queryFn: () => api.pancreasStats(q), enabled, placeholderData: (prev) => prev });
 }

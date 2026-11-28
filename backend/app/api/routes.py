@@ -21,6 +21,7 @@ from . import schemas as s
 router = APIRouter(prefix="/api/v1")
 DOCTOR = ("doctor",)
 READERS = ("doctor", "staff", "admin")
+MANAGEMENT = ("management", "admin")  # aggregated statistics only, no patient detail
 
 
 def _me(u: dict) -> s.Me:
@@ -229,6 +230,7 @@ def _review(c, key: str, user: dict, action: str, **kw) -> s.Complication:
         _, view = c.review.act(key, user, action, **kw)
     except ReviewError as exc:
         raise HTTPException(exc.status, exc.message)
+    c.stats.invalidate()  # management statistics use the reviewed Clavien–Dindo grades
     return view
 
 
@@ -295,3 +297,20 @@ def import_status(import_id: str, user=Depends(require_roles("admin", "doctor"))
     if r is None:
         raise HTTPException(404, "Import nenalezen.")
     return _import(r)
+
+
+# ---------------------------------------------------------------- management statistics
+
+
+@router.get("/stats/pancreas-resections", response_model=s.IndicatorTable, tags=["stats"])
+def pancreas_resections(
+    group_by: str = Query("department", pattern="^(department|operation)$", description="řádky podle oddělení nebo typu výkonu"),
+    year_from: int | None = Query(None, ge=1900, le=2100),
+    year_to: int | None = Query(None, ge=1900, le=2100),
+    user=Depends(require_roles(*MANAGEMENT)),
+    c=Depends(container),
+):
+    """VUK_CHI_003_21 – 90denní mortalita po resekci pankreatu, porovnání výstupů dle oddělení."""
+    if year_from is not None and year_to is not None and year_from > year_to:
+        raise HTTPException(422, "Rok od musí být menší nebo roven roku do.")
+    return c.stats.table(group_by, year_from, year_to)
