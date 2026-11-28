@@ -340,12 +340,15 @@ def test_stats_only_for_management_and_admin(client, management, admin, doctor, 
     assert t["title"] == "Porovnání výstupů dle oddělení"
     assert len(t["columns"]) == 27
     assert t["reference"]["cells"]["std_mortality_90"]["text"] == "6,64 %"
-    # 7 demo patients, pat-02 has two hospitalizations -> only the first one counts
-    assert t["total"]["n"] == 7
+    # one counted hospitalization per patient: pat-02 has two -> only the first one counts.
+    # Other tests in this module may import more cases, so compare with the patient list.
+    patients = client.get(f"{API}/patients", headers=doctor).json()
+    assert len(patients) >= 7
+    assert t["total"]["n"] == len(patients)
     assert [r["label"] for r in t["rows"]] == ["Chirurgická klinika"]
     assert any("opakovaná hospitalizace" in n for n in t["notes"])
     dist = t["cdc_distribution"][-1]
-    assert dist["n"] == 7 and dist["not_analysed"] >= 1  # Karel Veselý has no analysis
+    assert dist["n"] == len(patients) and dist["not_analysed"] >= 1  # Karel Veselý has no analysis
 
 
 def test_stats_filters(client, management):
