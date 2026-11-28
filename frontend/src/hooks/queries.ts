@@ -43,9 +43,9 @@ export function useToggleFavorite() {
     },
     onError: (_e, _v, ctx) => ctx?.prev && qc.setQueryData(keys.favorites, ctx.prev),
     onSettled: () => {
+      // Only the favorites list changes; the star in search results is derived from it
+      // (see Sidebar). Invalidating ["patients"] would re-run the open search and flicker.
       qc.invalidateQueries({ queryKey: keys.favorites });
-      qc.invalidateQueries({ queryKey: ["patients"] });
-      qc.invalidateQueries({ queryKey: ["patient"] });
     },
   });
 }
