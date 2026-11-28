@@ -68,22 +68,35 @@ def fingerprint_build(split: str) -> str:
     return _digest(parts, split)
 
 
+def _fhir_page(url: str, user: str, password: str) -> dict:
+    request = urllib.request.Request(url, headers={"Accept": "application/fhir+json"})
+    request.add_header("Authorization", "Basic " + base64.b64encode(f"{user}:{password}".encode()).decode())
+    with urllib.request.urlopen(request, timeout=10) as response:
+        return json.load(response)
+
+
 def iris_status(split: str) -> tuple[str, int]:
     base = os.environ.get("IRIS_FHIR_URL", "http://localhost:52773/fhir/r4").rstrip("/")
     user = os.environ.get("IRIS_USER", "SuperUser")
     password = os.environ.get("IRIS_PASSWORD", "SYS")
-    request = urllib.request.Request(f"{base}/Patient?_elements=id&_count=1000", headers={"Accept": "application/fhir+json"})
-    request.add_header("Authorization", "Basic " + base64.b64encode(f"{user}:{password}".encode()).decode())
+    url = f"{base}/Patient?_elements=id&_count=1000"
+    loaded: set[str] = set()
     try:
-        with urllib.request.urlopen(request, timeout=10) as response:
-            payload = json.load(response)
+        for _ in range(50):  # IRIS vrací max. 100 položek na stránku
+            payload = _fhir_page(url, user, password)
+            for entry in payload.get("entry", []):
+                resource_id = (entry.get("resource") or {}).get("id")
+                if resource_id:
+                    loaded.add(str(resource_id).upper())
+            next_url = next(
+                (link.get("url") for link in payload.get("link", []) if link.get("relation") == "next"),
+                None,
+            )
+            if not next_url:
+                break
+            url = next_url
     except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError, ValueError):
         return "missing", 3
-    loaded = {
-        str((entry.get("resource") or {}).get("id", "")).upper()
-        for entry in payload.get("entry", [])
-        if (entry.get("resource") or {}).get("id")
-    }
     target = {case.upper() for case in _cases(split)}
     if loaded == target:
         return "ok", 0

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same palette as frontend/src/theme/tokens.ts -->
+    <color name="primary">#13235b</color>
+    <color name="primary_light">#1f3a8a</color>
+    <color name="surface">#ffffff</color>
+    <color name="surface_muted">#f3f5fa</color>
+    <color name="surface_border">#d9dee9</color>
+    <color name="ink">#1b2235</color>
+    <color name="ink_muted">#55607a</color>
+</resources>

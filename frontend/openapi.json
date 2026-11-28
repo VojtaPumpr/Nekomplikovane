@@ -97,6 +97,18 @@
               "title": "Q"
             },
             "description": "jméno, RČ nebo ID"
+          },
+          {
+            "name": "with_room",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "parse room from the newest Epikríza (mobile)",
+              "default": false,
+              "title": "With Room"
+            },
+            "description": "parse room from the newest Epikríza (mobile)"
           }
         ],
         "responses": {
@@ -134,27 +146,51 @@
         ],
         "summary": "Favorites",
         "operationId": "favorites_api_v1_me_favorites_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "with_room",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "parse room from the newest Epikríza (mobile)",
+              "default": false,
+              "title": "With Room"
+            },
+            "description": "parse room from the newest Epikríza (mobile)"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
+                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/PatientSummary"
                   },
-                  "type": "array",
                   "title": "Response Favorites Api V1 Me Favorites Get"
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
+        }
       }
     },
     "/api/v1/me/favorites/{patient_id}": {
@@ -2507,6 +2543,17 @@
             ],
             "title": "Birth Date"
           },
+          "death_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Death Date"
+          },
           "age": {
             "anyOf": [
               {
@@ -2585,6 +2632,41 @@
             ],
             "title": "Current Encounter Id"
           },
+          "room": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room",
+            "description": "ward/room parsed from the newest Epikríza"
+          },
+          "latest_plan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Plan",
+            "description": "plan parsed from the newest Epikríza"
+          },
+          "latest_epikriza_day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Epikriza Day"
+          },
           "overall_grade": {
             "$ref": "#/components/schemas/OverallGrade"
           },
@@ -2601,6 +2683,7 @@
           "id",
           "name",
           "birth_date",
+          "death_date",
           "age",
           "gender",
           "rc",
@@ -2609,6 +2692,9 @@
           "is_favorite",
           "admission_reason",
           "current_encounter_id",
+          "room",
+          "latest_plan",
+          "latest_epikriza_day",
           "overall_grade",
           "allergies"
         ],
@@ -2657,6 +2743,18 @@
             "type": "boolean",
             "title": "Is Favorite",
             "default": false
+          },
+          "room": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room",
+            "description": "ward/room parsed from the newest Epikríza"
           }
         },
         "type": "object",
@@ -2666,7 +2764,8 @@
           "birth_date",
           "rc",
           "case_ids",
-          "is_favorite"
+          "is_favorite",
+          "room"
         ],
         "title": "PatientSummary"
       },

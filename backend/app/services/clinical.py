@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import re
 import threading
 import time
 import unicodedata
 from datetime import date
 
-from cdc_harness.case import PSEUDONYM_SYSTEM, CaseInput, case_from_bundle
+from cdc_harness.case import PSEUDONYM_SYSTEM, CaseDocument, CaseInput, case_from_bundle
 
 RC_SYSTEM = "https://mezi-radky.cz/fhir/sid/rodne-cislo"
 CLINICAL_TYPES = ("DocumentReference", "DiagnosticReport", "MedicationRequest", "Procedure", "Condition")
@@ -72,6 +73,51 @@ def age_on(birth: str | None, today: date | None = None) -> int | None:
     return t.year - b.year - ((t.month, t.day) < (b.month, b.day))
 
 
+def patient_death_date(p: dict) -> str | None:
+    """Death date from FHIR Patient (``deceasedDateTime``), if documented."""
+    value = p.get("deceasedDateTime")
+    return value[:10] if isinstance(value, str) and value else None
+
+
+# Epikríza contains the ward / room and the plan for the next day. The source
+# documents are exactly "Pobyt: <room>. Plán: <text>." (see MOBILE_SPEC.md).
+_ROOM_RE = re.compile(r"Pobyt:\s*([^.;\n]+)", re.IGNORECASE)
+_PLAN_RE = re.compile(r"Pl[aá]n:\s*([^\n]+)", re.IGNORECASE)
+
+
+def latest_epikriza(case: CaseInput) -> CaseDocument | None:
+    """Newest Epikríza (D+max) with text; fallback to any document with "Pobyt:"."""
+    docs = [d for d in case.documents if d.has_text and "epikr" in fold(d.doc_type)]
+    if not docs:
+        docs = [d for d in case.documents if d.has_text and _ROOM_RE.search(d.content)]
+    if not docs:
+        return None
+    return max(
+        docs,
+        key=lambda d: (
+            d.day if d.day is not None else -10**9,
+            d.rel_time.sort_key if d.rel_time else (0, 0),
+            d.order,
+        ),
+    )
+
+
+def parse_room(text: str | None) -> str | None:
+    """Last ``Pobyt:`` value in the document (room / ward name)."""
+    if not text:
+        return None
+    matches = _ROOM_RE.findall(text)
+    return matches[-1].strip().rstrip(".,;") if matches else None
+
+
+def parse_plan(text: str | None) -> str | None:
+    """Last ``Plán:`` value in the document, without the trailing punctuation."""
+    if not text:
+        return None
+    matches = _PLAN_RE.findall(text)
+    return matches[-1].strip().rstrip(".,;") if matches else None
+
+
 def format_icd(code: str | None) -> str | None:
     if not code:
         return None
@@ -92,6 +138,7 @@ class ClinicalService:
         self._patients_at = 0.0
         self._encounters: dict[str, list[dict]] | None = None
         self._encounters_at = 0.0
+        self._visit_cache: dict[str, dict] = {}
 
     def _fresh(self, at: float) -> bool:
         return at > 0 and (time.monotonic() - at) < self.CACHE_TTL_SECONDS
@@ -177,6 +224,27 @@ class ClinicalService:
             return None
         return (enc.get("subject") or {}).get("reference", "").removeprefix("Patient/") or None
 
+    def visit_info(self, pid: str) -> dict:
+        """Ward/room and plan from the newest Epikríza of the current hospitalization."""
+        encs = self.encounters(pid)
+        if not encs:
+            return {"room": None, "latest_plan": None, "latest_epikriza_day": None}
+        eid = encs[0]["id"]
+        with self._lock:
+            cached = self._visit_cache.get(eid)
+        if cached is not None:
+            return dict(cached)
+        case = self.case(eid)
+        doc = latest_epikriza(case) if case else None
+        info = {
+            "room": parse_room(doc.content) if doc else None,
+            "latest_plan": parse_plan(doc.content) if doc else None,
+            "latest_epikriza_day": doc.day if doc else None,
+        }
+        with self._lock:
+            self._visit_cache[eid] = info
+        return dict(info)
+
     def case(self, eid: str) -> CaseInput | None:
         """Assemble the case of one encounter from the FHIR store (cached)."""
         with self._lock:
@@ -205,8 +273,10 @@ class ClinicalService:
         with self._lock:
             if eid is None:
                 self._case_cache.clear()
+                self._visit_cache.clear()
             else:
                 self._case_cache.pop(eid, None)
+                self._visit_cache.pop(eid, None)
             # a new/updated encounter can also change the patient/encounter lists
             self._patients = None
             self._patients_by_id = {}

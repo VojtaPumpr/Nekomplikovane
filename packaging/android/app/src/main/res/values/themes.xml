@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Komplikace.Base" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/primary</item>
+        <item name="android:colorPrimaryDark">@color/primary</item>
+        <item name="android:colorAccent">@color/primary_light</item>
+        <item name="android:windowBackground">@color/surface_muted</item>
+        <item name="android:statusBarColor">@color/primary</item>
+        <item name="android:navigationBarColor">@color/surface_muted</item>
+    </style>
+
+    <style name="Theme.Komplikace" parent="Theme.Komplikace.Base" />
+</resources>

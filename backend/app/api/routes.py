@@ -10,6 +10,7 @@ from ..auth.deps import container, current_user, ensure_patient_access, require_
 from ..auth.security import create_token, verify_password
 from ..services.clinical import (
     age_on,
+    patient_death_date,
     patient_name,
     patient_phone,
     patient_rc,
@@ -43,28 +44,38 @@ def me(user=Depends(current_user)):
 # ---------------------------------------------------------------- patients
 
 
-def _summary(c, p: dict, favs: set[str]) -> s.PatientSummary:
+def _summary(c, p: dict, favs: set[str], with_room: bool = False) -> s.PatientSummary:
     return s.PatientSummary(
         id=p["id"], name=patient_name(p), birth_date=p.get("birthDate"), rc=patient_rc(p),
         case_ids=c.clinical.case_ids(p["id"]), is_favorite=p["id"] in favs,
+        room=c.clinical.visit_info(p["id"])["room"] if with_room else None,
     )
 
 
 @router.get("/patients", response_model=list[s.PatientSummary], tags=["patients"])
-def search_patients(q: str = Query("", description="jméno, RČ nebo ID"), user=Depends(require_roles(*READERS)), c=Depends(container)):
+def search_patients(
+    q: str = Query("", description="jméno, RČ nebo ID"),
+    with_room: bool = Query(False, description="parse room from the newest Epikríza (mobile)"),
+    user=Depends(require_roles(*READERS)),
+    c=Depends(container),
+):
     favs = set(c.app.list_favorites(user["id"])) if user["role"] == "doctor" else set()
     found = c.clinical.search(q) if q.strip() else c.clinical.patients()
-    return [_summary(c, p, favs) for p in found[:50]]
+    return [_summary(c, p, favs, with_room) for p in found[:50]]
 
 
 @router.get("/me/favorites", response_model=list[s.PatientSummary], tags=["patients"])
-def favorites(user=Depends(require_roles(*DOCTOR)), c=Depends(container)):
+def favorites(
+    with_room: bool = Query(False, description="parse room from the newest Epikríza (mobile)"),
+    user=Depends(require_roles(*DOCTOR)),
+    c=Depends(container),
+):
     ids = c.app.list_favorites(user["id"])
     out = []
     for pid in ids:
         p = c.clinical.patient(pid)
         if p:
-            out.append(_summary(c, p, set(ids)))
+            out.append(_summary(c, p, set(ids), with_room))
     return out
 
 
@@ -98,11 +109,14 @@ def patient_detail(patient_id: str, user=Depends(current_user), c=Depends(contai
                 if not any(text.lower() in x.text.lower() or x.text.lower() in text.lower() for x in allergies):
                     allergies.append(s.Allergy(text=text, source="analysis"))
     favs = set(c.app.list_favorites(user["id"])) if user["role"] == "doctor" else set()
+    visit = c.clinical.visit_info(patient_id)
     return s.PatientDetail(
-        id=p["id"], name=patient_name(p), birth_date=p.get("birthDate"), age=age_on(p.get("birthDate")),
+        id=p["id"], name=patient_name(p), birth_date=p.get("birthDate"), death_date=patient_death_date(p),
+        age=age_on(p.get("birthDate")),
         gender=p.get("gender", "unknown"), rc=patient_rc(p), phone=patient_phone(p),
         case_ids=c.clinical.case_ids(patient_id), is_favorite=patient_id in favs,
         admission_reason=c.clinical.admission_reason(case) if case else None, current_encounter_id=current,
+        room=visit["room"], latest_plan=visit["latest_plan"], latest_epikriza_day=visit["latest_epikriza_day"],
         overall_grade=c.results.overall_grade(current, user["role"]) if current else s.OverallGrade(tone="unavailable"),
         allergies=allergies,
     )

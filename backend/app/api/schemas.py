@@ -52,6 +52,7 @@ class PatientSummary(BaseModel):
     rc: str | None = None
     case_ids: list[str] = Field(default_factory=list)
     is_favorite: bool = False
+    room: str | None = Field(None, description="ward/room parsed from the newest Epikríza")
 
 
 class Allergy(BaseModel):
@@ -63,6 +64,7 @@ class PatientDetail(BaseModel):
     id: str
     name: str
     birth_date: str | None = None
+    death_date: str | None = None
     age: int | None = None
     gender: Literal["male", "female", "other", "unknown"] = "unknown"
     rc: str | None = None
@@ -71,6 +73,9 @@ class PatientDetail(BaseModel):
     is_favorite: bool = False
     admission_reason: str | None = None
     current_encounter_id: str | None = None
+    room: str | None = Field(None, description="ward/room parsed from the newest Epikríza")
+    latest_plan: str | None = Field(None, description="plan parsed from the newest Epikríza")
+    latest_epikriza_day: int | None = None
     overall_grade: OverallGrade
     allergies: list[Allergy] = Field(default_factory=list)
 

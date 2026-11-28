@@ -26,6 +26,10 @@ def test_login_and_me(client, doctor):
 def test_search_diacritics_rc_and_id(client, doctor):
     names = lambda q: [p["name"] for p in client.get(f"{API}/patients", params={"q": q}, headers=doctor).json()]  # noqa: E731
     assert names("dvorak") == ["Petr Dvořák"]
+    jana = client.get(f"{API}/patients", params={"q": "jana"}, headers=doctor).json()[0]
+    assert jana["room"] is None  # web does not need (and should not pay for) the room parse
+    jana = client.get(f"{API}/patients", params={"q": "jana", "with_room": "true"}, headers=doctor).json()[0]
+    assert jana["room"] == "standardní oddělení"  # parsed from the newest Epikríza
     assert names("Dvoř") == ["Petr Dvořák"]
     assert names("jana nov") == ["Jana Nováková"]
     assert names("995314") == ["Jana Nováková"]
@@ -62,6 +66,9 @@ def test_patient_header_grades(client, doctor):
     assert d["rc"].startswith("99") and d["gender"] == "female" and d["phone"]
     assert any("PNC" in a["text"] for a in d["allergies"])
     assert "C25.0" in d["admission_reason"]
+    assert d["room"] == "standardní oddělení" and d["latest_epikriza_day"] == 10
+    assert d["latest_plan"] == "nadále sledování, RHB"
+    assert d["death_date"] is None
 
 
 def test_consents_and_encounters(client, doctor):

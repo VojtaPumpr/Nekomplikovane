@@ -43,3 +43,10 @@ frontend/tsconfig.tsbuildinfo
 packaging/desktop/node_modules/
 packaging/desktop/build/
 packaging/desktop/dist/
+
+# Android packaging
+packaging/android/.gradle/
+packaging/android/.android-sdk/
+packaging/android/local.properties
+packaging/android/app/build/
+packaging/android/*.apk

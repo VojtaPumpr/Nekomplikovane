@@ -13,6 +13,7 @@ const patient: PatientSummary = {
   rc: "995101/0001",
   case_ids: ["SYN-0001"],
   is_favorite: false,
+  room: "standardní oddělení",
 };
 
 const json = (body: unknown) =>

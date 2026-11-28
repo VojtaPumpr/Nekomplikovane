@@ -8,7 +8,8 @@ Webová aplikace pro lékaře: z hospitalizační dokumentace (XML → HL7 FHIR 
 | LLM modul `cdc_harness` | `backend/cdc_harness/` | segmentace, extrakce × N běhů, ověření citací, pravidla CDC, agregace a jistota, farmakoterapie, few-shot, evaluace – viz **`documentation/llm_modul.md`** |
 | Backend API | `backend/app/` | FastAPI `/api/v1`, JWT, role (lékař, personál, pacient, admin), review, časová osa, importy, analýzy na pozadí |
 | Úložiště | `backend/storage/` | rozhraní + `memory` (testy, demo, JSON perzistence) a `iris` (FHIR REST + SQL `VECTOR`) |
-| Frontend | `frontend/` | React + TypeScript, responzivní (desktop i mobil), PWA; platformně nezávislé jádro `src/core` pro budoucí mobilní aplikaci |
+| Frontend | `frontend/` | React + TypeScript, responzivní (desktop i mobil), PWA; platformně nezávislé jádro `src/core` |
+| Android aplikace | `packaging/android/` | samostatný mobilní frontend v tenkém WebView shellu, režim vizity (pokoje, pacienti, plán z Epikrízy), APK |
 | Dokumentace | `documentation/` | zadání, `AGENTS.md`, `PROGRESS.md`, `DECISIONS.md`, `llm_modul.md` |
 
 ## Rychlý start (bez Dockeru, bez LLM klíče)
@@ -73,26 +74,44 @@ přesto chceš, spusť `STORAGE_BACKEND=iris make seed` (nebo `make seed` před 
 
 Demo stojí na **train** splitu, test zůstává čistý pro evaluaci (viz `documentation/DECISIONS.md`):
 
+`renew_demo` a `renew_test` jsou **inkrementální** – porovnají fingerprinty vstupů
+(`dataset/`, labely, split, generátor fixtures) a stav IRIS (jaké pacienty obsahuje),
+a přeskočí kroky, které by nic nezměnily:
+
 ```bash
-make renew_demo                 # čistá IRIS + 349 train případů + lékaři + analýzy s citacemi + aplikace
+make renew_demo                 # demo nad train splitem (první běh po resetu ~2 min)
+make renew_demo                 # opakování beze změny ~10 s (jen start aplikace)
 make renew_test ALLOW_TEST_SHOWCASE=1  # test showcase (151 případů, label-derived fixtures – NENÍ evaluace)
-make renew_all                  # všech 500 případů, bez rozdělení na splity
+make renew_all                  # všech 500 případů, vynutí plný reset
 ```
 
 > **Pozor:** výsledky analýz v demu (`renew_demo`, `make seed`) **nejsou výstup modelu** – jsou to syntetické fixtures odvozené z labelů / ručně napsané. Neprezentovat je jako přesnost klasifikace; tu měří jen `make eval`.
 > `make renew_test` (a cokoli se `SPLIT=test`) bez `ALLOW_TEST_SHOWCASE=1` skončí chybou: testové případy se do aplikace nenahrávají, dokud neproběhne finální evaluace – jinak by je tým viděl i s „odpověďmi“ a test by přestal být nezávislý.
 
-`renew_demo` i `renew_test` jsou zkratky nad `make renew_split SPLIT=train|test`:
+Co se kdy spustí:
+
+- **reset IRIS** – jen když FHIR neběží, je prázdný, nebo obsahuje jiný split (přepnutí
+  train ↔ test vyžaduje smazat volume; samotná instalace FHIR serveru je nejdražší krok).
+- **fixtures / build** – jen při změně `labels.csv`, `splits.csv`, XML nebo kódu parseru.
+- **load** – jen při změně buildu; `FORCE=1` se použije automaticky, jen když se data
+  skutečně změnila.
+- **analýzy** – při nezměněných fixtures jen doplní chybějící (`--skip-existing`).
+
+Ruční (vynucená) varianta:
 
 ```bash
 make reset-iris                 # smaže volume a spustí čistý IRIS + FHIR server (YES=1 bez dotazu)
+make reset-patients             # smaže jen pacienty a jejich dokumenty/analýzy; účty zůstanou (DRY_RUN=1 jen spočítá)
 make fixtures-split SPLIT=train # syntetické fixtures s doslovnými citacemi z XML (llm_train/)
 make build-split SPLIT=train    # jen případy ze dataset/splits.csv
-make load                       # nahrát do IRIS
+make load FORCE=1               # nahrát / přepsat data v IRIS
 make seed-doctor                # jediné konto: lekar / demo
 make seed-split-analyses        # analýzy s citacemi (FakeLLMClient, bez LLM klíče)
 make up-iris
 ```
+
+Analýzy při seedování běží v `fast` režimu (1 běh); `make renew_demo SEED_ANALYSIS_MODE=full`
+použije 5 běhů jako produkce.
 
 `make seed-doctor` založí jen testovacího lékaře `lekar`; pacienti a dokumenty se čtou z IRIS FHIR.
 `make seed-users` naopak založí všech pět demo účtů (`lekar`, `lekar2`, `sestra`, `pacient`, `admin`).
@@ -125,6 +144,26 @@ instalátory pro Linux/Windows/macOS a přiloží je k GitHub Release
 `http://localhost:8000` s TODO na produkční adresu). Alternativy jsou PWA instalace
 z prohlížeče (bez offline startu) nebo Tauri (menší binárka, ale vyžaduje Rust);
 srovnání je v README balení.
+
+## Android aplikace (režim vizity)
+
+Samostatná aplikace pro telefon: přihlášení, pacienti seskupení podle posledního
+`Pobyt:` z nejnovější Epikrízy a detail pacienta s výchozím posledním dnem a
+otevřeným `Plán:` (D+max). Je to tenký Java WebView shell + vlastní HTML/CSS/JS
+frontend, takže nepotřebuje Node ani React Native a mluví přímo s backendem.
+
+```bash
+make android-apk       # APK → packaging/android/dist/komplikace-mezi-radky-debug.apk
+make android-waydroid  # nejmenší VANILLA obraz, telefonní okno, instalace a start
+```
+
+Bez `ANDROID_HOME` si první build stáhne Android SDK 35 do
+`packaging/android/.android-sdk/` (jednorázově, cca 300 MB).
+
+Adresa backendu se zapéká přes `ANDROID_API_BASE_URL` a jde změnit v aplikaci (⚙).
+Push tagu `v*` nebo ruční spuštění workflow zbuildí APK
+(`.github/workflows/android-apk.yml`). Detaily:
+[`packaging/android/README.md`](packaging/android/README.md).
 
 ## Klíč k LLM bráně
 ## Klíč k LLM bráně UK a test se skutečným modelem (krok po kroku)

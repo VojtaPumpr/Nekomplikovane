@@ -834,6 +834,8 @@ export interface components {
             name: string;
             /** Birth Date */
             birth_date: string | null;
+            /** Death Date */
+            death_date: string | null;
             /** Age */
             age: number | null;
             /**
@@ -857,6 +859,18 @@ export interface components {
             admission_reason: string | null;
             /** Current Encounter Id */
             current_encounter_id: string | null;
+            /**
+             * Room
+             * @description ward/room parsed from the newest Epikríza
+             */
+            room: string | null;
+            /**
+             * Latest Plan
+             * @description plan parsed from the newest Epikríza
+             */
+            latest_plan: string | null;
+            /** Latest Epikriza Day */
+            latest_epikriza_day: number | null;
             overall_grade: components["schemas"]["OverallGrade"];
             /** Allergies */
             allergies: components["schemas"]["Allergy"][];
@@ -878,6 +892,11 @@ export interface components {
              * @default false
              */
             is_favorite: boolean;
+            /**
+             * Room
+             * @description ward/room parsed from the newest Epikríza
+             */
+            room: string | null;
         };
         /** Quote */
         Quote: {
@@ -1073,6 +1092,8 @@ export interface operations {
             query?: {
                 /** @description jméno, RČ nebo ID */
                 q?: string;
+                /** @description parse room from the newest Epikríza (mobile) */
+                with_room?: boolean;
             };
             header?: never;
             path?: never;
@@ -1102,7 +1123,10 @@ export interface operations {
     };
     favorites_api_v1_me_favorites_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description parse room from the newest Epikríza (mobile) */
+                with_room?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1116,6 +1140,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PatientSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
