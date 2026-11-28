@@ -67,10 +67,14 @@ BACKEND_RUN = docker compose $(IRIS_COMPOSE) run --rm --no-deps --build \
 select-demo:  ## vybere 100 demo případů pro analýzu (train split, všechny stupně) → dataset_demo/vyber_analyzy.csv
 	$(PYTHON) scripts/select_demo_sample.py
 
-analyze-demo:  ## analyzuje vybrané demo případy skutečným LLM (klíč z .env); LIMIT=5 na zkoušku; přerušení → spusť znovu
-	@grep -Eq '^LLM_API_KEY=.+' .env 2>/dev/null || { echo "Chybí LLM_API_KEY v .env (klíč se nikam neposílá, zůstává u tebe)."; exit 1; }
+# Klíč se bere z proměnné prostředí terminálu (export LLM_API_KEY="$$(cat ~/api_keys/cuni_litellm)"),
+# předá se jen tomuto jednorázovému kontejneru (-e bez hodnoty: není v příkazové řádce ani v .env)
+# a po doběhnutí kontejner zanikne. Běžící aplikace (make up-iris) klíč nemá.
+analyze-demo:  ## analyzuje vybrané demo případy skutečným LLM (klíč z exportované LLM_API_KEY); LIMIT=5 na zkoušku
+	@[ -n "$$LLM_API_KEY" ] || grep -Eq '^LLM_API_KEY=.+' .env 2>/dev/null || { \
+		echo 'Chybí klíč: export LLM_API_KEY="$$(cat ~/api_keys/cuni_litellm)" (jen v tomto terminálu)'; exit 1; }
 	@mkdir -p runs
-	$(BACKEND_RUN) -e ANALYSIS_WORKERS=$(ANALYZE_WORKERS) \
+	$(BACKEND_RUN) -e LLM_API_KEY -e ANALYSIS_WORKERS=$(ANALYZE_WORKERS) \
 		backend python /app/scripts/seed_test_analyses.py --real-llm --skip-existing --timeout 172800 \
 		--cases /app/$(CASES) $(if $(LIMIT),--limit $(LIMIT),)
 
