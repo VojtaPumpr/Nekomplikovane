@@ -6,7 +6,7 @@ something to show. Within a grade the cases are chosen greedily so that departme
 operators and operation years stay as even as possible. Deterministic (``--seed``).
 
     python scripts/select_demo_sample.py            # -> dataset_demo/vyber_analyzy.csv
-    python scripts/select_demo_sample.py --size 100 --out dataset_demo/vyber_analyzy.csv
+    python scripts/select_demo_sample.py --size 50 --out dataset_demo/vyber_analyzy.csv
 """
 
 from __future__ import annotations
@@ -85,7 +85,7 @@ def select(size: int, seed: int) -> list[dict]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--size", type=int, default=100)
+    ap.add_argument("--size", type=int, default=50)
     ap.add_argument("--seed", type=int, default=2026)
     ap.add_argument("--out", type=Path, default=REPO / "dataset_demo" / "vyber_analyzy.csv")
     args = ap.parse_args()
