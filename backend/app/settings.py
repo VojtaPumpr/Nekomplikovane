@@ -45,6 +45,9 @@ class Settings:
             [Path(p) for p in fixtures.split(os.pathsep) if p]
             if fixtures
             else [
+                # Split-specific fixtures must win over the legacy demo dirs,
+                # otherwise old llm/llm_demo responses shadow llm_train/llm_test.
+                BACKEND_DIR / "tests" / "fixtures" / "llm_train",
                 BACKEND_DIR / "tests" / "fixtures" / "llm_test",
                 BACKEND_DIR / "tests" / "fixtures" / "llm",
                 BACKEND_DIR / "tests" / "fixtures" / "llm_demo",

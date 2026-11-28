@@ -17,5 +17,8 @@ services:
       IRIS_USER: ${IRIS_USER:-SuperUser}
       IRIS_PASSWORD: ${IRIS_PASSWORD:-SYS}
       IRIS_FHIR_URL: ${IRIS_FHIR_URL_DOCKER:-http://host.docker.internal:52773/fhir/r4}
+    volumes:
+      # Fixtures se generují na hostiteli (make fixtures-split) a nemusí se péct do image.
+      - ./backend/tests/fixtures:/app/backend/tests/fixtures
     extra_hosts:
       - "host.docker.internal:host-gateway"

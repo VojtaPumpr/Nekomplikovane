@@ -12,7 +12,8 @@ http/http-client.private.env.json
 # IRIS JDBC driver (stahuje se z kontejneru: make jdbc-driver)
 docker/iris-fhir/drivers/
 
-# Syntetické fixtures pro test split (generuje: make fixtures-test)
+# Syntetické fixtures pro split (generuje: make fixtures-split SPLIT=train|test)
+backend/tests/fixtures/llm_train/
 backend/tests/fixtures/llm_test/
 
 .idea

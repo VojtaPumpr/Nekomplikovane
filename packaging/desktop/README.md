@@ -83,8 +83,10 @@ může přebít `DESKTOP_API_URL` nebo `--api-url`.
 
 ## NixOS a řešení problémů
 
-- **NixOS**: `npx electron` často narazí na dynamické knihovny; použij systémový Electron:
-  `make desktop-dev DESKTOP_ELECTRON=electron`. Pro `electron-builder` je praktičtější
+- **NixOS**: Makefile automaticky spouští Electron z nixpkgs
+  (`nix shell nixpkgs#electron -c electron`), protože npm binárka často nenajde
+  systémové knihovny. Vyžaduje flakes; jinak lze předat vlastní příkaz:
+  `make desktop-dev DESKTOP_ELECTRON=...`. Pro `electron-builder` je praktičtější
   buildovat v Dockeru/CI nebo v `nix-shell` s FHS prostředím.
 - **Prázdná stránka / 404 na assetech**: zkontroluj, že `build/web/index.html` existuje
   (`make desktop-web`).

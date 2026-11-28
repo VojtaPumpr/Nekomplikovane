@@ -13,9 +13,13 @@ DESKTOP_BUILD := $(DESKTOP_DIR)/build
 DESKTOP_WEB := $(DESKTOP_BUILD)/web
 # Kam má desktopové okno posílat /api (běžící backend).
 DESKTOP_API_URL ?= http://localhost:8000
-# Na NixOS se hodí systémový Electron: make desktop-dev DESKTOP_ELECTRON=electron
-# `--no-install` zabrání npx stahovat jinou verzi, když chybí node_modules.
+# Na NixOS použij Electron z nixpkgs (npm binárka často nenajde systémové knihovny).
+# POZOR: `DESKTOP_ELECTRON=electron` funguje jen tehdy, když je electron v PATH.
+ifeq ($(shell test -e /etc/NIXOS && echo yes),yes)
+DESKTOP_ELECTRON ?= nix shell nixpkgs\#electron -c electron
+else
 DESKTOP_ELECTRON ?= npx --no-install electron
+endif
 
 .PHONY: desktop desktop-install desktop-web desktop-dev desktop-start \
         desktop-build desktop-build-linux desktop-build-win desktop-build-mac desktop-clean

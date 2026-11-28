@@ -11,6 +11,7 @@ Formát: datum – rozhodnutí – důvod.
 - **2026-11-27 – Fáze dokumentu (předoperační/operace/pooperační) se určuje podle dne, ne podle hodiny.** V datech mají dokumenty dne operace často čas před `op_start` (epikríza D+0 05:56 popisuje stav po operaci, která začala v 08:00). – Podle hodiny by se pooperační epikríza D+0 označila jako předoperační.
 - **2026-11-27 – ID případu (`SYN-xxxx`) se bere z `Encounter.identifier` (pseudonym), jinak z `Patient.identifier`.** Demo seed tak může navázat víc případů (hospitalizací) na jednoho smyšleného pacienta.
 - **2026-11-27 – Splity: `dataset/splits.csv`, stratifikovaně podle stupně, train 70 % / test 30 %, seed 42** (`cdc make-splits`). Každá třída s ≥ 2 případy je v obou splitech (V: 1 train, 1 test). Výsledek: train 349, test 151. `labels.csv` se nemění.
+- **2026-11-28 – Demo běží nad train splitem, test zůstává pro evaluaci.** `make renew_demo` načte 349 train případů a vygeneruje syntetické fixtures z train labelů (`llm_train/`). `make renew_test` je jen explicitní test showcase (`llm_test/`, data odvozená z test labelů) a nesmí se použít pro evaluaci. – Původní demo (`seed_demo.py`) stálo na train případech (SYN-0001, 0002, 0004…); test je held-out a nesmí protékat do dema ani do fixtures pro měření.
 
 ## LLM modul
 

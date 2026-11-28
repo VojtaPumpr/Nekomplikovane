@@ -1,14 +1,15 @@
-"""Syntetické LLM fixtures pro test split – bez LLM klíče.
+"""Syntetické LLM fixtures pro zvolený split – bez LLM klíče.
 
-Pro každý případ ze ``dataset/splits.csv`` se ``split == test`` zapíše
-``extract_1..N.json`` + ``medication_1.json`` do ``backend/tests/fixtures/llm_test``.
+Pro každý případ ze ``dataset/splits.csv`` se ``split == --split`` zapíše
+``extract_1..N.json`` + ``medication_1.json`` do ``backend/tests/fixtures/llm_<split>``.
+Pro demo se používá ``train`` (test split zůstává čistý pro evaluaci).
 
 Citace jsou **doslovné výřezy** řádků z původních dokumentů (stejná segmentace, jakou
 používá pipeline), popis komplikace a stupeň se berou z ``dataset/labels.csv``. Stupeň
 se do výsledku promítne přes vstupy pravidel (léčby / JIP / orgánové selhání / úmrtí),
 aby odpovídal labelu. Vše je označené ``_synthetic: true`` – nejde o výstup modelu.
 
-    python scripts/make_test_fixtures.py
+    python scripts/make_test_fixtures.py --split train
 """
 
 from __future__ import annotations
@@ -43,7 +44,8 @@ ACRONYMS = {"atb", "ct", "gfs", "upv", "mods", "ngs", "orim", "cvvhdf", "ercp", 
 TREATMENT_KEYWORDS = {
     "II": ["transfuz", "erymas", "parenter", "vyziv", "antibiotik", "atb", "amiodaron", "antipyretik",
            "analgetik", "heparin", "lmwh", "kardioverz", "farmakolog", "substituce", "iont"],
-    "IIIa": ["drenaz", "perkutann", "ct navig", "endoskop", "gfs", "ercp", "sgfs", "punkce", "pigtail"],
+    "IIIa": ["drenaz", "perkutann", "ct navig", "endoskop", "gfs", "ercp", "sgfs", "punkce", "pigtail",
+             "ptd", "angiograf", "emboliz", "transhepat"],
     "IIIb": ["relaparotomi", "reoperac", "revizi", "laparotomi", "operační revizi", "operacni revizi"],
 }
 
@@ -109,6 +111,16 @@ def make_quote(segment, keyword: str) -> str | None:
         right += 1
     quote = segment.text[left:right].strip()
     words = list(re.finditer(r"\S+", quote))
+    if len(words) < 3:
+        # Krátká klauze (např. zkratka „a.“) – vezmi širší okno kolem nálezu.
+        left = max(0, start - 60)
+        right = min(len(segment.text), end + 120)
+        while left > 0 and not segment.text[left - 1].isspace():
+            left -= 1
+        while right < len(segment.text) and not segment.text[right - 1].isspace():
+            right += 1
+        quote = segment.text[left:right].strip()
+        words = list(re.finditer(r"\S+", quote))
     if len(words) > 20:
         quote = quote[: words[19].end()]
     return quote.strip() or None
@@ -264,7 +276,7 @@ def main() -> int:
     ap.add_argument("--labels", default=str(REPO / "dataset" / "labels.csv"))
     ap.add_argument("--dataset", default=str(REPO / "dataset" / "synthetic"))
     ap.add_argument("--out", default=str(REPO / "backend" / "tests" / "fixtures" / "llm_test"))
-    ap.add_argument("--split", default="test")
+    ap.add_argument("--split", default="train")
     ap.add_argument("--runs", type=int, default=5)
     args = ap.parse_args()
 

@@ -12,7 +12,9 @@ RENEW_DATASET ?= dataset/synthetic
 .PHONY: all parse build validate load stats spec test test-parser test-backend test-frontend test-iris test-e2e \
         install install-backend install-frontend up up-iris down seed seed-users seed-doctor dev-backend dev-frontend openapi demo-fixtures \
         splits labels-stats index-train eval baseline ablation iris-check clean docker-up docker-down reset-iris renew_all jdbc-driver \
-        test-cases fixtures-test build-test seed-test-analyses renew_test
+        test-cases fixtures-test build-test seed-test-analyses renew_test \
+        split-cases fixtures-split build-split seed-split-analyses renew_split renew_demo \
+        fixtures-split-force build-split-force ensure-iris load-split seed-split-analyses-run
 
 all: build
 
@@ -104,7 +106,7 @@ seed-users:  ## demo accounts only (real patients come from IRIS FHIR)
 	$(PYTHON) scripts/seed_demo.py --users-only
 
 seed-doctor:  ## one test doctor in IRIS (login lekar / demo), no demo patients
-	docker compose -f docker-compose.yml -f docker-compose.iris.yml run --build --rm --no-deps backend \
+	docker compose -f docker-compose.yml -f docker-compose.iris.yml run --rm --no-deps backend \
 		python /app/scripts/seed_demo.py --users-only --only-user lekar
 
 dev-backend:
@@ -160,6 +162,7 @@ reset-iris:  ## !!! smaže všechna data IRIS (volume) a spustí čistý FHIR se
 	docker compose -f docker/iris-fhir/docker-compose.yml down
 	docker volume rm -f iris-fhir_iris-data
 	$(MAKE) docker-up
+	rm -f "$(STATE_DIR)"/*.loaded "$(STATE_DIR)"/*.analyses 2>/dev/null || true
 
 renew_all:  ## !!! kompletní obnova: čistá IRIS + data z dataset/synthetic + lékař + aplikace
 	$(MAKE) reset-iris YES=1
@@ -168,35 +171,117 @@ renew_all:  ## !!! kompletní obnova: čistá IRIS + data z dataset/synthetic + 
 	$(MAKE) seed-users
 	$(MAKE) up-iris
 
-TEST_SPLIT ?= test
-TEST_CASES := out/test_cases.txt
+# Split pro demo/evaluaci. Demo = train (test zůstává čistý pro `make eval`).
+SPLIT ?= train
+# Analýzy při seedování: fast = 1 běh (rychlé demo), full = 5 běhů
+SEED_ANALYSIS_MODE ?= fast
+# Paralelní analýzy při seedování; výchozí 2 v aplikaci je pro 349 případů málo.
+SEED_ANALYSIS_WORKERS ?= 6
 
-test-cases:
-	$(PYTHON) scripts/cases_for_split.py --split $(TEST_SPLIT) --out $(TEST_CASES)
+# Stav pro inkrementální renew (fingerprinty vstupů a nahraných dat)
+STATE_DIR := out/.renew
+FIXTURES_DIR := backend/tests/fixtures/llm_$(SPLIT)
+FIXTURES_FP := $(STATE_DIR)/$(SPLIT).fixtures
+BUILD_FP := $(STATE_DIR)/$(SPLIT).build
+LOADED_FP := $(STATE_DIR)/$(SPLIT).loaded
+ANALYSES_FP := $(STATE_DIR)/$(SPLIT).analyses
 
-fixtures-test: test-cases  ## syntetické fixtures s citacemi pro test split (z labels.csv)
+split-cases:
+	$(PYTHON) scripts/cases_for_split.py --split $(SPLIT) --out out/$(SPLIT)_cases.txt
+
+fixtures-split: split-cases  ## fixtures pro SPLIT; přegeneruje jen při změně labels/splits/XML
+	@mkdir -p "$(STATE_DIR)"; fp=$$($(PYTHON) scripts/renew_check.py fingerprint fixtures --split $(SPLIT)) || exit 1; \
+	if [ -d "$(FIXTURES_DIR)" ] && [ -f "$(FIXTURES_FP)" ] && [ "$$(cat "$(FIXTURES_FP)")" = "$$fp" ]; then \
+		echo "fixtures $(SPLIT): beze změny"; \
+	else \
+		$(MAKE) fixtures-split-force SPLIT=$(SPLIT) || exit 1; echo "$$fp" > "$(FIXTURES_FP)"; \
+	fi
+
+fixtures-split-force:
 	docker compose -f docker-compose.yml -f docker-compose.iris.yml run --build --rm --no-deps \
 		--user "$$(id -u):$$(id -g)" \
-		-v "$(ROOT)/backend/tests/fixtures:/app/backend/tests/fixtures" \
 		backend python /app/scripts/make_test_fixtures.py \
-			--split $(TEST_SPLIT) --out /app/backend/tests/fixtures/llm_test
+			--split $(SPLIT) --out /app/backend/tests/fixtures/llm_$(SPLIT)
 
-build-test: test-cases  ## XML → FHIR jen pro případy ze splits.csv (split=test)
-	$(PYTHON) -m xml_parser build --dataset $(DATASET) --out out --cases-file $(TEST_CASES)
+build-split: split-cases  ## XML → FHIR jen pro případy ze splits.csv; přebuildí jen při změně vstupů
+	@mkdir -p "$(STATE_DIR)"; fp=$$($(PYTHON) scripts/renew_check.py fingerprint build --split $(SPLIT)) || exit 1; \
+	if [ -f out/fhir/index.json ] && [ -f "$(BUILD_FP)" ] && [ "$$(cat "$(BUILD_FP)")" = "$$fp" ]; then \
+		echo "build $(SPLIT): beze změny"; \
+	else \
+		$(MAKE) build-split-force SPLIT=$(SPLIT) || exit 1; echo "$$fp" > "$(BUILD_FP)"; \
+	fi
 
-seed-test-analyses:  ## analýzy s citacemi pro nahraná test data (fake fixtures, bez LLM)
+build-split-force:
+	$(PYTHON) -m xml_parser build --dataset $(DATASET) --out out --cases-file out/$(SPLIT)_cases.txt
+
+ensure-iris:  ## rozhodne, zda je potřeba reset IRIS (jiný split / neběží)
+	@mkdir -p "$(STATE_DIR)"; \
+	status=$$($(PYTHON) scripts/renew_check.py iris --split $(SPLIT)); \
+	case "$$status" in \
+		ok) echo "IRIS: split $(SPLIT) už je nahraný";; \
+		empty) echo "IRIS: prázdná – nahraju data";; \
+		missing) echo "IRIS/FHIR neběží – startuji"; $(MAKE) docker-up || exit 1; \
+			status=$$($(PYTHON) scripts/renew_check.py iris --split $(SPLIT)); \
+			if [ "$$status" != "ok" ] && [ "$$status" != "empty" ]; then \
+				echo "IRIS: jiný split ($$status) – reset"; $(MAKE) reset-iris YES=1 || exit 1; \
+			fi;; \
+		*) echo "IRIS: jiný split ($$status) – reset"; $(MAKE) reset-iris YES=1 || exit 1;; \
+	esac
+
+load-split:  ## nahraje jen při změně buildu nebo prázdné IRIS; force jen při změně dat
+	@mkdir -p "$(STATE_DIR)"; build_fp=$$(cat "$(BUILD_FP)" 2>/dev/null); loaded_fp=$$(cat "$(LOADED_FP)" 2>/dev/null); \
+	status=$$($(PYTHON) scripts/renew_check.py iris --split $(SPLIT)); \
+	if [ "$$status" = "ok" ] && [ -n "$$build_fp" ] && [ "$$build_fp" = "$$loaded_fp" ]; then \
+		echo "IRIS data odpovídají buildu – přeskakuji load"; \
+	elif [ "$$status" = "ok" ] || [ "$$status" = "empty" ]; then \
+		force=""; \
+		if [ "$$status" = "ok" ] && [ -n "$$loaded_fp" ] && [ "$$loaded_fp" != "$$build_fp" ]; then force="FORCE=1"; fi; \
+		$(MAKE) load $$force || exit 1; echo "$$build_fp" > "$(LOADED_FP)"; \
+	else \
+		echo "IRIS obsahuje jiný split – spusť nejdřív make ensure-iris" >&2; exit 1; \
+	fi
+
+seed-split-analyses:  ## analýzy s citacemi; při nezměněných fixtures jen doplní chybějící
+	@mkdir -p "$(STATE_DIR)"; combo="$$(cat "$(BUILD_FP)" 2>/dev/null)/$$(cat "$(FIXTURES_FP)" 2>/dev/null)"; \
+	prev=$$(cat "$(ANALYSES_FP)" 2>/dev/null); \
+	if [ "$$combo" = "$$prev" ]; then args="--skip-existing"; else args=""; fi; \
+	$(MAKE) seed-split-analyses-run SPLIT=$(SPLIT) ARGS="$$args" || exit 1; \
+	echo "$$combo" > "$(ANALYSES_FP)"
+
+seed-split-analyses-run:
 	docker compose -f docker-compose.yml -f docker-compose.iris.yml run --rm --no-deps \
-		-e LLM_MODE=fake \
-		backend python /app/scripts/seed_test_analyses.py --timeout 1800
+		-e LLM_MODE=fake -e ANALYSIS_MODE=$(SEED_ANALYSIS_MODE) \
+		-e LLM_FIXTURES=/app/backend/tests/fixtures/llm_$(SPLIT) \
+		-e ANALYSIS_WORKERS=$(SEED_ANALYSIS_WORKERS) \
+		backend python /app/scripts/seed_test_analyses.py --timeout 1800 $(ARGS)
 
-renew_test:  ## !!! čistá IRIS + jen test split + syntetické citace + lékař + aplikace
-	$(MAKE) reset-iris YES=1
-	$(MAKE) fixtures-test
-	$(MAKE) build-test
-	$(MAKE) load
+renew_split:  ## inkrementální obnova splitu: změní jen to, co se skutečně změnilo
+	$(MAKE) ensure-iris SPLIT=$(SPLIT)
+	$(MAKE) fixtures-split SPLIT=$(SPLIT)
+	$(MAKE) build-split SPLIT=$(SPLIT)
+	$(MAKE) load-split SPLIT=$(SPLIT)
 	$(MAKE) seed-doctor
-	$(MAKE) seed-test-analyses
+	$(MAKE) seed-split-analyses SPLIT=$(SPLIT)
 	$(MAKE) up-iris
+
+renew_demo:  ## !!! demo nad train splitem (test zůstává čistý pro evaluaci)
+	$(MAKE) renew_split SPLIT=train
+
+renew_test:  ## !!! test showcase (label-derived fixtures; NENÍ evaluace)
+	$(MAKE) renew_split SPLIT=test
+
+# aliasy pro starší názvy
+test-cases:
+	$(MAKE) split-cases SPLIT=test
+
+fixtures-test:
+	$(MAKE) fixtures-split SPLIT=test
+
+build-test:
+	$(MAKE) build-split SPLIT=test
+
+seed-test-analyses:
+	$(MAKE) seed-split-analyses SPLIT=test
 
 JDBC_JAR := docker/iris-fhir/drivers/intersystems-jdbc-3.11.0.jar
 

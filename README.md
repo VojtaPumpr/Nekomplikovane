@@ -69,15 +69,25 @@ přesto chceš, spusť `STORAGE_BACKEND=iris make seed` (nebo `make seed` před 
 
 Úklid: `make down` (aplikace) a `make docker-down` (IRIS, data zůstávají ve volume).
 
-### Čistý restart IRIS s daty přímo z parseru
+### Čistý restart IRIS – demo (train) vs test showcase
 
-Celé jedním příkazem: `make renew_all` – čistá IRIS → build z `dataset/synthetic` → load → jeden testovací lékař → aplikace. Ekvivalent ručně:
+Demo stojí na **train** splitu, test zůstává čistý pro evaluaci (viz `documentation/DECISIONS.md`):
 
 ```bash
-make reset-iris                 # smaže volume a spustí čistý IRIS + FHIR server (ptá se na potvrzení; YES=1 bez dotazu)
-make build DATASET=dataset/synthetic
-make load                       # 500 případů / 39 096 entry, ~40 s
-make seed-doctor                # jediné konto: lekar / demo (bez demo pacientů)
+make renew_demo                 # čistá IRIS + 349 train případů + lékaři + analýzy s citacemi + aplikace
+make renew_test                 # test showcase (151 případů, label-derived fixtures – NENÍ evaluace)
+make renew_all                  # všech 500 případů, bez rozdělení na splity
+```
+
+`renew_demo` i `renew_test` jsou zkratky nad `make renew_split SPLIT=train|test`:
+
+```bash
+make reset-iris                 # smaže volume a spustí čistý IRIS + FHIR server (YES=1 bez dotazu)
+make fixtures-split SPLIT=train # syntetické fixtures s doslovnými citacemi z XML (llm_train/)
+make build-split SPLIT=train    # jen případy ze dataset/splits.csv
+make load                       # nahrát do IRIS
+make seed-doctor                # jediné konto: lekar / demo
+make seed-split-analyses        # analýzy s citacemi (FakeLLMClient, bez LLM klíče)
 make up-iris
 ```
 
@@ -85,6 +95,10 @@ make up-iris
 `make seed-users` naopak založí všech pět demo účtů (`lekar`, `lekar2`, `sestra`, `pacient`, `admin`).
 Účty jsou uložené v IRIS (`app.Store`, namespace `FHIRSERVER`), takže restart kontejneru je nesmaže –
 zmizí až s volume při `make reset-iris`.
+
+Fixtures v `backend/tests/fixtures/llm_train/` a `llm_test/` jsou generované (`_synthetic: true`)
+a negitované – kdykoli je lze znovu vytvořit. `llm_test` obsahuje data odvozená z labelů test
+splitu, takže se nesmí použít pro měření (`make eval`).
 
 ## Desktopová aplikace (Electron)
 

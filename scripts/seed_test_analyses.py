@@ -12,6 +12,8 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import time
+from concurrent.futures import FIRST_COMPLETED, wait
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -51,7 +53,23 @@ def main() -> int:
         return 0
 
     jobs = [container.jobs.submit_analysis(eid)["id"] for eid in encounters]
-    container.jobs.wait(timeout=args.timeout)
+    pending = set(container.jobs.futures.values())
+    total = len(pending)
+    print(f"Spuštěno analýz: {total}", flush=True)
+    deadline = time.monotonic() + args.timeout
+    done = 0
+    while pending:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError(f"Analýzy nedoběhly do {args.timeout:.0f}s ({done}/{total})")
+        finished, pending = wait(
+            pending, timeout=min(10, remaining), return_when=FIRST_COMPLETED
+        )
+        for future in finished:
+            future.result()
+        if finished:
+            done += len(finished)
+            print(f"  hotovo {done}/{total}", flush=True)
 
     finished = {job["id"]: job for job in container.app.list_jobs()}
     selected = [finished[jid] for jid in jobs if jid in finished]
