@@ -43,3 +43,6 @@ frontend/tsconfig.tsbuildinfo
 packaging/desktop/node_modules/
 packaging/desktop/build/
 packaging/desktop/dist/
+
+# Vite: temporary bundled config (left behind when the dev server is killed)
+frontend/vite.config.ts.timestamp-*
