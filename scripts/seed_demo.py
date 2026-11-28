@@ -76,10 +76,15 @@ def demo_bundle(case_id: str, pid: str, shift_days: int = 0) -> dict:
     return bundle
 
 
-def seed(container, run_analyses: bool = True, wait: bool = True) -> None:
+def seed_users(container) -> None:
+    """Demo accounts only (used when real patients come from IRIS FHIR)."""
     for uid, login, name, role, patient, env in USERS:
         container.app.add_user({"id": uid, "login": login, "display_name": name, "role": role, "patient_id": patient,
                                 "password_hash": hash_password(os.environ.get(env, "demo"))})
+
+
+def seed(container, run_analyses: bool = True, wait: bool = True) -> None:
+    seed_users(container)
     for pid, name, gender, birth, rc, phone, cases, analyse in PATIENTS:
         given, family = name.split(" ", 1)
         container.fhir.put({
@@ -118,17 +123,22 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--real-llm", action="store_true", help="analyses with the real LLM (needs LLM_API_KEY)")
     ap.add_argument("--keep", action="store_true", help="do not delete existing data/store")
+    ap.add_argument("--users-only", action="store_true", help="only demo accounts, no patients/analyses (IRIS FHIR holds the real ones)")
     args = ap.parse_args()
     from app.settings import _load_dotenv
 
     _load_dotenv()
     os.environ["LLM_MODE"] = "real" if args.real_llm else "fake"
     data_dir = Path(os.environ.get("DATA_DIR", REPO / "data"))
-    if not args.keep and os.environ.get("STORAGE_BACKEND", "memory") == "memory":
+    if not args.keep and not args.users_only and os.environ.get("STORAGE_BACKEND", "memory") == "memory":
         shutil.rmtree(data_dir / "store", ignore_errors=True)
     from app.container import Container
 
     c = Container()
+    if args.users_only:
+        seed_users(c)
+        print(f"Seed hotov: {len(USERS)} uživatelů (pacienti se berou z FHIR/IRIS).")
+        return
     before = {j["id"] for j in c.app.list_jobs()}
     seed(c)
     jobs = [j for j in c.app.list_jobs() if j["id"] not in before]

@@ -138,19 +138,31 @@ def cmd_validate(args: argparse.Namespace) -> int:
 
 def cmd_load(args: argparse.Namespace) -> int:
     base_url = args.base_url
-    results = load_directory(
-        Path(args.input),
-        base_url=base_url,
-        user=args.user,
-        password=args.password,
-        timeout=args.timeout,
-    )
-    for result in results:
-        print(
-            f"{result.path.name}: HTTP {result.status}, {result.entries} entry"
+    try:
+        results = load_directory(
+            Path(args.input),
+            base_url=base_url,
+            user=args.user,
+            password=args.password,
+            timeout=args.timeout,
+            workers=args.workers,
+            force=args.force,
+            progress=print,
         )
-    print(f"Nahráno {len(results)} bundlů do {base_url}")
-    return 0
+    except KeyboardInterrupt:
+        print(
+            "\nPřerušeno. Při dalším spuštění se už nahrané případy přeskočí.",
+            file=sys.stderr,
+        )
+        return 130
+    uploaded = [result for result in results if not result.skipped and not result.error]
+    skipped = [result for result in results if result.skipped]
+    failed = [result for result in results if result.error]
+    print(
+        f"Nahráno {len(uploaded)} bundlů, přeskočeno {len(skipped)} "
+        f"(už v IRIS), chyb {len(failed)} → {base_url}"
+    )
+    return 1 if failed else 0
 
 
 def cmd_stats(args: argparse.Namespace) -> int:
@@ -294,6 +306,17 @@ def build_arg_parser() -> argparse.ArgumentParser:
     load_parser.add_argument("--user", default="SuperUser", help="FHIR uživatel")
     load_parser.add_argument("--password", default="SYS", help="FHIR heslo")
     load_parser.add_argument("--timeout", type=int, default=600, help="Timeout v sekundách")
+    load_parser.add_argument(
+        "--workers",
+        type=int,
+        default=8,
+        help="Počet paralelních uploadů (default 8)",
+    )
+    load_parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Nahrát i případy, které už na serveru existují",
+    )
     load_parser.set_defaults(func=cmd_load)
 
     stats_parser = sub.add_parser(

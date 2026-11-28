@@ -46,6 +46,29 @@ docker compose --profile iris up -d      # navíc IRIS for Health (FHIR server)
 
 IRIS samostatně (setup kolegy podle FHIR AI Hackathon Kitu): `make docker-up`, nahrání dat parseru `make build && make load`, ověření `STORAGE_BACKEND=iris make iris-check`, kontraktní testy `make test-iris`. Aplikace přepne úložiště na IRIS přes `STORAGE_BACKEND=iris` v `.env`.
 
+### Aplikace nad IRIS s reálnými daty
+
+Když chceš, aby `make up` aplikace běžela nad IRIS z `make docker-up` (a viděla data nahraná přes `make load`), použij override `docker-compose.iris.yml`:
+
+```bash
+make build          # XML → out/fhir; reálný dataset: make build DATASET=/cesta/k/datasetu
+make docker-up      # IRIS + FHIR endpoint na http://localhost:52773/fhir/r4
+make load           # nahraje out/fhir do IRIS
+make up-iris        # backend + frontend → http://localhost:8080, STORAGE_BACKEND=iris
+```
+
+`make load` nahrává paralelně (`LOAD_WORKERS`, default 8) a je idempotentní: případy,
+jejichž pacient už v IRIS existuje, přeskočí. Přerušený load tak stačí spustit znovu
+a pokračuje jen chybějícími; přenačtení všeho vynutí `make load FORCE=1`.
+
+`make up-iris` spustí jen aplikaci; backend se k IRIS připojí přes `host.docker.internal`
+(na Linuxu díky `extra_hosts: host.docker.internal:host-gateway`). Při prvním startu se
+založí pouze demo uživatelské účty – pacienti a dokumenty se čtou z IRIS FHIR, takže
+v seznamu jsou reálná data. Demo pacienty do IRIS nedoporučujeme míchat; pokud je
+přesto chceš, spusť `STORAGE_BACKEND=iris make seed` (nebo `make seed` před `make up-iris`).
+
+Úklid: `make down` (aplikace) a `make docker-down` (IRIS, data zůstávají ve volume).
+
 ## Klíč k LLM bráně
 
 Do `.env` (nikdy do repozitáře):

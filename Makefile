@@ -2,31 +2,35 @@ PYTHON ?= python3
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 export PYTHONPATH := $(ROOT)/src:$(ROOT)/backend
 CDC := $(PYTHON) -m cdc_harness
+# XML zdroj pro parser; reálný dataset mimo repo: make build DATASET=/cesta/k/datasetu
+DATASET ?= dataset
+# Paralelní upload do IRIS; přenačtení existujících případů: make load FORCE=1
+LOAD_WORKERS ?= 8
 
 .PHONY: all parse build validate load stats spec test test-parser test-backend test-frontend test-iris test-e2e \
-        install install-backend install-frontend up down seed dev-backend dev-frontend openapi demo-fixtures \
+        install install-backend install-frontend up up-iris down seed seed-users dev-backend dev-frontend openapi demo-fixtures \
         splits labels-stats index-train eval baseline ablation iris-check clean docker-up docker-down jdbc-driver
 
 all: build
 
 # ---------------------------------------------------------------- XML -> FHIR parser (colleague)
 parse:
-	$(PYTHON) -m xml_parser parse --dataset dataset --out out
+	$(PYTHON) -m xml_parser parse --dataset $(DATASET) --out out
 
 build:
-	$(PYTHON) -m xml_parser build --dataset dataset --out out
+	$(PYTHON) -m xml_parser build --dataset $(DATASET) --out out
 
 validate:
 	$(PYTHON) -m xml_parser validate --input out/fhir
 
 load:
-	$(PYTHON) -m xml_parser load --input out/fhir --base-url http://localhost:52773/fhir/r4
+	$(PYTHON) -m xml_parser load --input out/fhir --base-url http://localhost:52773/fhir/r4 --workers $(LOAD_WORKERS) $(if $(FORCE),--force,)
 
-stats:
-	$(PYTHON) -m xml_parser stats --dataset dataset
+#stats:
+#	$(PYTHON) -m xml_parser stats --dataset $(DATASET)
 
 spec:
-	$(PYTHON) -m xml_parser spec --dataset dataset
+	$(PYTHON) -m xml_parser spec --dataset $(DATASET)
 
 # ---------------------------------------------------------------- install
 install: install-backend install-frontend
@@ -56,14 +60,42 @@ test-e2e:
 	cd frontend && npx playwright test
 
 # ---------------------------------------------------------------- app
-up:  ## IRIS + backend + frontend (http://localhost:8080)
+up:  ## backend + frontend (http://localhost:8080); IRIS needs --profile iris
 	docker compose up --build -d
+	@echo ""
+	@echo "Aplikace     http://localhost:8080"
+	@echo "Backend API  http://localhost:8000/api/health   (OpenAPI: http://localhost:8000/docs)"
+	@echo "Přihlášení   lekar / demo   (dále lekar2, sestra, pacient, admin)"
+	@echo "IRIS         ne – spusť: docker compose --profile iris up -d"
+	@echo "Logy         docker compose logs -f backend"
+	@echo ""
+	@echo "Stav:"
+	@docker compose ps
+
+up-iris:  ## backend + frontend against a separate IRIS (`make docker-up`)
+	docker compose -f docker-compose.yml -f docker-compose.iris.yml up --build -d
+	@echo ""
+	@echo "Aplikace     http://localhost:8080"
+	@echo "Backend API  http://localhost:8000/api/health   (OpenAPI: http://localhost:8000/docs)"
+	@echo "Přihlášení   lekar / demo   (dále lekar2, sestra, pacient, admin)"
+	@echo "IRIS FHIR    http://localhost:52773/fhir/r4"
+	@echo "IRIS DB      localhost:1972   (namespace FHIRSERVER, SuperUser/SYS)"
+	@echo "Logy         docker compose logs -f backend"
+	@[ "$$(docker inspect -f '{{.State.Running}}' iris-fhir 2>/dev/null)" = "true" ] || \
+		echo "Pozor: kontejner iris-fhir neběží – spusť 'make docker-up'"
+	@echo ""
+	@echo "Stav:"
+	@docker compose -f docker-compose.yml -f docker-compose.iris.yml ps
+
 
 down:
 	docker compose down
 
 seed:  ## demo data (in-memory store with JSON persistence in data/store)
 	$(PYTHON) scripts/seed_demo.py
+
+seed-users:  ## demo accounts only (real patients come from IRIS FHIR)
+	$(PYTHON) scripts/seed_demo.py --users-only
 
 dev-backend:
 	cd backend && $(PYTHON) -m uvicorn --factory app.main:create_app --reload --port 8000

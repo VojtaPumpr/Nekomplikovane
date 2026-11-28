@@ -9,5 +9,6 @@ COPY dataset /app/dataset
 ENV PYTHONPATH=/app/backend:/app/src DATA_DIR=/app/data
 WORKDIR /app/backend
 EXPOSE 8000
-# seeds demo data on first start (empty store), then serves the API
-CMD ["sh", "-c", "[ -f /app/data/store/app.json ] || python /app/scripts/seed_demo.py --keep; exec uvicorn --factory app.main:create_app --host 0.0.0.0 --port 8000"]
+# seeds demo data on first start (empty store: full demo for memory, accounts only for
+# IRIS – real patients come from IRIS FHIR), then serves the API
+CMD ["sh", "-c", "python /app/scripts/seed_if_empty.py && exec uvicorn --factory app.main:create_app --host 0.0.0.0 --port 8000"]
