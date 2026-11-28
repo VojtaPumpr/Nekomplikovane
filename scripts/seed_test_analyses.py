@@ -89,7 +89,12 @@ def main() -> int:
     pending = set(container.jobs.futures.values())
     total = len(pending)
     print(f"Spuštěno analýz: {total}", flush=True)
-    deadline = time.monotonic() + args.timeout
+    if args.real_llm:
+        print("Jeden pacient = několik volání modelu, první výsledek typicky za 2–5 min; průběh každou minutu.",
+              flush=True)
+    started = time.monotonic()
+    deadline = started + args.timeout
+    last_beat = started
     done = 0
     while pending:
         remaining = deadline - time.monotonic()
@@ -100,9 +105,14 @@ def main() -> int:
         )
         for future in finished:
             future.result()
+        now = time.monotonic()
         if finished:
             done += len(finished)
-            print(f"  hotovo {done}/{total}", flush=True)
+            print(f"  hotovo {done}/{total} ({(now - started) / 60:.0f} min)", flush=True)
+            last_beat = now
+        elif now - last_beat >= 60:
+            print(f"  běží… hotovo {done}/{total} ({(now - started) / 60:.0f} min)", flush=True)
+            last_beat = now
 
     finished = {job["id"]: job for job in container.app.list_jobs()}
     selected = [finished[jid] for jid in jobs if jid in finished]
