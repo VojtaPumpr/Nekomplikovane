@@ -1,22 +1,47 @@
 {
  "resourceType": "Bundle",
  "id": "bundle-syn-0001",
+ "language": "cs",
  "type": "transaction",
  "entry": [
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Patient/syn-0001",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Patient/syn-0001",
    "resource": {
     "resourceType": "Patient",
     "id": "syn-0001",
+    "language": "cs",
     "identifier": [
      {
-      "system": "https://mezi-radky.cz/fhir/sid/pseudonym",
+      "system": "https://mezi-radky.duckdns.org/fhir/sid/pseudonym",
       "value": "SYN-0001"
      }
     ],
+    "name": [
+     {
+      "extension": [
+       {
+        "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+        "valueCode": "unknown"
+       }
+      ]
+     }
+    ],
+    "_birthDate": {
+     "extension": [
+      {
+       "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+       "valueCode": "unknown"
+      }
+     ]
+    },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/patient-eu-core"
+     ]
+    },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "root",
@@ -35,7 +60,7 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      }
     ]
@@ -46,10 +71,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Encounter/enc-syn-0001",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Encounter/enc-syn-0001",
    "resource": {
     "resourceType": "Encounter",
     "id": "enc-syn-0001",
+    "language": "cs",
     "status": "finished",
     "class": {
      "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
@@ -59,13 +85,19 @@
     "subject": {
      "reference": "Patient/syn-0001"
     },
+    "identifier": [
+     {
+      "system": "https://mezi-radky.duckdns.org/fhir/sid/pseudonym",
+      "value": "SYN-0001"
+     }
+    ],
     "period": {
      "start": "2020-01-03T08:00:00+01:00",
      "end": "2020-01-17T12:00:00+01:00"
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "operation",
@@ -124,11 +156,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "op_start",
@@ -164,15 +196,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-343131f0-1d41-5690-8cb8-086f219fb5e8",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-343131f0-1d41-5690-8cb8-086f219fb5e8",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-343131f0-1d41-5690-8cb8-086f219fb5e8",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "AMB.Karta"
       }
      ],
@@ -201,7 +234,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -309,11 +342,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -333,15 +366,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-e1c9609d-fb4e-5489-92a0-27f7ced77d90",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-e1c9609d-fb4e-5489-92a0-27f7ced77d90",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-e1c9609d-fb4e-5489-92a0-27f7ced77d90",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "AMB.Zaznam"
       }
      ],
@@ -374,7 +408,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -508,11 +542,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -536,10 +570,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-8ca597ca-c4aa-5f85-9ef1-47f5f3d42be4",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-8ca597ca-c4aa-5f85-9ef1-47f5f3d42be4",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-8ca597ca-c4aa-5f85-9ef1-47f5f3d42be4",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -555,10 +590,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2019-12-13T14:30:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -571,11 +611,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -599,15 +639,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-3e2d9b82-84b7-5071-b562-110107c75e05",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-3e2d9b82-84b7-5071-b562-110107c75e05",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-3e2d9b82-84b7-5071-b562-110107c75e05",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "AMB.Karta"
       }
      ],
@@ -636,7 +677,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -744,11 +785,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -768,15 +809,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-dabbe4f3-cb94-56df-afd1-cce6892adb44",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-dabbe4f3-cb94-56df-afd1-cce6892adb44",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-dabbe4f3-cb94-56df-afd1-cce6892adb44",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "INP.HospZprava"
       }
      ],
@@ -808,7 +850,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -1202,11 +1244,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -1230,10 +1272,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-96e2a47f-4004-5d17-8b2d-d0c375a4f4db",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-96e2a47f-4004-5d17-8b2d-d0c375a4f4db",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-96e2a47f-4004-5d17-8b2d-d0c375a4f4db",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -1249,10 +1292,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-03T08:10:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -1265,11 +1313,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -1293,10 +1341,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-8156dbe2-95ce-57c3-a918-c1195ecde922",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-8156dbe2-95ce-57c3-a918-c1195ecde922",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-8156dbe2-95ce-57c3-a918-c1195ecde922",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -1312,10 +1361,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-03T08:10:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -1328,11 +1382,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -1356,10 +1410,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-e3297fba-1f64-5fb9-a363-cb4b238b1697",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-e3297fba-1f64-5fb9-a363-cb4b238b1697",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-e3297fba-1f64-5fb9-a363-cb4b238b1697",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -1375,10 +1430,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-03T08:10:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -1391,11 +1451,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -1419,10 +1479,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-be49c087-9759-5620-9374-ec8859ce9136",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-be49c087-9759-5620-9374-ec8859ce9136",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-be49c087-9759-5620-9374-ec8859ce9136",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -1438,10 +1499,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-03T08:10:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -1454,11 +1520,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -1482,15 +1548,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-9b30ce39-2dd2-52f2-b9a3-7ce8c15d1d19",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-9b30ce39-2dd2-52f2-b9a3-7ce8c15d1d19",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-9b30ce39-2dd2-52f2-b9a3-7ce8c15d1d19",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "AMB.Zaznam"
       }
      ],
@@ -1523,7 +1590,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -1657,11 +1724,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -1685,10 +1752,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-34c8dab9-de19-5919-bd74-7e9544c8c166",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-34c8dab9-de19-5919-bd74-7e9544c8c166",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-34c8dab9-de19-5919-bd74-7e9544c8c166",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -1704,10 +1772,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-03T09:50:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -1720,11 +1793,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -1748,15 +1821,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-823b3712-2bc7-5c4c-baa1-4f5382855f2f",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-823b3712-2bc7-5c4c-baa1-4f5382855f2f",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-823b3712-2bc7-5c4c-baa1-4f5382855f2f",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "PAC.Anamneza"
       }
      ],
@@ -1789,7 +1863,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -1871,11 +1945,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -1899,15 +1973,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-eb3124f4-cbd0-5253-8169-c056cb1a5c84",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-eb3124f4-cbd0-5253-8169-c056cb1a5c84",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-eb3124f4-cbd0-5253-8169-c056cb1a5c84",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "PAC.Anamneza"
       }
      ],
@@ -1940,7 +2015,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -2022,11 +2097,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -2050,15 +2125,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-212c823d-f8f9-5d77-a169-9128f48e4f86",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-212c823d-f8f9-5d77-a169-9128f48e4f86",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-212c823d-f8f9-5d77-a169-9128f48e4f86",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "INP.PrijmaciZprava"
       }
      ],
@@ -2091,7 +2167,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -2381,11 +2457,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -2409,14 +2485,33 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Observation/obs-1afea2f6-bc58-5dad-82c2-d2345a41983e",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Observation/obs-1afea2f6-bc58-5dad-82c2-d2345a41983e",
    "resource": {
     "resourceType": "Observation",
     "id": "obs-1afea2f6-bc58-5dad-82c2-d2345a41983e",
+    "language": "cs",
     "status": "final",
     "code": {
-     "text": "Vyska"
+     "text": "Vyska",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8302-2"
+      }
+     ]
     },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital Signs"
+       }
+      ],
+      "text": "Vital Signs"
+     }
+    ],
     "subject": {
      "reference": "Patient/syn-0001"
     },
@@ -2425,11 +2520,19 @@
     },
     "effectiveDateTime": "2020-01-03T09:58:00+01:00",
     "valueQuantity": {
-     "value": 157.0
+     "value": 157.0,
+     "unit": "cm",
+     "system": "http://unitsofmeasure.org",
+     "code": "cm"
+    },
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/StructureDefinition/vitalsigns"
+     ]
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -2442,11 +2545,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -2470,14 +2573,33 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Observation/obs-c5db556d-98e3-5b94-8e77-dc1aa1733208",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Observation/obs-c5db556d-98e3-5b94-8e77-dc1aa1733208",
    "resource": {
     "resourceType": "Observation",
     "id": "obs-c5db556d-98e3-5b94-8e77-dc1aa1733208",
+    "language": "cs",
     "status": "final",
     "code": {
-     "text": "Vaha"
+     "text": "Vaha",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "29463-7"
+      }
+     ]
     },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital Signs"
+       }
+      ],
+      "text": "Vital Signs"
+     }
+    ],
     "subject": {
      "reference": "Patient/syn-0001"
     },
@@ -2486,11 +2608,19 @@
     },
     "effectiveDateTime": "2020-01-03T09:58:00+01:00",
     "valueQuantity": {
-     "value": 55.0
+     "value": 55.0,
+     "unit": "kg",
+     "system": "http://unitsofmeasure.org",
+     "code": "kg"
+    },
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/StructureDefinition/vitalsigns"
+     ]
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -2503,11 +2633,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -2531,14 +2661,33 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Observation/obs-68c37a00-eb88-52b2-bf8c-31bd862dc95c",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Observation/obs-68c37a00-eb88-52b2-bf8c-31bd862dc95c",
    "resource": {
     "resourceType": "Observation",
     "id": "obs-68c37a00-eb88-52b2-bf8c-31bd862dc95c",
+    "language": "cs",
     "status": "final",
     "code": {
-     "text": "Teplota"
+     "text": "Teplota",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8310-5"
+      }
+     ]
     },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital Signs"
+       }
+      ],
+      "text": "Vital Signs"
+     }
+    ],
     "subject": {
      "reference": "Patient/syn-0001"
     },
@@ -2547,11 +2696,19 @@
     },
     "effectiveDateTime": "2020-01-03T09:58:00+01:00",
     "valueQuantity": {
-     "value": 36.3
+     "value": 36.3,
+     "unit": "°C",
+     "system": "http://unitsofmeasure.org",
+     "code": "Cel"
+    },
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/StructureDefinition/vitalsigns"
+     ]
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -2564,11 +2721,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -2592,14 +2749,33 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Observation/obs-49d23b68-b8db-5527-8458-b1ecf2da6828",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Observation/obs-49d23b68-b8db-5527-8458-b1ecf2da6828",
    "resource": {
     "resourceType": "Observation",
     "id": "obs-49d23b68-b8db-5527-8458-b1ecf2da6828",
+    "language": "cs",
     "status": "final",
     "code": {
-     "text": "Tep"
+     "text": "Tep",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8867-4"
+      }
+     ]
     },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital Signs"
+       }
+      ],
+      "text": "Vital Signs"
+     }
+    ],
     "subject": {
      "reference": "Patient/syn-0001"
     },
@@ -2608,11 +2784,19 @@
     },
     "effectiveDateTime": "2020-01-03T09:58:00+01:00",
     "valueQuantity": {
-     "value": 69.0
+     "value": 69.0,
+     "unit": "/min",
+     "system": "http://unitsofmeasure.org",
+     "code": "/min"
+    },
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/StructureDefinition/vitalsigns"
+     ]
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -2625,11 +2809,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -2653,27 +2837,77 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Observation/obs-b9817d8b-6ca8-53d7-957c-2a156f6670d7",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Observation/obs-bp-942422b3-0588-562d-bca1-ed822936b35d",
    "resource": {
     "resourceType": "Observation",
-    "id": "obs-b9817d8b-6ca8-53d7-957c-2a156f6670d7",
+    "id": "obs-bp-942422b3-0588-562d-bca1-ed822936b35d",
+    "language": "cs",
     "status": "final",
     "code": {
-     "text": "Systolicky"
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "85354-9"
+      }
+     ],
+     "text": "Krevní tlak"
     },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital Signs"
+       }
+      ],
+      "text": "Vital Signs"
+     }
+    ],
     "subject": {
      "reference": "Patient/syn-0001"
     },
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "component": [
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "8480-6"
+        }
+       ]
+      },
+      "valueQuantity": {
+       "value": 122.0,
+       "unit": "mm[Hg]",
+       "system": "http://unitsofmeasure.org",
+       "code": "mm[Hg]"
+      }
+     },
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "8462-4"
+        }
+       ]
+      },
+      "valueQuantity": {
+       "value": 75.0,
+       "unit": "mm[Hg]",
+       "system": "http://unitsofmeasure.org",
+       "code": "mm[Hg]"
+      }
+     }
+    ],
     "effectiveDateTime": "2020-01-03T09:58:00+01:00",
-    "valueQuantity": {
-     "value": 122.0
-    },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -2686,55 +2920,7 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
-      "valueString": "SYN-0001_documents_content.xml"
-     },
-     {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
-      "extension": [
-       {
-        "url": "DateStart",
-        "valueString": "D-3 09:58:00"
-       },
-       {
-        "url": "DateEnd",
-        "valueString": "D-3 09:58:00"
-       },
-       {
-        "url": "DateTimeofDocument",
-        "valueString": "D-3 09:58:00"
-       }
-      ]
-     }
-    ]
-   },
-   "request": {
-    "method": "PUT",
-    "url": "Observation/obs-b9817d8b-6ca8-53d7-957c-2a156f6670d7"
-   }
-  },
-  {
-   "fullUrl": "https://mezi-radky.cz/fhir/Observation/obs-a94bad6a-8b84-5d13-93b7-7fb736c97444",
-   "resource": {
-    "resourceType": "Observation",
-    "id": "obs-a94bad6a-8b84-5d13-93b7-7fb736c97444",
-    "status": "final",
-    "code": {
-     "text": "Diastolicky"
-    },
-    "subject": {
-     "reference": "Patient/syn-0001"
-    },
-    "encounter": {
-     "reference": "Encounter/enc-syn-0001"
-    },
-    "effectiveDateTime": "2020-01-03T09:58:00+01:00",
-    "valueQuantity": {
-     "value": 75.0
-    },
-    "extension": [
-     {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -2747,11 +2933,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -2767,22 +2953,46 @@
        }
       ]
      }
-    ]
+    ],
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/StructureDefinition/vitalsigns"
+     ]
+    }
    },
    "request": {
     "method": "PUT",
-    "url": "Observation/obs-a94bad6a-8b84-5d13-93b7-7fb736c97444"
+    "url": "Observation/obs-bp-942422b3-0588-562d-bca1-ed822936b35d"
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Observation/obs-99563b91-e8ea-57e8-9dff-fce1eb55ed7b",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Observation/obs-99563b91-e8ea-57e8-9dff-fce1eb55ed7b",
    "resource": {
     "resourceType": "Observation",
     "id": "obs-99563b91-e8ea-57e8-9dff-fce1eb55ed7b",
+    "language": "cs",
     "status": "final",
     "code": {
-     "text": "Dechu"
+     "text": "Dechu",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "9279-1"
+      }
+     ]
     },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital Signs"
+       }
+      ],
+      "text": "Vital Signs"
+     }
+    ],
     "subject": {
      "reference": "Patient/syn-0001"
     },
@@ -2791,11 +3001,19 @@
     },
     "effectiveDateTime": "2020-01-03T09:58:00+01:00",
     "valueQuantity": {
-     "value": 19.0
+     "value": 19.0,
+     "unit": "/min",
+     "system": "http://unitsofmeasure.org",
+     "code": "/min"
+    },
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/StructureDefinition/vitalsigns"
+     ]
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -2808,11 +3026,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -2836,10 +3054,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-75916c98-8850-5ca4-967b-9afe12e75876",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-75916c98-8850-5ca4-967b-9afe12e75876",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-75916c98-8850-5ca4-967b-9afe12e75876",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -2855,10 +3074,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-03T09:58:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -2871,11 +3095,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -2899,15 +3123,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-fb7c7cf6-7f1a-55b6-b7e5-0eda2556bb97",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-fb7c7cf6-7f1a-55b6-b7e5-0eda2556bb97",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-fb7c7cf6-7f1a-55b6-b7e5-0eda2556bb97",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "AMB.Zaznam"
       }
      ],
@@ -2940,7 +3165,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -3074,11 +3299,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -3102,10 +3327,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-1ecb5ead-6ca8-519c-ba28-3748c2b6b4d7",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-1ecb5ead-6ca8-519c-ba28-3748c2b6b4d7",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-1ecb5ead-6ca8-519c-ba28-3748c2b6b4d7",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -3121,10 +3347,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-03T12:50:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -3137,11 +3368,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -3165,10 +3396,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/ServiceRequest/sr-202ec17f-59d9-58fd-a778-b75506a98760",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/ServiceRequest/sr-202ec17f-59d9-58fd-a778-b75506a98760",
    "resource": {
     "resourceType": "ServiceRequest",
     "id": "sr-202ec17f-59d9-58fd-a778-b75506a98760",
+    "language": "cs",
     "status": "active",
     "intent": "order",
     "subject": {
@@ -3180,7 +3412,7 @@
     "authoredOn": "2020-01-05T09:02:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -3262,11 +3494,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -3290,10 +3522,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Procedure/proc-ff6091ed-8a66-5a8f-83a2-21378e1e09dc",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Procedure/proc-ff6091ed-8a66-5a8f-83a2-21378e1e09dc",
    "resource": {
     "resourceType": "Procedure",
     "id": "proc-ff6091ed-8a66-5a8f-83a2-21378e1e09dc",
+    "language": "cs",
     "status": "completed",
     "subject": {
      "reference": "Patient/syn-0001"
@@ -3305,9 +3538,14 @@
      "text": "Vygenerováno"
     },
     "performedDateTime": "2020-01-05T09:02:00+01:00",
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/procedure-eu-core"
+     ]
+    },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -3441,11 +3679,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -3469,15 +3707,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DiagnosticReport/dr-bebedbb0-eb2b-5679-afb2-030b7d8c2be5",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DiagnosticReport/dr-bebedbb0-eb2b-5679-afb2-030b7d8c2be5",
    "resource": {
     "resourceType": "DiagnosticReport",
     "id": "dr-bebedbb0-eb2b-5679-afb2-030b7d8c2be5",
+    "language": "cs",
     "status": "unknown",
     "code": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "RIS.Nalez"
       }
      ],
@@ -3512,7 +3751,7 @@
     ],
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -3854,11 +4093,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -3875,7 +4114,7 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "start",
@@ -3895,15 +4134,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-5dbfdaa3-7144-5f94-92dd-3367b7a1bef0",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-5dbfdaa3-7144-5f94-92dd-3367b7a1bef0",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-5dbfdaa3-7144-5f94-92dd-3367b7a1bef0",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "INP.Epikriza"
       }
      ],
@@ -3936,7 +4176,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -4044,11 +4284,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -4072,10 +4312,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-8a5ff478-8de2-5b75-bdf6-8da16adea1ae",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-8a5ff478-8de2-5b75-bdf6-8da16adea1ae",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-8a5ff478-8de2-5b75-bdf6-8da16adea1ae",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -4091,10 +4332,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-06T05:56:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -4107,11 +4353,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -4135,15 +4381,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-29902d5e-853b-5b56-8c7a-de838abde550",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-29902d5e-853b-5b56-8c7a-de838abde550",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-29902d5e-853b-5b56-8c7a-de838abde550",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "OPE.Protokol"
       }
      ],
@@ -4176,7 +4423,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -4518,11 +4765,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -4546,10 +4793,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Procedure/proc-surg-d5ff4922-6460-5322-a48b-20245f4655c5",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Procedure/proc-surg-d5ff4922-6460-5322-a48b-20245f4655c5",
    "resource": {
     "resourceType": "Procedure",
     "id": "proc-surg-d5ff4922-6460-5322-a48b-20245f4655c5",
+    "language": "cs",
     "status": "completed",
     "subject": {
      "reference": "Patient/syn-0001"
@@ -4563,6 +4811,11 @@
     "performedPeriod": {
      "start": "2020-01-06T07:00:00+01:00",
      "end": "2020-01-06T11:20:00+01:00"
+    },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/procedure-eu-core"
+     ]
     },
     "reasonCode": [
      {
@@ -4582,11 +4835,11 @@
     ],
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -4603,7 +4856,7 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "start",
@@ -4616,7 +4869,7 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -4629,7 +4882,7 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -4642,7 +4895,7 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -4655,7 +4908,7 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -4668,7 +4921,7 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -4681,7 +4934,7 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -4694,7 +4947,7 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -4707,7 +4960,7 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -4720,7 +4973,7 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -4733,7 +4986,7 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -4753,10 +5006,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-30df48d2-6d64-5b55-9f99-33b21a088fa6",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-30df48d2-6d64-5b55-9f99-33b21a088fa6",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-30df48d2-6d64-5b55-9f99-33b21a088fa6",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -4772,10 +5026,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-06T11:20:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -4788,11 +5047,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -4816,15 +5075,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-f82ad75b-a765-5176-80a7-b4880f4cb93e",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-f82ad75b-a765-5176-80a7-b4880f4cb93e",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-f82ad75b-a765-5176-80a7-b4880f4cb93e",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "INP.Epikriza"
       }
      ],
@@ -4857,7 +5117,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -4965,11 +5225,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -4993,10 +5253,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-5b87ca69-6307-510b-a5be-2b98eb02d07e",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-5b87ca69-6307-510b-a5be-2b98eb02d07e",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-5b87ca69-6307-510b-a5be-2b98eb02d07e",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -5012,10 +5273,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-07T06:45:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -5028,11 +5294,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -5056,15 +5322,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-02a59353-a6ba-5bfe-8f78-8c1dff5e4812",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-02a59353-a6ba-5bfe-8f78-8c1dff5e4812",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-02a59353-a6ba-5bfe-8f78-8c1dff5e4812",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "INP.Epikriza"
       }
      ],
@@ -5097,7 +5364,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -5205,11 +5472,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -5233,10 +5500,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-2db1d754-c1db-5efd-9f0b-3a78dfee5a41",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-2db1d754-c1db-5efd-9f0b-3a78dfee5a41",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-2db1d754-c1db-5efd-9f0b-3a78dfee5a41",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -5252,10 +5520,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-08T06:57:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -5268,11 +5541,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -5296,15 +5569,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-dd705dba-9f54-5eca-be99-cce7254308f1",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-dd705dba-9f54-5eca-be99-cce7254308f1",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-dd705dba-9f54-5eca-be99-cce7254308f1",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "INP.Epikriza"
       }
      ],
@@ -5337,7 +5611,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -5445,11 +5719,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -5473,10 +5747,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-0678761e-92e7-5624-9d18-ae4578eb0851",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-0678761e-92e7-5624-9d18-ae4578eb0851",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-0678761e-92e7-5624-9d18-ae4578eb0851",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -5492,10 +5767,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-09T06:36:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -5508,11 +5788,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -5536,15 +5816,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-5fe8d835-1168-5898-b22a-96a7d3a4388e",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-5fe8d835-1168-5898-b22a-96a7d3a4388e",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-5fe8d835-1168-5898-b22a-96a7d3a4388e",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "INP.Epikriza"
       }
      ],
@@ -5577,7 +5858,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -5685,11 +5966,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -5713,10 +5994,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-8ca88ba8-70be-5b88-b3e3-2f3a835ed3a1",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-8ca88ba8-70be-5b88-b3e3-2f3a835ed3a1",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-8ca88ba8-70be-5b88-b3e3-2f3a835ed3a1",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -5732,10 +6014,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-10T06:26:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -5748,11 +6035,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -5776,15 +6063,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-bf1ba50a-70d3-5b01-aae3-3fe0b049ac7c",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-bf1ba50a-70d3-5b01-aae3-3fe0b049ac7c",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-bf1ba50a-70d3-5b01-aae3-3fe0b049ac7c",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "INP.Epikriza"
       }
      ],
@@ -5817,7 +6105,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -5925,11 +6213,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -5953,10 +6241,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-8fde5dd5-2c0f-579d-b8e7-41b72af4b5b4",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-8fde5dd5-2c0f-579d-b8e7-41b72af4b5b4",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-8fde5dd5-2c0f-579d-b8e7-41b72af4b5b4",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -5972,10 +6261,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-11T05:43:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -5988,11 +6282,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -6016,15 +6310,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-a9695b31-b916-5c15-b075-02116f3cf924",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-a9695b31-b916-5c15-b075-02116f3cf924",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-a9695b31-b916-5c15-b075-02116f3cf924",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "INP.Epikriza"
       }
      ],
@@ -6057,7 +6352,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -6165,11 +6460,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -6193,10 +6488,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-abe3e821-dd17-58f3-b2df-6a73db35f152",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-abe3e821-dd17-58f3-b2df-6a73db35f152",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-abe3e821-dd17-58f3-b2df-6a73db35f152",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -6212,10 +6508,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-12T07:41:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -6228,11 +6529,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -6256,15 +6557,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-5926884c-83e9-5896-be5f-27548dc522ff",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-5926884c-83e9-5896-be5f-27548dc522ff",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-5926884c-83e9-5896-be5f-27548dc522ff",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "INP.Epikriza"
       }
      ],
@@ -6297,7 +6599,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -6405,11 +6707,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -6433,10 +6735,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-d23d0749-f819-5933-a038-2b880a4e1206",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-d23d0749-f819-5933-a038-2b880a4e1206",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-d23d0749-f819-5933-a038-2b880a4e1206",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -6452,10 +6755,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-13T06:49:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -6468,11 +6776,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -6496,10 +6804,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/ServiceRequest/sr-bfa573f9-8882-5483-9c13-c4ca2c4487cd",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/ServiceRequest/sr-bfa573f9-8882-5483-9c13-c4ca2c4487cd",
    "resource": {
     "resourceType": "ServiceRequest",
     "id": "sr-bfa573f9-8882-5483-9c13-c4ca2c4487cd",
+    "language": "cs",
     "status": "active",
     "intent": "order",
     "subject": {
@@ -6511,7 +6820,7 @@
     "authoredOn": "2020-01-13T20:43:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -6593,11 +6902,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -6621,10 +6930,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Procedure/proc-4896bc9a-f0fc-5b2d-b07f-2eafd121b677",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Procedure/proc-4896bc9a-f0fc-5b2d-b07f-2eafd121b677",
    "resource": {
     "resourceType": "Procedure",
     "id": "proc-4896bc9a-f0fc-5b2d-b07f-2eafd121b677",
+    "language": "cs",
     "status": "completed",
     "subject": {
      "reference": "Patient/syn-0001"
@@ -6636,9 +6946,14 @@
      "text": "Vygenerováno"
     },
     "performedDateTime": "2020-01-13T20:43:00+01:00",
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/procedure-eu-core"
+     ]
+    },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -6772,11 +7087,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -6800,15 +7115,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DiagnosticReport/dr-aca4735f-d8aa-511a-bd7f-e23923fd2c40",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DiagnosticReport/dr-aca4735f-d8aa-511a-bd7f-e23923fd2c40",
    "resource": {
     "resourceType": "DiagnosticReport",
     "id": "dr-aca4735f-d8aa-511a-bd7f-e23923fd2c40",
+    "language": "cs",
     "status": "unknown",
     "code": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "RIS.Nalez"
       }
      ],
@@ -6843,7 +7159,7 @@
     ],
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -7185,11 +7501,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -7206,7 +7522,7 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "start",
@@ -7226,15 +7542,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-2a5a5d01-7422-517d-a688-343f3ad9f53d",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-2a5a5d01-7422-517d-a688-343f3ad9f53d",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-2a5a5d01-7422-517d-a688-343f3ad9f53d",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "INP.Epikriza"
       }
      ],
@@ -7267,7 +7584,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -7375,11 +7692,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -7403,10 +7720,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-0884252a-d7a1-51a0-8c0f-fb242aae9fa3",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-0884252a-d7a1-51a0-8c0f-fb242aae9fa3",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-0884252a-d7a1-51a0-8c0f-fb242aae9fa3",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -7422,10 +7740,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-14T06:26:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -7438,11 +7761,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -7466,15 +7789,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-0ba40738-e778-5c16-a250-21eda1392fae",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-0ba40738-e778-5c16-a250-21eda1392fae",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-0ba40738-e778-5c16-a250-21eda1392fae",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "AMB.Zaznam"
       }
      ],
@@ -7507,7 +7831,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -7641,11 +7965,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -7669,10 +7993,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-f2a8e5c2-f287-536b-b65c-8bee0018c7c9",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-f2a8e5c2-f287-536b-b65c-8bee0018c7c9",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-f2a8e5c2-f287-536b-b65c-8bee0018c7c9",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -7688,10 +8013,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-14T13:59:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -7704,11 +8034,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -7732,15 +8062,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-671f2a0d-8b97-54f7-a641-ee0620ce0664",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-671f2a0d-8b97-54f7-a641-ee0620ce0664",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-671f2a0d-8b97-54f7-a641-ee0620ce0664",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "INP.Epikriza"
       }
      ],
@@ -7773,7 +8104,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -7881,11 +8212,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -7909,10 +8240,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-f8c2c60c-5e00-5898-a7d2-e496a812a0ea",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-f8c2c60c-5e00-5898-a7d2-e496a812a0ea",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-f8c2c60c-5e00-5898-a7d2-e496a812a0ea",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -7928,10 +8260,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-15T05:44:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -7944,11 +8281,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -7972,15 +8309,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-572366bb-9ff2-52c1-a071-094e95033af2",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-572366bb-9ff2-52c1-a071-094e95033af2",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-572366bb-9ff2-52c1-a071-094e95033af2",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "INP.Epikriza"
       }
      ],
@@ -8013,7 +8351,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -8121,11 +8459,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -8149,10 +8487,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-5412ff53-0144-5a7f-a079-850d44cd2971",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-5412ff53-0144-5a7f-a079-850d44cd2971",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-5412ff53-0144-5a7f-a079-850d44cd2971",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -8168,10 +8507,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-16T06:16:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -8184,11 +8528,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -8212,15 +8556,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-2a21d0dd-28c0-5679-abe1-3bcbb1833619",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-2a21d0dd-28c0-5679-abe1-3bcbb1833619",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-2a21d0dd-28c0-5679-abe1-3bcbb1833619",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "RCP.Hlavicka"
       }
      ],
@@ -8251,7 +8596,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -8359,11 +8704,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -8387,10 +8732,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-7285588e-bf1f-5898-9548-61a5767e6f69",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-7285588e-bf1f-5898-9548-61a5767e6f69",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-7285588e-bf1f-5898-9548-61a5767e6f69",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -8406,10 +8752,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-17T07:17:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -8422,11 +8773,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -8450,10 +8801,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/MedicationRequest/med-e6900af9-2a97-55ac-9f0a-8d1970496bd4",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/MedicationRequest/med-e6900af9-2a97-55ac-9f0a-8d1970496bd4",
    "resource": {
     "resourceType": "MedicationRequest",
     "id": "med-e6900af9-2a97-55ac-9f0a-8d1970496bd4",
+    "language": "cs",
     "status": "active",
     "intent": "order",
     "medicationCodeableConcept": {
@@ -8470,6 +8822,11 @@
     },
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
+    },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/medicationRequest-eu-core"
+     ]
     },
     "authoredOn": "2020-01-17T07:17:00+01:00",
     "dosageInstruction": [
@@ -8495,7 +8852,7 @@
     ],
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -8733,11 +9090,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -8761,10 +9118,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-484e9c2f-e832-5523-a5b0-a4d3a7b65dd4",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-484e9c2f-e832-5523-a5b0-a4d3a7b65dd4",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-484e9c2f-e832-5523-a5b0-a4d3a7b65dd4",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -8780,10 +9138,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-17T07:17:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -8796,11 +9159,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -8824,10 +9187,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/MedicationRequest/med-e3b16242-a1f0-540b-b170-bc55e6d38643",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/MedicationRequest/med-e3b16242-a1f0-540b-b170-bc55e6d38643",
    "resource": {
     "resourceType": "MedicationRequest",
     "id": "med-e3b16242-a1f0-540b-b170-bc55e6d38643",
+    "language": "cs",
     "status": "active",
     "intent": "order",
     "medicationCodeableConcept": {
@@ -8844,6 +9208,11 @@
     },
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
+    },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/medicationRequest-eu-core"
+     ]
     },
     "authoredOn": "2020-01-17T07:17:00+01:00",
     "dosageInstruction": [
@@ -8869,7 +9238,7 @@
     ],
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -9107,11 +9476,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -9135,10 +9504,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-4c7136bf-ebf8-5a40-83fa-5617f34ae7c8",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-4c7136bf-ebf8-5a40-83fa-5617f34ae7c8",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-4c7136bf-ebf8-5a40-83fa-5617f34ae7c8",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -9154,10 +9524,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-17T07:17:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -9170,11 +9545,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -9198,10 +9573,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/MedicationRequest/med-757e2997-9b20-5294-a06e-996c154e2a5f",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/MedicationRequest/med-757e2997-9b20-5294-a06e-996c154e2a5f",
    "resource": {
     "resourceType": "MedicationRequest",
     "id": "med-757e2997-9b20-5294-a06e-996c154e2a5f",
+    "language": "cs",
     "status": "active",
     "intent": "order",
     "medicationCodeableConcept": {
@@ -9218,6 +9594,11 @@
     },
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
+    },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/medicationRequest-eu-core"
+     ]
     },
     "authoredOn": "2020-01-17T07:17:00+01:00",
     "dosageInstruction": [
@@ -9243,7 +9624,7 @@
     ],
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -9481,11 +9862,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -9509,10 +9890,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-cc44d760-e426-5576-b28c-f819324d2295",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-cc44d760-e426-5576-b28c-f819324d2295",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-cc44d760-e426-5576-b28c-f819324d2295",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -9528,10 +9910,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-17T07:17:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -9544,11 +9931,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -9572,15 +9959,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-2101b4eb-4306-552d-b962-225ec6aa9dc5",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-2101b4eb-4306-552d-b962-225ec6aa9dc5",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-2101b4eb-4306-552d-b962-225ec6aa9dc5",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "INP.ZaverecnaZprava"
       }
      ],
@@ -9613,7 +10001,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -9747,11 +10135,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -9775,10 +10163,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-0092906b-fbf9-5c23-85f4-7f76d1afec2d",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-0092906b-fbf9-5c23-85f4-7f76d1afec2d",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-0092906b-fbf9-5c23-85f4-7f76d1afec2d",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -9794,10 +10183,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-17T12:00:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -9810,11 +10204,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -9838,15 +10232,16 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/DocumentReference/doc-bb9af4d1-1b05-5a57-86c7-14da97b5693a",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/DocumentReference/doc-bb9af4d1-1b05-5a57-86c7-14da97b5693a",
    "resource": {
     "resourceType": "DocumentReference",
     "id": "doc-bb9af4d1-1b05-5a57-86c7-14da97b5693a",
+    "language": "cs",
     "status": "current",
     "type": {
      "coding": [
       {
-       "system": "https://mezi-radky.cz/fhir/CodeSystem/typ-dokumentu",
+       "system": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
        "code": "AMB.Zaznam"
       }
      ],
@@ -9879,7 +10274,7 @@
     },
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-metadata",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-metadata",
       "extension": [
        {
         "url": "attributes",
@@ -10013,11 +10408,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -10041,10 +10436,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-a618080c-4987-57a8-b0fb-ff4a48477148",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-a618080c-4987-57a8-b0fb-ff4a48477148",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-a618080c-4987-57a8-b0fb-ff4a48477148",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -10060,10 +10456,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-27T08:59:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -10076,11 +10477,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "DateStart",
@@ -10104,10 +10505,11 @@
    }
   },
   {
-   "fullUrl": "https://mezi-radky.cz/fhir/Condition/cond-redcap-d500dc62-b723-5857-9254-27f65dbfa7e4",
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/Condition/cond-redcap-d500dc62-b723-5857-9254-27f65dbfa7e4",
    "resource": {
     "resourceType": "Condition",
     "id": "cond-redcap-d500dc62-b723-5857-9254-27f65dbfa7e4",
+    "language": "cs",
     "code": {
      "coding": [
       {
@@ -10123,10 +10525,15 @@
     "encounter": {
      "reference": "Encounter/enc-syn-0001"
     },
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     ]
+    },
     "recordedDate": "2020-01-06T08:00:00+01:00",
     "extension": [
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-field",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-field",
       "extension": [
        {
         "url": "field",
@@ -10139,11 +10546,11 @@
       ]
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-file",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-file",
       "valueString": "SYN-0001_documents_content.xml"
      },
      {
-      "url": "https://mezi-radky.cz/fhir/StructureDefinition/source-relative-datetime",
+      "url": "https://mezi-radky.duckdns.org/fhir/StructureDefinition/source-relative-datetime",
       "extension": [
        {
         "url": "start",
@@ -10157,12 +10564,81 @@
     "method": "PUT",
     "url": "Condition/cond-redcap-d500dc62-b723-5857-9254-27f65dbfa7e4"
    }
+  },
+  {
+   "fullUrl": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
+   "resource": {
+    "resourceType": "CodeSystem",
+    "id": "typ-dokumentu",
+    "language": "cs",
+    "url": "https://mezi-radky.duckdns.org/fhir/CodeSystem/typ-dokumentu",
+    "version": "1",
+    "name": "TypDokumentu",
+    "title": "Typ dokumentu",
+    "status": "active",
+    "caseSensitive": true,
+    "content": "fragment",
+    "concept": [
+     {
+      "code": "AMB.Karta"
+     },
+     {
+      "code": "AMB.Zaznam"
+     },
+     {
+      "code": "INP.Epikriza"
+     },
+     {
+      "code": "INP.HospZprava"
+     },
+     {
+      "code": "INP.PrijmaciZprava"
+     },
+     {
+      "code": "INP.ZaverecnaZprava"
+     },
+     {
+      "code": "LAB.Metoda"
+     },
+     {
+      "code": "LAB.Zadanka"
+     },
+     {
+      "code": "OPE.Protokol"
+     },
+     {
+      "code": "PAC.Alergie"
+     },
+     {
+      "code": "PAC.Anamneza"
+     },
+     {
+      "code": "RCP.Hlavicka"
+     },
+     {
+      "code": "RCP.Lek"
+     },
+     {
+      "code": "RIS.Nalez"
+     },
+     {
+      "code": "RIS.Vysetreni"
+     },
+     {
+      "code": "RIS.Zadanka"
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "CodeSystem/typ-dokumentu"
+   }
   }
  ],
  "meta": {
   "tag": [
    {
-    "system": "https://mezi-radky.cz/fhir/tags",
+    "system": "https://mezi-radky.duckdns.org/fhir/tags",
     "code": "fixture",
     "display": "Vygenerováno parserem src/xml_parser z dataset/synthetic/SYN-0001 (ne ručně psáno)"
    }

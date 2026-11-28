@@ -35,10 +35,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 PARSER_ANCHOR = date(2020, 1, 6)
-BASE = "https://mezi-radky.cz/fhir"
-RC_SYSTEM = "https://mezi-radky.cz/fhir/sid/rodne-cislo"  # same as backend/app/services/clinical.py
-TAG_SYSTEM = "https://mezi-radky.cz/fhir/CodeSystem/data-origin"
-MARK = "https://mezi-radky.cz/fhir/StructureDefinition/demo-enriched"
+BASE = "https://mezi-radky.duckdns.org/fhir"
+RC_SYSTEM = "https://mezi-radky.duckdns.org/fhir/sid/rodne-cislo"  # same as backend/app/services/clinical.py
+TAG_SYSTEM = "https://mezi-radky.duckdns.org/fhir/CodeSystem/data-origin"
+MARK = "https://mezi-radky.duckdns.org/fhir/StructureDefinition/demo-enriched"
 
 TEAM_KEYS = ("operater", "asistent_1", "asistent_2", "anesteziolog", "osetrujici_lekar", "vedouci_lekar",
              "zastupce_prednosty", "prakticky_lekar")

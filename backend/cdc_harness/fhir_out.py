@@ -14,7 +14,7 @@ from xml_parser.mapping import ATC_CZ_SYS
 
 from .models import AnalysisResult, Citation
 
-BASE = "https://mezi-radky.cz/fhir"
+BASE = "https://mezi-radky.duckdns.org/fhir"
 SD = BASE + "/StructureDefinition/"
 CS_GRADE = BASE + "/CodeSystem/clavien-dindo"
 CS_TEAM = BASE + "/CodeSystem/cdc-analysis"

@@ -15,10 +15,10 @@ from typing import Any
 
 from .timeutil import RelTime, parse_rel
 
-EXT_BASE = "https://mezi-radky.cz/fhir/StructureDefinition/"
+EXT_BASE = "https://mezi-radky.duckdns.org/fhir/StructureDefinition/"
 EXT_REL = EXT_BASE + "source-relative-datetime"
 EXT_META = EXT_BASE + "source-metadata"
-PSEUDONYM_SYSTEM = "https://mezi-radky.cz/fhir/sid/pseudonym"
+PSEUDONYM_SYSTEM = "https://mezi-radky.duckdns.org/fhir/sid/pseudonym"
 
 
 @dataclass(slots=True)
@@ -301,7 +301,7 @@ def parse_xml(path: str | Path) -> dict:
         version=spec.version,
     )
     resources = mapper.build_patient(patient)
-    return make_bundle(patient, resources, spec.base_url)
+    return make_bundle(patient, resources, spec.base_url, spec=spec)
 
 
 def case_from_xml(path: str | Path) -> CaseInput:

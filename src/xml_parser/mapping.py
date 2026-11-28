@@ -24,6 +24,33 @@ from .spec import SpecManager
 # (dlp-atc) is the Czech national version of the WHO ATC classification.
 MKN10_SYS = "https://uzis.cz/terminology/CodeSystem/mkn-10"
 ATC_CZ_SYS = "https://sukl.cz/terminology/CodeSystem/dlp-atc"
+LOINC_SYS = "http://loinc.org"
+UCUM_SYS = "http://unitsofmeasure.org"
+OBSERVATION_CATEGORY_SYS = "http://terminology.hl7.org/CodeSystem/observation-category"
+VITALSIGNS_PROFILE = "http://hl7.org/fhir/StructureDefinition/vitalsigns"
+DATA_ABSENT_REASON = "http://hl7.org/fhir/StructureDefinition/data-absent-reason"
+EU_PROFILES = {
+    "Patient": "http://hl7.eu/fhir/base/StructureDefinition/patient-eu-core",
+    "Condition": "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core",
+    "Procedure": "http://hl7.eu/fhir/base/StructureDefinition/procedure-eu-core",
+    "MedicationRequest": (
+        "http://hl7.eu/fhir/base/StructureDefinition/medicationRequest-eu-core"
+    ),
+    "AllergyIntolerance": (
+        "http://hl7.eu/fhir/base/StructureDefinition/allergyIntolerance-eu-core"
+    ),
+}
+# Czech source key -> (LOINC code, UCUM unit, UCUM code)
+VITAL_DEFINITIONS = {
+    "Vyska": ("8302-2", "cm", "cm"),
+    "Vaha": ("29463-7", "kg", "kg"),
+    "Teplota": ("8310-5", "°C", "Cel"),
+    "Tep": ("8867-4", "/min", "/min"),
+    "Systolicky": ("8480-6", "mm[Hg]", "mm[Hg]"),
+    "Diastolicky": ("8462-4", "mm[Hg]", "mm[Hg]"),
+    "Dechu": ("9279-1", "/min", "/min"),
+}
+BP_LOINC = "85354-9"
 DG_KEYS = ("DG", "DGH", "DGZakladni", "DGPrijeti", "DGOperace", "DGOperacni")
 VITAL_KEYS = ("Vyska", "Vaha", "Teplota", "Tep", "Systolicky", "Diastolicky", "Dechu")
 DOCUMENT_REFERENCE_TYPES = {
@@ -188,7 +215,13 @@ class Mapper:
         return f"{prefix}-{value}"
 
     def _base(self, resource_type: str, resource_id: str) -> dict:
-        return {"resourceType": resource_type, "id": resource_id}
+        return {"resourceType": resource_type, "id": resource_id, "language": "cs"}
+
+    def _apply_profile(self, resource: dict, url: str) -> None:
+        meta = resource.setdefault("meta", {})
+        profiles = meta.setdefault("profile", [])
+        if url not in profiles:
+            profiles.append(url)
 
     def _defaults(self, resource_type: str) -> dict:
         return self.spec.structural_defaults(resource_type)
@@ -450,6 +483,27 @@ class Mapper:
                 "value": self.patient.pseudonym,
             }
         ]
+        # The dataset is pseudonymised: required EU core demographics are
+        # explicitly marked as unknown (HL7 Europe "Handling Missing Data").
+        resource["name"] = [
+            {
+                "extension": [
+                    {
+                        "url": DATA_ABSENT_REASON,
+                        "valueCode": "unknown",
+                    }
+                ]
+            }
+        ]
+        resource["_birthDate"] = {
+            "extension": [
+                {
+                    "url": DATA_ABSENT_REASON,
+                    "valueCode": "unknown",
+                }
+            ]
+        }
+        self._apply_profile(resource, EU_PROFILES["Patient"])
         resource["extension"] = [
             self._raw_root_extension(),
             self._source_file_extension(),
@@ -468,6 +522,12 @@ class Mapper:
                 "subject": self._patient_ref(),
             }
         )
+        resource["identifier"] = [
+            {
+                "system": f"{self.base_url}/sid/pseudonym",
+                "value": self.patient.pseudonym,
+            }
+        ]
         period = self._period(
             operation.attrs.get("DTPrijeti"),
             operation.attrs.get("DTPropusteni"),
@@ -776,6 +836,8 @@ class Mapper:
         )
         if performed:
             resource["performedDateTime"] = performed
+        if "code" in resource and "performedDateTime" in resource:
+            self._apply_profile(resource, EU_PROFILES["Procedure"])
 
         identifiers = self._identifiers(doc, (("CisloZadanky", "cislo-zadanky"),))
         if identifiers:
@@ -817,6 +879,8 @@ class Mapper:
         )
         if period:
             resource["performedPeriod"] = period
+        if "code" in resource and "performedPeriod" in resource:
+            self._apply_profile(resource, EU_PROFILES["Procedure"])
 
         reasons = self._reason_codes(doc, ("DGOperacni", "DGOperace"))
         if reasons:
@@ -887,6 +951,7 @@ class Mapper:
                 "encounter": self._encounter_ref(),
             }
         )
+        self._apply_profile(resource, EU_PROFILES["MedicationRequest"])
         authored = self._date(
             doc.first_value("DateTimeofDocument"),
             doc=doc,
@@ -943,6 +1008,7 @@ class Mapper:
         content = doc.content
         if content != "":
             resource["code"] = {"text": content}
+            self._apply_profile(resource, EU_PROFILES["AllergyIntolerance"])
 
         extensions = [
             self._raw_document_extension(doc),
@@ -957,47 +1023,190 @@ class Mapper:
     # ------------------------------------------------------------------
     # vitální funkce
     # ------------------------------------------------------------------
+    def _vital_category(self) -> list[dict]:
+        return [
+            {
+                "coding": [
+                    {
+                        "system": OBSERVATION_CATEGORY_SYS,
+                        "code": "vital-signs",
+                        "display": "Vital Signs",
+                    }
+                ],
+                "text": "Vital Signs",
+            }
+        ]
+
     def _vital_observations(self, doc: RawDocument) -> list[dict]:
         out: list[dict] = []
         for key in VITAL_KEYS:
+            if key == "Systolicky":
+                out.extend(self._blood_pressure_observations(doc))
+                continue
+            if key == "Diastolicky":
+                continue
             for occurrence, item in enumerate(doc.items_with_key(key)):
-                raw = item.value
-                if raw == "":
+                if item.value == "":
                     continue
-                defaults = self._defaults("Observation")
-                resource = self._base(
-                    "Observation",
-                    self._rid("obs", doc.index, key, occurrence),
+                out.append(
+                    self._single_vital_observation(
+                        doc, key, occurrence, item.value
+                    )
                 )
-                resource.update(
-                    {
-                        "status": defaults["status"],
-                        "code": {"text": key},
-                        "subject": self._patient_ref(),
-                        "encounter": self._encounter_ref(),
-                    }
+        return out
+
+    def _single_vital_observation(
+        self,
+        doc: RawDocument,
+        key: str,
+        occurrence: int,
+        raw: str,
+        loinc: str | None = None,
+        include_loinc: bool = True,
+    ) -> dict:
+        defaults = self._defaults("Observation")
+        _, unit, ucum = VITAL_DEFINITIONS[key]
+        if include_loinc and loinc is None:
+            loinc = VITAL_DEFINITIONS[key][0]
+        resource = self._base(
+            "Observation",
+            self._rid("obs", doc.index, key, occurrence),
+        )
+        code: dict[str, Any] = {"text": key}
+        if include_loinc:
+            code["coding"] = [{"system": LOINC_SYS, "code": loinc}]
+        resource.update(
+            {
+                "status": defaults["status"],
+                "code": code,
+                "category": self._vital_category(),
+                "subject": self._patient_ref(),
+                "encounter": self._encounter_ref(),
+            }
+        )
+        effective = self._date(
+            doc.first_value("DateTimeofDocument"),
+            doc=doc,
+            field="DateTimeofDocument",
+        )
+        if effective:
+            resource["effectiveDateTime"] = effective
+        value = _parse_decimal(raw)
+        if value is not None:
+            resource["valueQuantity"] = {
+                "value": value,
+                "unit": unit,
+                "system": UCUM_SYS,
+                "code": ucum,
+            }
+            if include_loinc:
+                self._apply_profile(resource, VITALSIGNS_PROFILE)
+        else:
+            resource["valueString"] = raw
+        extensions = [
+            self._source_field_extension(key, raw),
+            self._source_file_extension(),
+        ]
+        self._append_optional(
+            extensions, self._relative_datetime_extension(doc=doc)
+        )
+        resource["extension"] = extensions
+        return resource
+
+    def _blood_pressure_observations(self, doc: RawDocument) -> list[dict]:
+        systolic = [
+            item for item in doc.items_with_key("Systolicky") if item.value != ""
+        ]
+        diastolic = [
+            item for item in doc.items_with_key("Diastolicky") if item.value != ""
+        ]
+        out: list[dict] = []
+        for occurrence in range(max(len(systolic), len(diastolic))):
+            s = systolic[occurrence] if occurrence < len(systolic) else None
+            d = diastolic[occurrence] if occurrence < len(diastolic) else None
+            if s is None or d is None:
+                key = "Systolicky" if s is not None else "Diastolicky"
+                item = s if s is not None else d
+                out.append(
+                    self._single_vital_observation(
+                        doc, key, occurrence, item.value, include_loinc=False
+                    )
                 )
-                effective = self._date(
-                    doc.first_value("DateTimeofDocument"),
-                    doc=doc,
-                    field="DateTimeofDocument",
+                continue
+            systolic_value = _parse_decimal(s.value)
+            diastolic_value = _parse_decimal(d.value)
+            if systolic_value is None or diastolic_value is None:
+                out.append(
+                    self._single_vital_observation(
+                        doc, "Systolicky", occurrence, s.value, include_loinc=False
+                    )
                 )
-                if effective:
-                    resource["effectiveDateTime"] = effective
-                value = _parse_decimal(raw)
-                if value is not None:
-                    resource["valueQuantity"] = {"value": value}
-                else:
-                    resource["valueString"] = raw
-                extensions = [
-                    self._source_field_extension(key, raw),
-                    self._source_file_extension(),
-                ]
-                self._append_optional(
-                    extensions, self._relative_datetime_extension(doc=doc)
+                out.append(
+                    self._single_vital_observation(
+                        doc, "Diastolicky", occurrence, d.value, include_loinc=False
+                    )
                 )
-                resource["extension"] = extensions
-                out.append(resource)
+                continue
+
+            defaults = self._defaults("Observation")
+            resource = self._base(
+                "Observation",
+                self._rid("obs-bp", doc.index, occurrence),
+            )
+            resource.update(
+                {
+                    "status": defaults["status"],
+                    "code": {
+                        "coding": [{"system": LOINC_SYS, "code": BP_LOINC}],
+                        "text": "Krevní tlak",
+                    },
+                    "category": self._vital_category(),
+                    "subject": self._patient_ref(),
+                    "encounter": self._encounter_ref(),
+                    "component": [
+                        {
+                            "code": {
+                                "coding": [{"system": LOINC_SYS, "code": "8480-6"}]
+                            },
+                            "valueQuantity": {
+                                "value": systolic_value,
+                                "unit": "mm[Hg]",
+                                "system": UCUM_SYS,
+                                "code": "mm[Hg]",
+                            },
+                        },
+                        {
+                            "code": {
+                                "coding": [{"system": LOINC_SYS, "code": "8462-4"}]
+                            },
+                            "valueQuantity": {
+                                "value": diastolic_value,
+                                "unit": "mm[Hg]",
+                                "system": UCUM_SYS,
+                                "code": "mm[Hg]",
+                            },
+                        },
+                    ],
+                }
+            )
+            effective = self._date(
+                doc.first_value("DateTimeofDocument"),
+                doc=doc,
+                field="DateTimeofDocument",
+            )
+            if effective:
+                resource["effectiveDateTime"] = effective
+            extensions = [
+                self._source_field_extension("Systolicky", s.value),
+                self._source_field_extension("Diastolicky", d.value),
+                self._source_file_extension(),
+            ]
+            self._append_optional(
+                extensions, self._relative_datetime_extension(doc=doc)
+            )
+            resource["extension"] = extensions
+            self._apply_profile(resource, VITALSIGNS_PROFILE)
+            out.append(resource)
         return out
 
     # ------------------------------------------------------------------
@@ -1039,6 +1248,7 @@ class Mapper:
                 "encounter": self._encounter_ref(),
             }
         )
+        self._apply_profile(resource, EU_PROFILES["Condition"])
         recorded = self._date(
             doc.first_value("DateTimeofDocument"),
             doc=doc,
@@ -1071,6 +1281,7 @@ class Mapper:
                 "encounter": self._encounter_ref(),
             }
         )
+        self._apply_profile(resource, EU_PROFILES["Condition"])
         operation = self.patient.operation
         surgery_date = self._date(
             operation.attrs.get("op_start"),

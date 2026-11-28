@@ -21,13 +21,39 @@ class BundleResult:
     issues: list[Issue]
 
 
+def code_system_resource(spec: SpecManager, base_url: str) -> dict:
+    """CodeSystem for the local ``TypDokumentu`` codes used by the parser."""
+    concepts = [
+        {"code": typ}
+        for typ, entry in sorted(spec.document_types.get("types", {}).items())
+        if isinstance(entry, dict) and entry.get("status") == "mapped"
+    ]
+    return {
+        "resourceType": "CodeSystem",
+        "id": "typ-dokumentu",
+        "language": "cs",
+        "url": f"{base_url.rstrip('/')}/CodeSystem/typ-dokumentu",
+        "version": spec.version,
+        "name": "TypDokumentu",
+        "title": "Typ dokumentu",
+        "status": "active",
+        "caseSensitive": True,
+        "content": "fragment",
+        "concept": concepts,
+    }
+
+
 def make_bundle(
     patient: RawPatient,
     resources: list[dict],
     base_url: str,
+    spec: SpecManager | None = None,
 ) -> dict:
+    bundle_resources = list(resources)
+    if spec is not None:
+        bundle_resources.append(code_system_resource(spec, base_url))
     entries: list[dict] = []
-    for resource in resources:
+    for resource in bundle_resources:
         resource_type = resource["resourceType"]
         resource_id = resource["id"]
         entries.append(
@@ -43,6 +69,7 @@ def make_bundle(
     return {
         "resourceType": "Bundle",
         "id": f"bundle-{patient.slug}",
+        "language": "cs",
         "type": "transaction",
         "entry": entries,
     }
@@ -70,13 +97,15 @@ def build_all(
             version=version,
         )
         resources = mapper.build_patient(patient)
-        bundle = make_bundle(patient, resources, base_url)
+        bundle = make_bundle(patient, resources, base_url, spec=spec)
         results.append(BundleResult(patient.pseudonym, bundle, resources, mapper.issues))
         issues.extend(mapper.issues)
         document_count += len(patient.operation.documents)
         for resource in resources:
             resource_type = resource["resourceType"]
             resource_counts[resource_type] = resource_counts.get(resource_type, 0) + 1
+        # Each bundle also carries the shared local CodeSystem.
+        resource_counts["CodeSystem"] = resource_counts.get("CodeSystem", 0) + 1
 
     stats = {
         "patients": len(results),

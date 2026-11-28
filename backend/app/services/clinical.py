@@ -10,7 +10,7 @@ from datetime import date, datetime, timedelta
 
 from cdc_harness.case import PSEUDONYM_SYSTEM, CaseDocument, CaseInput, case_from_bundle
 
-RC_SYSTEM = "https://mezi-radky.cz/fhir/sid/rodne-cislo"
+RC_SYSTEM = "https://mezi-radky.duckdns.org/fhir/sid/rodne-cislo"
 CLINICAL_TYPES = ("DocumentReference", "DiagnosticReport", "MedicationRequest", "Procedure", "Condition")
 SNOMED_NO_ALLERGY = "716186003"
 
