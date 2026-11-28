@@ -133,6 +133,11 @@ const consents = [
 const reviewCalls = [];
 
 const noteStore = {};
+// today's record (documentation/denni_zaznam.md)
+const DAILY_DATE = "2025-03-24";
+const YESTERDAY_RECORD = "EPIKRÍZA: 23. 3. 2025\nStav stabilizovaný. Plán: mobilizace.";
+const dailyPosts = [];
+let dailySaved = null;
 
 // ---------------------------------------------------------------- fake backend
 
@@ -224,6 +229,27 @@ function fakeFetch(url, init) {
       }
     }
     return Promise.resolve(json(c));
+  }
+  if (path === "/api/v1/encounters/enc-1/daily-record") {
+    if (method === "GET") {
+      const note = noteStore[DAILY_DATE];
+      return Promise.resolve(json({
+        encounter_id: "enc-1", date: DAILY_DATE, day: 12, simulated: true, text: note ? note.text : "",
+        draft_updated_at: null, draft_updated_by: null, saved: dailySaved, saved_differs: false,
+        previous: { text: YESTERDAY_RECORD, day: 11, date: "2025-03-23", document_id: "d11", written_in_app: false },
+        analysis_outdated: false,
+      }));
+    }
+    if (method === "POST") {
+      const body = JSON.parse(init.body);
+      dailyPosts.push(body);
+      noteStore[body.date] = { text: body.text };
+      dailySaved = { document_id: "doc-app-enc-1-20250324", text: body.text, saved_at: "2026-11-28T19:41:00Z", saved_by: "MUDr. Tereza Malá", version: "1" };
+      return Promise.resolve(json({
+        encounter_id: "enc-1", date: body.date, day: 12, simulated: true, text: body.text,
+        draft_updated_at: null, draft_updated_by: null, saved: dailySaved, saved_differs: false, previous: null, analysis_outdated: false,
+      }));
+    }
   }
   if (path === "/api/v1/encounters/enc-1/visit-note") {
     const date = u.searchParams.get("date");
@@ -420,6 +446,20 @@ async function main() {
   ta.dispatchEvent(new window.Event("input", { bubbles: true }));
   await waitFor(() => doc.getElementById("visitNoteStatus").textContent.includes("Uloženo"), 5000, "auto-save");
   assert(noteStore[new Date().toISOString().slice(0, 10)] === undefined || Object.values(noteStore).some((n) => n.text === "Dnes kontrola rány."), "note saved via PUT");
+  // the note belongs to the day of the hospitalization from the server (not the phone's calendar)
+  assert(noteStore[DAILY_DATE] && noteStore[DAILY_DATE].text === "Dnes kontrola rány.", "draft saved for the record day");
+
+  // paste yesterday's record (replaces the text after confirmation) and save into the documentation
+  window.confirm = () => true;
+  doc.querySelector('[data-action="paste-yesterday"]').click();
+  assert(doc.getElementById("visitNoteInput").value === YESTERDAY_RECORD, "yesterday's record pasted");
+  doc.getElementById("visitNoteInput").value = YESTERDAY_RECORD + " Dnes bez obtíží.";
+  doc.getElementById("visitNoteInput").dispatchEvent(new window.Event("input", { bubbles: true }));
+  doc.querySelector('[data-action="save-daily"]').click();
+  await waitFor(() => dailyPosts.length === 1, 5000, "daily record POST");
+  assert(dailyPosts[0].date === DAILY_DATE && dailyPosts[0].text === YESTERDAY_RECORD + " Dnes bez obtíží.", "saved text and day");
+  await waitFor(() => doc.getElementById("dailySavedInfo"), 5000, "saved info");
+  assert(doc.getElementById("dailySavedInfo").textContent.includes("Uloženo do dokumentace"), "saved into the documentation");
 
   assert(errors.length === 0, "no JS errors: " + errors.join(" | "));
   window.close();

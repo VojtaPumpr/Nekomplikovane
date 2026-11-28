@@ -7,6 +7,7 @@ import type {
   DocumentView,
   EncounterSummary,
   Grade,
+  DailyRecord,
   ImportRecord,
   IndicatorTable,
   Me,
@@ -15,6 +16,7 @@ import type {
   PatientDetail,
   PatientSummary,
   ReasonCode,
+  VisitNote,
   StatsQuery,
   TimelineResponse,
   TokenResponse,
@@ -128,6 +130,14 @@ export class ApiClient {
   startAnalysis = (eid: string) => this.request<AnalysisJob>("POST", `/encounters/${eid}/analyses`, {});
   job = (id: string) => this.request<AnalysisJob>("GET", `/analyses/${id}`);
   importFiles = (form: FormData) => this.request<{ imports: ImportRecord[] }>("POST", "/imports", undefined, form);
+
+  // today's record (denní záznam): draft = visit note, saved = FHIR DocumentReference
+  dailyRecord = (eid: string, date?: string) =>
+    this.request<DailyRecord>("GET", `/encounters/${eid}/daily-record${date ? `?date=${encodeURIComponent(date)}` : ""}`);
+  saveDailyRecord = (eid: string, text: string, date?: string) =>
+    this.request<DailyRecord>("POST", `/encounters/${eid}/daily-record`, { text, ...(date ? { date } : {}) });
+  saveVisitNote = (eid: string, date: string, text: string) =>
+    this.request<VisitNote>("PUT", `/encounters/${eid}/visit-note`, { date, text });
 
   // management statistics (role management / admin)
   pancreasStats = (q: StatsQuery = {}) => {

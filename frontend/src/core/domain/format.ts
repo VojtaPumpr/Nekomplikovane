@@ -18,3 +18,13 @@ export function pluralDays(n: number): string {
   if (n >= 2 && n <= 4) return `${n} dny`;
   return `${n} dní`;
 }
+
+/** UTC timestamp (…Z) shown in the device's local time: "28. 11. 2026 20:41". */
+export function formatLocalDateTime(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return formatDateTime(iso);
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  return `${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()} ${hh}:${mm}`;
+}

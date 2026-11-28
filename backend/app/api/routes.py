@@ -270,6 +270,43 @@ def save_visit_note(
     return _visit_note_view(c, encounter_id, body.date, note)
 
 
+@router.get("/encounters/{encounter_id}/daily-record", response_model=s.DailyRecord, tags=["encounters"])
+def daily_record(
+    encounter_id: str,
+    date: str | None = Query(None, description="YYYY-MM-DD; default = clinical today of the hospitalization"),
+    user=Depends(require_roles(*READERS)),
+    c=Depends(container),
+):
+    """Today's record: draft, saved document and yesterday's record to paste (documentation/denni_zaznam.md)."""
+    _encounter_access(c, user, encounter_id)
+    try:
+        if date:
+            date_type.fromisoformat(date)
+    except ValueError:
+        raise HTTPException(422, "Datum ve tvaru YYYY-MM-DD.")
+    view = c.daily.view(encounter_id, date)
+    if view is None:
+        raise HTTPException(404, "Hospitalizace nemá datum operace.")
+    return view
+
+
+@router.post("/encounters/{encounter_id}/daily-record", response_model=s.DailyRecord, tags=["encounters"])
+def save_daily_record(
+    encounter_id: str,
+    body: s.DailyRecordRequest,
+    user=Depends(require_roles(*DOCTOR)),
+    c=Depends(container),
+):
+    """Save today's record into the documentation (FHIR DocumentReference INP.Epikriza)."""
+    _encounter_access(c, user, encounter_id)
+    try:
+        if body.date:
+            date_type.fromisoformat(body.date)
+        return c.daily.save(encounter_id, body.date, body.text, user)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc) or "Datum ve tvaru YYYY-MM-DD.")
+
+
 # ---------------------------------------------------------------- review
 
 

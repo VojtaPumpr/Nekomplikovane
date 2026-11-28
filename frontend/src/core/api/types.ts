@@ -44,4 +44,5 @@ export interface StatsQuery {
   year_from?: number | null;
   year_to?: number | null;
 }
-
+export type DailyRecord = S["DailyRecord"];
+export type VisitNote = S["VisitNote"];

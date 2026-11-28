@@ -98,3 +98,14 @@ Popis: `documentation/demo_dataset.md`.
 - **2026-11-28 – V demo datech se `D±N` nahrazují daty jen v textech dokumentů (`<Content>`), atributy a metadata XML zůstávají `D±N`.** – Parser formát `D±N` vyžaduje a z atributů staví strukturované časy; absolutní časy ve FHIR dává `enrich_demo_fhir.py`. Statistiky čtou z textu obě podoby (`day_of`).
 - **2026-11-28 – Rozklik statistik: oddělení → operatéři (`StatsRow.children`, `kind: subgroup`), navíc seskupení „Podle lékaře“.** Operatér = `Procedure.performer` s funkcí „operatér“ u primární resekce. – Přání týmu; standardizace stejným modelem jako celá nemocnice, malé počty označené poznámkou.
 
+## Dnešní záznam (denní epikríza)
+
+Popis: `documentation/denni_zaznam.md`.
+
+- **2026-11-28 – Koncept = dosavadní poznámka vizity (AppRepository), uložený záznam = FHIR `DocumentReference` `INP.Epikriza` ve tvaru parseru.** – Koncept se píše průběžně (i z telefonu) a nemá patřit do dokumentace; uložený záznam musí být součástí dokumentace, aby ho viděla časová osa, LLM analýza i statistiky bez dalších úprav.
+- **2026-11-28 – Jeden dokument na hospitalizaci a den (`doc-app-<encounter>-<YYYYMMDD>`), opakované uložení = nová verze téhož zdroje.** – Oprava bez duplicit v časové ose a bez mazání (FHIR historie).
+- **2026-11-28 – „Včerejší záznam“ = poslední epikríza před dneškem (importovaná i zapsaná v aplikaci).**
+- **2026-11-28 – „Dnes“ určuje server: skutečné datum u probíhající hospitalizace, u ukončené (demo) den po poslední importované epikríze.** – Demo data jsou z let 2022–2025; skutečné datum by záznam zařadilo např. na D+900.
+- **2026-11-28 – Do dokumentace ukládá jen lékař, z telefonu i z webu; sestra/admin vidí na webu jen pro čtení.**
+- **2026-11-28 – Po uložení se analýza komplikací nespouští automaticky, UI nabídne nové spuštění („analysis_outdated“).** – Každé spuštění volá LLM.
+

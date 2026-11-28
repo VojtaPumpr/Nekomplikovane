@@ -278,6 +278,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/encounters/{encounter_id}/daily-record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Daily Record
+         * @description Today's record: draft, saved document and yesterday's record to paste (documentation/denni_zaznam.md).
+         */
+        get: operations["daily_record_api_v1_encounters__encounter_id__daily_record_get"];
+        put?: never;
+        /**
+         * Save Daily Record
+         * @description Save today's record into the documentation (FHIR DocumentReference INP.Epikriza).
+         */
+        post: operations["save_daily_record_api_v1_encounters__encounter_id__daily_record_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/complications/{complication_id}/confirm": {
         parameters: {
             query?: never;
@@ -1148,6 +1172,90 @@ export interface components {
             updated_at: string | null;
             /** Updated By */
             updated_by: string | null;
+        };
+        /**
+         * DailyRecord
+         * @description Today's record (epikríza) of a hospitalization: draft, saved document and yesterday's record.
+         */
+        DailyRecord: {
+            /** Encounter Id */
+            encounter_id: string;
+            /**
+             * Date
+             * @description day of the record, ISO YYYY-MM-DD
+             */
+            date: string;
+            /**
+             * Day
+             * @description day relative to the operation (D+N)
+             */
+            day: number;
+            /**
+             * Simulated
+             * @description finished hospitalization (demo data): 'today' = day after the last epicrisis
+             */
+            simulated: boolean;
+            /**
+             * Text
+             * @description latest draft, otherwise the saved record
+             */
+            text: string;
+            /** Draft Updated At */
+            draft_updated_at: string | null;
+            /** Draft Updated By */
+            draft_updated_by: string | null;
+            saved: components["schemas"]["SavedRecord"] | null;
+            /**
+             * Saved Differs
+             * @description the draft was edited after saving into the documentation
+             */
+            saved_differs: boolean;
+            /** @description yesterday's record: the latest epicrisis before this day */
+            previous: components["schemas"]["PreviousRecord"] | null;
+            /**
+             * Analysis Outdated
+             * @description the record was saved after the last complication analysis
+             */
+            analysis_outdated: boolean;
+        };
+        /** DailyRecordRequest */
+        DailyRecordRequest: {
+            /**
+             * Date
+             * @description YYYY-MM-DD; default = clinical today of the hospitalization
+             */
+            date?: string | null;
+            /** Text */
+            text: string;
+        };
+        /** PreviousRecord */
+        PreviousRecord: {
+            /** Text */
+            text: string;
+            /** Day */
+            day: number;
+            /** Date */
+            date: string | null;
+            /** Document Id */
+            document_id: string;
+            /** Written In App */
+            written_in_app: boolean;
+        };
+        /** SavedRecord */
+        SavedRecord: {
+            /** Document Id */
+            document_id: string;
+            /** Text */
+            text: string;
+            /**
+             * Saved At
+             * @description real time of saving (UTC); the document date is the record day
+             */
+            saved_at: string | null;
+            /** Saved By */
+            saved_by: string | null;
+            /** Version */
+            version: string | null;
         };
         /** VisitNoteRequest */
         VisitNoteRequest: {
@@ -2150,6 +2258,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IndicatorTable"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    daily_record_api_v1_encounters__encounter_id__daily_record_get: {
+        parameters: {
+            query?: {
+                /** @description YYYY-MM-DD; default = clinical today of the hospitalization */
+                date?: string | null;
+            };
+            header?: never;
+            path: {
+                encounter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyRecord"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_daily_record_api_v1_encounters__encounter_id__daily_record_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DailyRecordRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyRecord"];
                 };
             };
             /** @description Validation Error */

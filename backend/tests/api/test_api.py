@@ -382,3 +382,60 @@ def test_stats_operator_drill_down(client, management):
     assert t["rows"][0]["children"][0]["kind"] == "subgroup"
     by_op = client.get(f"{API}/stats/pancreas-resections", params={"group_by": "operator"}, headers=management).json()
     assert by_op["group_by"] == "operator" and by_op["rows"]
+
+
+# ---------------------------------------------------------------- today's record (denní záznam)
+
+
+def test_daily_record_paste_yesterday_and_save_to_fhir(client, doctor, staff, patient, container):
+    eid = enc_of(client, doctor, "pat-07")
+    url = f"{API}/encounters/{eid}/daily-record"
+    v = client.get(url, headers=doctor).json()
+    # finished demo hospitalization -> simulated today = day after the last epicrisis
+    assert v["simulated"] is True and v["text"] == "" and v["saved"] is None
+    prev = v["previous"]
+    assert prev and prev["day"] == v["day"] - 1 and prev["text"].startswith("EPIKRÍZA") and not prev["written_in_app"]
+    assert client.get(url, headers=staff).status_code == 200
+    assert client.get(url, headers=patient).status_code == 403
+
+    text = prev["text"] + "\nDnes: afebrilní, rána klidná."
+    assert client.post(url, json={"text": text}, headers=staff).status_code == 403
+    saved = client.post(url, json={"text": text}, headers=doctor).json()
+    assert saved["date"] == v["date"] and saved["text"] == text
+    assert saved["saved"]["version"] == "1" and saved["saved"]["saved_by"]
+    assert saved["analysis_outdated"] is True  # pat-07 has an analysis from before
+
+    # FHIR DocumentReference like the parser's (type, relative day, encounter)
+    doc = container.fhir.get("DocumentReference", saved["saved"]["document_id"])
+    assert doc["type"]["text"] == "INP.Epikriza" and doc["context"]["encounter"][0]["reference"] == f"Encounter/{eid}"
+    assert doc["meta"]["tag"][0]["code"] == "app-entered"
+    rel = next(e for e in doc["extension"] if e["url"].endswith("source-relative-datetime"))
+    assert rel["extension"][0]["valueString"].startswith(f"D+{v['day']} ")
+
+    # the new day is in the timeline and its documents
+    days = client.get(f"{API}/encounters/{eid}/timeline", headers=doctor).json()["days"]
+    assert v["day"] in [d["day"] for d in days]
+    detail = client.get(f"{API}/encounters/{eid}/days/{v['day']}", headers=doctor).json()
+    assert any(d["document_type"] == "INP.Epikriza" and d["text"] == text for d in detail["documents"])
+
+    # saving again the same day = new version of the same document (history kept)
+    again = client.post(url, json={"date": v["date"], "text": text + " Oprava."}, headers=doctor).json()
+    assert again["saved"]["document_id"] == saved["saved"]["document_id"] and again["saved"]["version"] == "2"
+    assert len(container.fhir.history("DocumentReference", saved["saved"]["document_id"])) == 2
+
+    # the next day offers today's record as "yesterday"
+    from datetime import date, timedelta
+    nxt = (date.fromisoformat(v["date"]) + timedelta(days=1)).isoformat()
+    n = client.get(url, params={"date": nxt}, headers=doctor).json()
+    assert n["previous"]["written_in_app"] is True and n["previous"]["text"].endswith("Oprava.")
+    assert client.post(url, json={"text": ""}, headers=doctor).status_code == 422
+    assert client.get(url, params={"date": "zitra"}, headers=doctor).status_code == 422
+
+
+def test_daily_record_draft_is_prefilled(client, doctor):
+    eid = enc_of(client, doctor, "pat-03")
+    url = f"{API}/encounters/{eid}/daily-record"
+    v = client.get(url, headers=doctor).json()
+    client.put(f"{API}/encounters/{eid}/visit-note", json={"date": v["date"], "text": "Krátká poznámka z vizity"}, headers=doctor)
+    v2 = client.get(url, headers=doctor).json()
+    assert v2["text"] == "Krátká poznámka z vizity" and v2["saved"] is None and v2["draft_updated_by"]
