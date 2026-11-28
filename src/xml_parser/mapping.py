@@ -4,7 +4,7 @@ Pravidla:
 - žádný fallback mezi různými zdrojovými poli,
 - žádné výchozí klinické texty ani dopočty,
 - každý zdrojový atribut a Item zůstává v ``source-metadata`` extension,
-- jediné přidané kódy jsou ty uvedené v ``spec/code_mappings.json``.
+- kódy se doplňují jen explicitními pravidly (MKN-10, ATC).
 """
 
 from __future__ import annotations
@@ -938,13 +938,7 @@ class Mapper:
             resource["recordedDate"] = recorded
 
         content = doc.content
-        mapping = self.spec.code_mapping("PAC.Alergie", "Content", content.strip())
-        if mapping:
-            resource["code"] = {
-                "coding": [mapping],
-                "text": content,
-            }
-        elif content != "":
+        if content != "":
             resource["code"] = {"text": content}
 
         extensions = [

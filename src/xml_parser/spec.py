@@ -48,7 +48,6 @@ class SpecManager:
         self._paths = {
             "document_types": self.spec_dir / "document_types.json",
             "item_keys": self.spec_dir / "item_keys.json",
-            "code_mappings": self.spec_dir / "code_mappings.json",
             "fhir_defaults": self.spec_dir / "fhir_defaults.json",
             "dataset": self.spec_dir / "dataset.json",
         }
@@ -58,7 +57,6 @@ class SpecManager:
 
         self.document_types = _load_json(self._paths["document_types"])
         self.item_keys = _load_json(self._paths["item_keys"])
-        self.code_mappings = _load_json(self._paths["code_mappings"])
         self.fhir_defaults = _load_json(self._paths["fhir_defaults"])
         self.dataset = _load_json(self._paths["dataset"])
         self.dirty = False
@@ -118,18 +116,6 @@ class SpecManager:
                 f"fhir_defaults.json nemá strukturální minimum pro {resource_type!r}"
             )
         return value
-
-    def code_mapping(self, typ: str, field: str, value: str) -> dict | None:
-        by_type = self.code_mappings.get(typ)
-        if not isinstance(by_type, dict):
-            return None
-        by_field = by_type.get(field)
-        if not isinstance(by_field, dict):
-            return None
-        mapped = by_field.get(value)
-        if isinstance(mapped, dict) and mapped.get("system") and mapped.get("code"):
-            return {"system": str(mapped["system"]), "code": str(mapped["code"])}
-        return None
 
     def spec_summary(self) -> dict:
         types = self._types()

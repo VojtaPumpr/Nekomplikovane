@@ -30,24 +30,10 @@ class AllergyTest(unittest.TestCase):
     def test_all_content_values_are_exact(self) -> None:
         for content in ("neguje", "PNC - exantém", "jód - kopřivka", "Algifen"):
             resource = self._allergy_resource(content)
-            self.assertEqual(resource["code"]["text"], content)
-
-    def test_neguje_is_mapped_but_text_is_unchanged(self) -> None:
-        resource = self._allergy_resource("neguje")
-        self.assertEqual(resource["code"]["text"], "neguje")
-        self.assertEqual(
-            resource["code"]["coding"],
-            [{"system": "http://snomed.info/sct", "code": "716186003"}],
-        )
-        self.assertNotIn("clinicalStatus", resource)
-        self.assertNotIn("verificationStatus", resource)
-        self.assertNotIn("note", resource)
-
-    def test_other_values_have_no_coding_and_are_not_split(self) -> None:
-        for content in ("PNC - exantém", "jód - kopřivka", "Algifen"):
-            resource = self._allergy_resource(content)
-            self.assertNotIn("coding", resource["code"])
-            self.assertEqual(resource["code"]["text"], content)
+            self.assertEqual(resource["code"], {"text": content})
+            self.assertNotIn("clinicalStatus", resource)
+            self.assertNotIn("verificationStatus", resource)
+            self.assertNotIn("note", resource)
 
 
 if __name__ == "__main__":
