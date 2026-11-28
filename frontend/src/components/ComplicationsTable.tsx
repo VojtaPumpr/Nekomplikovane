@@ -115,10 +115,13 @@ export function ConfirmCell({ c, h }: { c: Complication; h: ReviewHandlers }) {
 
 function RowMenu({ c, h }: { c: Complication; h: ReviewHandlers }) {
   const [open, setOpen] = useState(false);
+  const confirmed = isPhysicianConfirmed(c);
   const items: [string, () => void][] = [];
-  if (h.canReview) items.push(["Změnit stupeň", () => h.onRegrade(c)]);
-  if (h.canReview && c.status !== "ai_suspected") items.push(["Zamítnout", () => h.onReject(c)]);
-  if (h.canReview && c.can_undo) items.push([isPhysicianConfirmed(c) ? "Odvolat potvrzení" : "Vrátit poslední akci", () => h.onUndo(c)]);
+  if (h.canReview && !confirmed) {
+    items.push(["Změnit stupeň", () => h.onRegrade(c)]);
+    if (c.status !== "ai_suspected") items.push(["Zamítnout", () => h.onReject(c)]);
+  }
+  if (h.canReview && c.can_undo) items.push([confirmed ? "Odvolat potvrzení" : "Vrátit poslední akci", () => h.onUndo(c)]);
   if (h.onHistory) items.push(["Historie", () => h.onHistory!(c)]);
   if (!items.length) return null;
   return (

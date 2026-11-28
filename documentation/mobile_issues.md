@@ -23,8 +23,10 @@ Stav k 2026-11-28. Problémy, omezení a otevřené otázky mobilní aplikace
 - **Auto-save** je s debounce 800 ms + uložení při odchodu z obrazovky.
   Offline: text zůstává v poli, zobrazí se „Nepodařilo se uložit“.
 - **Komplikace v mobilu lze upravovat jako na webu** (potvrdit, zamítnout
-  s důvodem, změnit stupeň, vrátit poslední akci, historie, odebrat/obnovit
-  citaci). Akce vidí jen role `doctor`; ostatní role vidí výsledek read-only.
+  s důvodem, změnit stupeň, odvolat potvrzení / vrátit poslední akci do
+  10 minut, historie, odebrat/obnovit citaci). Po odvolání potvrzení se znovu
+  zobrazí Potvrdit / Zamítnout / Změnit stupeň. Akce vidí jen role `doctor`;
+  ostatní role vidí výsledek read-only.
 - **Hvězdička u pacienta je interaktivní** (role `doctor`): přidá/odebere
   pacienta do „Moji pacienti“.
 - **Předchozí hospitalizace** jsou v mobilu zobrazené jako přehled (datum,

@@ -223,7 +223,12 @@ describe("Confirmed by physician column", () => {
     const box = within(row).getByRole("checkbox", { name: "Odvolat potvrzení" });
     expect(box).toBeChecked();
     expect(box).toBeEnabled();
-    await userEvent.click(box);
+    // after confirmation there is no reject / regrade in the menu
+    await userEvent.click(within(row).getByRole("button", { name: "Další akce" }));
+    expect(screen.queryByText("Změnit stupeň")).toBeNull();
+    expect(screen.queryByText("Zamítnout")).toBeNull();
+    expect(screen.getByText("Odvolat potvrzení")).toBeInTheDocument();
+    await userEvent.click(screen.getByText("Odvolat potvrzení"));
     expect(h.calls).toEqual(["undo:an-1.C1"]);
   });
 });
