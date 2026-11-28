@@ -39,3 +39,18 @@ def test_lenient_day_parsing():
         {"complications": [{"description": "x", "onset_day": "D+5", "evidence": [{"segment_id": "D1:L1", "quote": "q"}]}]}
     )
     assert out.complications[0].onset_day == 5
+
+
+def test_real_client_log_with_context(tmp_path):
+    # regression: CallContext has slots=True (no __dict__); logging crashed every real LLM call
+    from cdc_harness.llm_client import OpenAICompatClient
+
+    client = object.__new__(OpenAICompatClient)
+    client.model = "m"
+    client._log_path = tmp_path / "calls.jsonl"
+    import threading
+
+    client._lock = threading.Lock()
+    client._log([{"role": "user", "content": "x"}], "y", {}, 0.1, CallContext("SYN-0001", "extract", 2), None)
+    rec = json.loads(client._log_path.read_text(encoding="utf-8"))
+    assert rec["context"] == {"case_id": "SYN-0001", "step": "extract", "run": 2, "attempt": 1}

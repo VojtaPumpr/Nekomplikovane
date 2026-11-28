@@ -22,6 +22,8 @@
 | 10 | **Zadání:** odkaz `documentation/agents` v zadání = soubor `documentation/AGENTS.md`. | — |
 | 12 | **Prostředí agenta:** build Docker image aplikace selhal na TLS proxy (pip uvnitř kontejneru). | neověřeno – ověřit `make up` u týmu |
 | 11 | **Few-shot nad IRIS:** pokud index obsahuje záznamy a není nainstalováno `sentence-transformers`, retriever se vypne s chybou v logu a analýza běží bez few-shot. | chování záměrné; pro few-shot `pip install sentence-transformers` |
+| 13 | **Můj kód (první běh se skutečným LLM, 2026-11-28):** `OpenAICompatClient._log` používal `context.__dict__`, ale `CallContext` má `slots=True` → každé skutečné volání LLM spadlo na `AttributeError`. Testy to nezachytily (používají `FakeLLMClient`). | opraveno (`asdict`) + regresní test |
+| 14 | **Citace (gpt-oss-120b-local, SYN-0001):** model uvedl `D13:L8`, text je na `D13:L10` → mimo ±1 řádek → `CITATION_NOT_FOUND`, léčba se nezapočítala do stupně. | opraveno – záložní hledání v celém citovaném dokumentu (jen exact/normalized, nejbližší řádek první) + testy |
 
 ---
 

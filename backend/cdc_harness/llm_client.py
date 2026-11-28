@@ -11,7 +11,7 @@ import json
 import os
 import threading
 import time
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -151,7 +151,7 @@ class OpenAICompatClient:
         rec = {
             "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
             "model": self.model,
-            "context": context.__dict__ if context else None,
+            "context": asdict(context) if context else None,
             "usage": usage,
             "latency_s": round(latency, 3),
             "messages": messages,
