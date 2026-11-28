@@ -47,6 +47,7 @@ je vždy v extension `source-relative-datetime`.
 | `spec/document_types.json` | všechny `TypDokumentu` a jejich FHIR resource |
 | `spec/item_keys.json` | všechny `Metadata/Item@Key` a jejich cíle |
 | `spec/fhir_defaults.json` | povinné strukturální minimum FHIR |
+| `spec/icd10_map.json` | explicitní převod MKN-10 → WHO ICD-10 (jen uvedené kódy) |
 | `spec/dataset.json` | anchor, timezone, base URL, verze |
 
 `base_url` v `spec/dataset.json` je **kanonický namespace**, ne adresa živého
@@ -87,7 +88,7 @@ zůstává vždy i v `source-metadata` extension.
 
 | Zdroj | Cíl | Kanonický systém |
 |---|---|---|
-| `DG`, `DGH`, `DGZakladni`, `DGPrijeti`, `DGOperace`, `DGOperacni`, `REDCap/@dg` | `Condition.code`, `*.reasonCode` | MKN-10: `https://uzis.cz/terminology/CodeSystem/mkn-10` |
+| `DG`, `DGH`, `DGZakladni`, `DGPrijeti`, `DGOperace`, `DGOperacni`, `REDCap/@dg` | `Condition.code`, `*.reasonCode` | MKN-10: `https://uzis.cz/terminology/CodeSystem/mkn-10` + volitelně WHO ICD-10 |
 | `ATC` | `MedicationRequest.medicationCodeableConcept.coding` | ATC CZ: `https://sukl.cz/terminology/CodeSystem/dlp-atc` |
 | `TypDokumentu` | `DocumentReference.type` | lokální `{base_url}/CodeSystem/typ-dokumentu` |
 
@@ -95,6 +96,9 @@ zůstává vždy i v `source-metadata` extension.
   `1.2.203.24341.11.2.1`). Kód se bere jako první token, bez teček a velkými
   písmeny; musí odpovídat `^[A-Z]\d{2,4}$`. Co neodpovídá, zůstane jen jako
   `code.text`, žádný kód se nevymýšlí.
+- **WHO ICD-10** – druhý `coding` se přidá jen pro kódy uvedené v
+  `spec/icd10_map.json` (MKN-10 kód → ICD-10 kód s tečkou a display). Kód, který
+  v mapě není, dostane jen MKN-10; nic se nedovozuje.
 - **ATC CZ** (`dlp-atc`, SÚKL) – česká národní verze WHO ATC. Kódy v datasetu
   (`A02BC02`, `B01AB05`, …) jsou kódy ATC a používají se beze změny.
 
@@ -120,6 +124,12 @@ zůstává vždy i v `source-metadata` extension.
   `diagnosticReport-eu-core` vyžaduje extension `DiagnosticReportCompositionR5`.
 - `Encounter.identifier` nese pseudonym případu (stejný systém jako
   `Patient.identifier`).
+- Každý resource má `text.status = "generated"` a `text.div` s krátkým souhrnem
+  z už existujících polí (bez nových klinických údajů). Tím mizí warning `dom-6`.
+- Lokální `StructureDefinition` pro `source-*` extensiony a
+  `CodeSystem/typ-dokumentu` jsou v `src/xml_parser/ig/`. Díky tomu projde
+  striktní validace i bez `-extension any`; při novém `TypDokumentu` nebo novém
+  raw klíči je potřeba IG doplnit.
 - Každý bundle obsahuje `CodeSystem/typ-dokumentu` (`content: "fragment"`) se
   všemi mapovanými `TypDokumentu`, aby byly lokální kódy dohledatelné.
 
@@ -142,35 +152,31 @@ Tlak je jeden panel s komponentami, jak vyžaduje FHIR profil `bp`.
 
 ### Ověření proti EU profilům
 
-Oficiální HL7 validátor s balíčky `hl7.fhir.eu.base#2.0.1` a
-`hl7.fhir.cz.terminology#0.3.0`:
+Oficiální HL7 validátor s balíčky `hl7.fhir.eu.base#2.0.1`,
+`hl7.fhir.cz.terminology#0.3.0` a lokálním IG:
 
 ```sh
 java -jar validator_cli.jar bundle.json -version 4.0.1 \
   -ig hl7.fhir.eu.base#2.0.1 -ig hl7.fhir.cz.terminology#0.3.0 \
-  -extension any -tx n/a
+  -ig src/xml_parser/ig -tx n/a
 ```
 
-Pro SYN-0001 vychází **0 errors**; zůstávají jen warnings (chybějící narrative,
-best-practice `performer`, offline terminologie). Na vzorku 10 případů zůstávají
-**6 errors typu `ait-1`** u `AllergyIntolerance`: zdroj neobsahuje
-`clinicalStatus` a FHIR ho vyžaduje, pokud `verificationStatus` není
-`entered-in-error`. Validátor nepřijímá `data-absent-reason` u required binding
-`allergyintolerance-clinical`; je potřeba klinické rozhodnutí (doplnit stav ze
-zdroje, nebo alergie mapovat jinak). `-extension any` je potřeba, protože lokální
-`source-*` extensiony zatím nejsou publikované jako `StructureDefinition`; bez
-něj validátor hlásí „extension could not be found“.
-Striktní validace by vyžadovala lokální IG nebo zploštění raw metadat.
+Pro SYN-0001 vychází **0 errors**; zůstávají jen warnings (best-practice
+`performer`, metadata-only attachment bez MIME typu, offline terminologie).
+Na vzorku 10 případů zůstává **6 errors typu `ait-1`** u `AllergyIntolerance`:
+zdroj neobsahuje `clinicalStatus` a FHIR ho vyžaduje, pokud
+`verificationStatus` není `entered-in-error`. Validátor nepřijímá
+`data-absent-reason` u required binding `allergyintolerance-clinical`. Podle
+rozhodnutí z 2026-11-29 se stav **nevymýšlí** a `ait-1` zůstává známou datovou
+mezerou.
 
 ### Zatím nedělané (další kroky)
 
-- Publikovat lokální `StructureDefinition` pro `source-*` extensiony (nebo
-  zploštit raw metadata), aby prošla i striktní validace bez `-extension any`.
-- Rozhodnout `AllergyIntolerance.clinicalStatus`: zdroj ho neobsahuje, FHIR
-  invariant `ait-1` ho vyžaduje. Buď ho doplnit ze zdroje, nebo alergie mapovat
-  jinam; `active` bez zdroje by byl vymyšlený klinický stav.
-- Doplnit narrative (`text.div`) a `performer` u pozorování (best practice).
-- Druhé `coding` s WHO ICD-10 (`http://hl7.org/fhir/sid/icd-10`) vedle MKN-10.
+- `AllergyIntolerance.clinicalStatus`: zdroj ho neobsahuje; dohodnuto ho
+  nevymýšlet. Pokud bude potřeba čistá validace, doplnit stav do zdrojového
+  exportu (nebo ho klinicky schválit jako `active`/`unconfirmed`).
+- `Observation.performer` a MIME typ u metadata-only attachments: zdroj je
+  nemá, takže zůstávají warnings; doplní se, až budou ve zdrojových datech.
 - LOINC kódy typů dokumentů v `DocumentReference.type` (např. propouštěcí
   zpráva `18842-5`).
 - EU Hospital Discharge Report (`Bundle` + `Composition`, `hl7.eu/fhir/hdr`).

@@ -37,6 +37,19 @@ class InteropTest(unittest.TestCase):
         for resource in self.resources:
             self.assertEqual(resource.get("language"), "cs", resource["id"])
 
+    def test_all_resources_have_generated_narrative(self) -> None:
+        for resource in self.resources:
+            narrative = resource.get("text")
+            self.assertIsNotNone(narrative, resource["id"])
+            self.assertEqual(narrative["status"], "generated")
+            self.assertTrue(
+                narrative["div"].startswith(
+                    '<div xmlns="http://www.w3.org/1999/xhtml" '
+                    'xml:lang="cs" lang="cs">'
+                ),
+                resource["id"],
+            )
+
     def test_vitals_use_loinc_ucum_and_vitalsigns_profile(self) -> None:
         observations = resources_of_type(self.resources, "Observation")
         self.assertTrue(observations)

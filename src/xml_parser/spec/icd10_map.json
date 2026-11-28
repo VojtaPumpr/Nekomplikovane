@@ -1,0 +1,48 @@
+{
+  "_meta": {
+    "description": "Explicitní převod českých MKN-10 kódů na WHO ICD-10. Klíč je normalizovaný MKN-10 kód bez tečky; hodnota je kód ICD-10 s tečkou. Kód, který tu není, dostane jen MKN-10 coding – nic se nedovozuje.",
+    "source": "WHO ICD-10; shoda s MKN-10 ověřena ručně pro kódy v datasetu"
+  },
+  "codes": {
+    "C240": {
+      "code": "C24.0",
+      "display": "Malignant neoplasm of extrahepatic bile duct"
+    },
+    "C241": {
+      "code": "C24.1",
+      "display": "Malignant neoplasm of ampulla of Vater"
+    },
+    "C250": {
+      "code": "C25.0",
+      "display": "Malignant neoplasm of head of pancreas"
+    },
+    "C251": {
+      "code": "C25.1",
+      "display": "Malignant neoplasm of body of pancreas"
+    },
+    "C252": {
+      "code": "C25.2",
+      "display": "Malignant neoplasm of tail of pancreas"
+    },
+    "C259": {
+      "code": "C25.9",
+      "display": "Malignant neoplasm of pancreas, unspecified"
+    },
+    "D136": {
+      "code": "D13.6",
+      "display": "Benign neoplasm of pancreas"
+    },
+    "D377": {
+      "code": "D37.7",
+      "display": "Neoplasm of uncertain or unknown behaviour of other digestive organs"
+    },
+    "K831": {
+      "code": "K83.1",
+      "display": "Obstruction of bile duct"
+    },
+    "K861": {
+      "code": "K86.1",
+      "display": "Other chronic pancreatitis"
+    }
+  }
+}

@@ -39,6 +39,13 @@ def code_system_resource(spec: SpecManager, base_url: str) -> dict:
         "status": "active",
         "caseSensitive": True,
         "content": "fragment",
+        "text": {
+            "status": "generated",
+            "div": (
+                '<div xmlns="http://www.w3.org/1999/xhtml" '
+                'xml:lang="cs" lang="cs"><p>CodeSystem typ-dokumentu</p></div>'
+            ),
+        },
         "concept": concepts,
     }
 
