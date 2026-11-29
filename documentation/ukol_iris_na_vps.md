@@ -116,7 +116,7 @@ V prohlížeči: `https://mezi-radky.duckdns.org` → `lekar` vidí 500 pacient�
 - neměnit `dataset/`, negenerovat vlastní pacienty,
 - necommitovat hesla ani serverový `.env`,
 - nevystavovat IRIS do internetu ani dočasně,
-- nespouštět LLM analýzy na serveru (není součástí úkolu; blok Clavien–Dindo ve statistikách
+- nespouštět LLM analýzy na serveru, dokud v `.env` není klíč (`documentation/analyzy_demo.md`, kap. 5; blok Clavien–Dindo ve statistikách
   bude ukazovat „Bez analýzy“ – to je očekávané).
 
 ## Navazující krok: hotové analýzy
