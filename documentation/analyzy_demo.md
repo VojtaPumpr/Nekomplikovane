@@ -156,7 +156,7 @@ ssh vps
 nano ~/mezi-radky/.env
   LLM_API_KEY=<klíč z platform.claude.com>
   LLM_BASE_URL=https://api.anthropic.com/v1/
-  LLM_MODEL=claude-sonnet-5-5
+  LLM_MODEL=claude-haiku-5-5
   LLM_SERVER_TYPE=anthropic
   LLM_MAX_TOKENS=16000
 docker compose up -d backend   # načte nový .env
