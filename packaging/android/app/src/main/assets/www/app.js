@@ -327,6 +327,7 @@
       user: '<path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"/>',
       note: '<path fill="currentColor" d="M4 3h16v14l-4 4H4V3Zm2 2v14h9v-3h3V5H6Zm2 4h8v2H8V9Zm0 4h5v2H8v-2Z"/>',
       save: '<path fill="currentColor" d="M5 3h12l2 2v16H5V3Zm2 2v5h9V5H7Zm5 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/>',
+      clock: '<path fill="currentColor" d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2Zm0 2a8 8 0 1 1 0 16A8 8 0 0 1 12 4Zm-1 3v6l5 3-1 1.7-6-3.7V7h2Z"/>',
     };
     return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" aria-hidden="true">' + (paths[name] || "") + "</svg>";
   }
@@ -1351,7 +1352,7 @@
     var actions = [];
     var decision = "";
     if (isDoctor() && c.status !== "rejected") {
-      if (!confirmed) {
+      if (!confirmed || c.confirmation_revoked) {
         if (c.confirmation_revoked) decision = '<p class="comp-revoked">Citace změněny – potvrďte znovu</p>';
         actions.push('<button class="btn btn-primary btn-sm" type="button" data-action="comp-confirm" data-id="' + esc(c.id) + '">Potvrdit</button>');
         actions.push('<button class="btn btn-danger btn-sm" type="button" data-action="comp-reject" data-id="' + esc(c.id) + '">Zamítnout</button>');
@@ -1361,7 +1362,7 @@
       }
     }
     if (isDoctor() && c.history && c.history.length) {
-      actions.push('<button class="btn btn-ghost btn-sm" type="button" data-action="comp-history" data-id="' + esc(c.id) + '">Historie</button>');
+      actions.push('<button class="btn btn-ghost btn-sm" type="button" data-action="comp-history" data-id="' + esc(c.id) + '" aria-label="Historie">' + icon("clock", 14) + '</button>');
     }
 
     var removed = "";
