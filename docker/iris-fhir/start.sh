@@ -34,7 +34,8 @@ fhir_ready() {
 }
 
 setup_fhir() {
-  docker exec iris-fhir irispython /home/irisowner/dev/setup_fhir.py
+  # /opt copy is in the image (Dockerfile); the bind-mounted one may be unreadable for irisowner
+  docker exec iris-fhir sh -c 'f=/opt/setup_fhir.py; [ -r "$f" ] || f=/home/irisowner/dev/setup_fhir.py; irispython "$f"'
 }
 
 # Instalace FHIR serveru může skončit nenulovým kódem, i když IRIS na pozadí

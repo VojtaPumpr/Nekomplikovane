@@ -11,12 +11,16 @@ RUN echo 'alias python="irispython"' >> ~/.bashrc
 
 RUN mkdir -p /home/irisowner/dev
 WORKDIR /home/irisowner/dev
-COPY . .
+# --chown: files from the host may be 600 (umask, rsync -a); irisowner must read merge.cpf/setup_fhir.py
+COPY --chown=irisowner:irisowner . .
 
 USER root
 
+# setup_fhir.py also outside /home/irisowner/dev: compose bind-mounts the host directory over it
+# and the host copy may not be readable for irisowner (start.sh / deploy-iris.sh use /opt).
 RUN mkdir -p /durable && \
-    chown irisowner:irisowner /durable -R
+    chown irisowner:irisowner /durable -R && \
+    cp /home/irisowner/dev/setup_fhir.py /opt/setup_fhir.py && chmod 644 /opt/setup_fhir.py
 
 USER irisowner
 
