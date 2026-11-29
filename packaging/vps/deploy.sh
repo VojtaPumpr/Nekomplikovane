@@ -4,8 +4,11 @@
 # at mezi-radky.duckdns.org (Let's Encrypt) and points DuckDNS at this VPS.
 set -euo pipefail
 
+# `deploy.sh --web-only` (called from deploy-iris.sh): only DuckDNS + nginx + certbot,
+# the containers are handled by the caller.
 cd "$HOME/mezi-radky"
 
+if [ "${1:-}" != "--web-only" ]; then
 if [ ! -f .env ]; then
   # rsync no longer copies the developer's .env; keys and passwords live only here
   echo "== .env chybí – zakládám z .env.example (doplň hesla/klíč: nano ~/mezi-radky/.env) =="
@@ -21,6 +24,7 @@ echo "== Docker compose (backend+frontend) =="
 BACKEND_BIND=127.0.0.1: BACKEND_PORT=8000 \
 FRONTEND_BIND=127.0.0.1: FRONTEND_PORT=8081 \
   docker compose up -d --build
+fi
 
 echo "== DuckDNS -> public IP of this VPS =="
 mkdir -p "$HOME/duckdns"

@@ -1,5 +1,8 @@
 # Úkol pro agenta: IRIS + 500 pacientů na VPS (mezi-radky.duckdns.org)
 
+> **Hotovo 2026-11-29:** `make deploy-vps-iris` (`packaging/vps/deploy-iris.sh`, návod `packaging/vps/README.md`).
+> Níže původní zadání.
+
 ## Cíl
 
 Produkční nasazení na VPS (`https://mezi-radky.duckdns.org`) má běžet **nad databází InterSystems IRIS

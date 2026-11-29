@@ -106,6 +106,9 @@ textu každého citovaného dokumentu.
 
 ## 3. Server – import (klíč není potřeba)
 
+**Automaticky:** `make deploy-vps-iris` soubor pošle na server a naimportuje (`packaging/vps/README.md`).
+Ruční postup níže jen pro jiné servery.
+
 Import běží v kontejneru backendu (soubor dostane na stdin – bind mount souborů s právy `600`
 v kontejneru nefunguje). Na serveru musí být nahraný **stejný** demo dataset (`make build-demo` ze stejného `dataset_demo/`).
 
