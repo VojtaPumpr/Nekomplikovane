@@ -269,6 +269,7 @@ class DocumentView(BaseModel):
     day: int | None
     text: str
     note: str | None = None
+    metadata: dict[str, str] = Field(default_factory=dict)
     highlights: list[Highlight] = Field(default_factory=list)
 
 

@@ -880,6 +880,128 @@
         }
       }
     },
+    "/api/v1/encounters/{encounter_id}/daily-record": {
+      "get": {
+        "tags": [
+          "encounters"
+        ],
+        "summary": "Daily Record",
+        "description": "Today's record: draft, saved document and yesterday's record to paste (documentation/denni_zaznam.md).",
+        "operationId": "daily_record_api_v1_encounters__encounter_id__daily_record_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "encounter_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Encounter Id"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "YYYY-MM-DD; default = clinical today of the hospitalization",
+              "title": "Date"
+            },
+            "description": "YYYY-MM-DD; default = clinical today of the hospitalization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "encounters"
+        ],
+        "summary": "Save Daily Record",
+        "description": "Save today's record into the documentation (FHIR DocumentReference INP.Epikriza).",
+        "operationId": "save_daily_record_api_v1_encounters__encounter_id__daily_record_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "encounter_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Encounter Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DailyRecordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/complications/{complication_id}/confirm": {
       "post": {
         "tags": [
@@ -1034,6 +1156,136 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Complication"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/complications/{complication_id}/citations/{citation_id}/remove": {
+      "post": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Remove Citation",
+        "description": "Physician marks an AI citation as not relevant. Stored as a review action (+ FHIR Provenance);\nit also hides the same text span in later re-analyses of the hospitalization.",
+        "operationId": "remove_citation_api_v1_complications__complication_id__citations__citation_id__remove_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "complication_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Complication Id"
+            }
+          },
+          {
+            "name": "citation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Citation Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CitationReviewRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Complication"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/complications/{complication_id}/citations/{citation_id}/restore": {
+      "post": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Restore Citation",
+        "operationId": "restore_citation_api_v1_complications__complication_id__citations__citation_id__restore_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "complication_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Complication Id"
+            }
+          },
+          {
+            "name": "citation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Citation Id"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -1309,6 +1561,94 @@
         }
       }
     },
+    "/api/v1/stats/pancreas-resections": {
+      "get": {
+        "tags": [
+          "stats"
+        ],
+        "summary": "Pancreas Resections",
+        "description": "VUK_CHI_003_21 – 90denní mortalita po resekci pankreatu, porovnání výstupů dle oddělení.",
+        "operationId": "pancreas_resections_api_v1_stats_pancreas_resections_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "group_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(department|operation|operator)$",
+              "description": "řádky podle oddělení (s rozpadem na operatéry), typu výkonu nebo lékaře",
+              "default": "department",
+              "title": "Group By"
+            },
+            "description": "řádky podle oddělení (s rozpadem na operatéry), typu výkonu nebo lékaře"
+          },
+          {
+            "name": "year_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2100,
+                  "minimum": 1900
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year From"
+            }
+          },
+          {
+            "name": "year_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2100,
+                  "minimum": 1900
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IndicatorTable"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/health": {
       "get": {
         "tags": [
@@ -1548,7 +1888,9 @@
           "prompt",
           "grade",
           "confidence_level",
-          "warnings"
+          "grade_candidates",
+          "warnings",
+          "warning_details"
         ],
         "title": "AnalysisInfo"
       },
@@ -1700,6 +2042,42 @@
         ],
         "title": "Body_upload_api_v1_imports_post"
       },
+      "CdcDistribution": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts"
+          },
+          "pending_review": {
+            "type": "integer",
+            "title": "Pending Review"
+          },
+          "not_analysed": {
+            "type": "integer",
+            "title": "Not Analysed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "n",
+          "counts",
+          "pending_review",
+          "not_analysed"
+        ],
+        "title": "CdcDistribution"
+      },
       "CitationReviewRequest": {
         "properties": {
           "reason_text": {
@@ -1828,6 +2206,7 @@
           "description",
           "complication_quotes",
           "intervention_quotes",
+          "removed_quotes",
           "ai_grade_candidates",
           "grade",
           "grade_candidates",
@@ -1929,6 +2308,134 @@
         ],
         "title": "ConsentItem"
       },
+      "DailyRecord": {
+        "properties": {
+          "encounter_id": {
+            "type": "string",
+            "title": "Encounter Id"
+          },
+          "date": {
+            "type": "string",
+            "title": "Date",
+            "description": "day of the record, ISO YYYY-MM-DD"
+          },
+          "day": {
+            "type": "integer",
+            "title": "Day",
+            "description": "day relative to the operation (D+N)"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated",
+            "description": "finished hospitalization (demo data): 'today' = day after the last epicrisis",
+            "default": false
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "latest draft, otherwise the saved record",
+            "default": ""
+          },
+          "draft_updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft Updated At"
+          },
+          "draft_updated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft Updated By"
+          },
+          "saved": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SavedRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "saved_differs": {
+            "type": "boolean",
+            "title": "Saved Differs",
+            "description": "the draft was edited after saving into the documentation",
+            "default": false
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreviousRecord"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "yesterday's record: the latest epicrisis before this day"
+          },
+          "analysis_outdated": {
+            "type": "boolean",
+            "title": "Analysis Outdated",
+            "description": "the record was saved after the last complication analysis",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "encounter_id",
+          "date",
+          "day",
+          "simulated",
+          "text",
+          "draft_updated_at",
+          "draft_updated_by",
+          "saved",
+          "saved_differs",
+          "previous",
+          "analysis_outdated"
+        ],
+        "title": "DailyRecord",
+        "description": "Today's record (epikríza) of a hospitalization: draft, saved document and yesterday's record."
+      },
+      "DailyRecordRequest": {
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date",
+            "description": "YYYY-MM-DD; default = clinical today of the hospitalization"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 50000,
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "DailyRecordRequest"
+      },
       "DayDetail": {
         "properties": {
           "encounter_id": {
@@ -2018,6 +2525,13 @@
             ],
             "title": "Note"
           },
+          "metadata": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Metadata"
+          },
           "highlights": {
             "items": {
               "$ref": "#/components/schemas/Highlight"
@@ -2036,6 +2550,7 @@
           "day",
           "text",
           "note",
+          "metadata",
           "highlights"
         ],
         "title": "DocumentView"
@@ -2113,6 +2628,18 @@
             ],
             "title": "Analysis State",
             "default": "none"
+          },
+          "op_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Op Date",
+            "description": "calendar date of D+0 (operation day), ISO YYYY-MM-DD"
           }
         },
         "type": "object",
@@ -2125,7 +2652,8 @@
           "operation_name",
           "is_current",
           "overall_grade",
-          "analysis_state"
+          "analysis_state",
+          "op_date"
         ],
         "title": "EncounterSummary"
       },
@@ -2355,6 +2883,100 @@
         ],
         "title": "ImportResponse"
       },
+      "IndicatorTable": {
+        "properties": {
+          "indicator_code": {
+            "type": "string",
+            "title": "Indicator Code"
+          },
+          "indicator_title": {
+            "type": "string",
+            "title": "Indicator Title"
+          },
+          "source_url": {
+            "type": "string",
+            "title": "Source Url"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "group_by": {
+            "type": "string",
+            "enum": [
+              "department",
+              "operation",
+              "operator"
+            ],
+            "title": "Group By"
+          },
+          "period": {
+            "$ref": "#/components/schemas/StatsPeriod"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/StatsColumn"
+            },
+            "type": "array",
+            "title": "Columns"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/StatsRow"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/StatsRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "total": {
+            "$ref": "#/components/schemas/StatsRow"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          },
+          "legend": {
+            "items": {
+              "$ref": "#/components/schemas/StatsLegendItem"
+            },
+            "type": "array",
+            "title": "Legend"
+          },
+          "cdc_distribution": {
+            "items": {
+              "$ref": "#/components/schemas/CdcDistribution"
+            },
+            "type": "array",
+            "title": "Cdc Distribution"
+          },
+          "model": {
+            "$ref": "#/components/schemas/StatsModelInfo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "indicator_code",
+          "indicator_title",
+          "source_url",
+          "title",
+          "group_by",
+          "period",
+          "columns",
+          "reference",
+          "rows",
+          "total",
+          "notes",
+          "legend",
+          "cdc_distribution",
+          "model"
+        ],
+        "title": "IndicatorTable"
+      },
       "IntraoperativeEvent": {
         "properties": {
           "description": {
@@ -2410,7 +3032,8 @@
               "doctor",
               "staff",
               "patient",
-              "admin"
+              "admin",
+              "management"
             ],
             "title": "Role"
           },
@@ -2572,6 +3195,18 @@
             },
             "type": "array",
             "title": "Adverse Effects"
+          },
+          "op_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Op Date",
+            "description": "calendar date of D+0 (operation day), ISO YYYY-MM-DD"
           }
         },
         "type": "object",
@@ -2580,7 +3215,8 @@
           "analysis_state",
           "items",
           "allergies",
-          "adverse_effects"
+          "adverse_effects",
+          "op_date"
         ],
         "title": "MedicationResponse"
       },
@@ -3006,6 +3642,47 @@
         ],
         "title": "PatientSummary"
       },
+      "PreviousRecord": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "day": {
+            "type": "integer",
+            "title": "Day"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "written_in_app": {
+            "type": "boolean",
+            "title": "Written In App",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "day",
+          "date",
+          "document_id",
+          "written_in_app"
+        ],
+        "title": "PreviousRecord"
+      },
       "Quote": {
         "properties": {
           "citation_id": {
@@ -3145,6 +3822,288 @@
           "reason_code"
         ],
         "title": "RejectRequest"
+      },
+      "SavedRecord": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "saved_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saved At",
+            "description": "real time of saving (UTC); the document date is the record day"
+          },
+          "saved_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saved By"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "text",
+          "saved_at",
+          "saved_by",
+          "version"
+        ],
+        "title": "SavedRecord"
+      },
+      "StatsCell": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "formatted exactly like the KZP portal (Czech decimal comma)"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "signal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "red",
+                  "orange",
+                  "green"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signal"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "value",
+          "count",
+          "signal",
+          "note"
+        ],
+        "title": "StatsCell"
+      },
+      "StatsColumn": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "group": {
+            "type": "string",
+            "title": "Group"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "group"
+        ],
+        "title": "StatsColumn"
+      },
+      "StatsLegendItem": {
+        "properties": {
+          "abbr": {
+            "type": "string",
+            "title": "Abbr"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "abbr",
+          "text"
+        ],
+        "title": "StatsLegendItem"
+      },
+      "StatsModelInfo": {
+        "properties": {
+          "fitted": {
+            "type": "boolean",
+            "title": "Fitted"
+          },
+          "deaths_90": {
+            "type": "integer",
+            "title": "Deaths 90"
+          },
+          "deaths_hospital": {
+            "type": "integer",
+            "title": "Deaths Hospital"
+          },
+          "alpha_90": {
+            "type": "number",
+            "title": "Alpha 90"
+          },
+          "alpha_hospital": {
+            "type": "number",
+            "title": "Alpha Hospital"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fitted",
+          "deaths_90",
+          "deaths_hospital",
+          "alpha_90",
+          "alpha_hospital"
+        ],
+        "title": "StatsModelInfo"
+      },
+      "StatsPeriod": {
+        "properties": {
+          "year_from": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year From"
+          },
+          "year_to": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year To"
+          },
+          "available_years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Available Years"
+          }
+        },
+        "type": "object",
+        "required": [
+          "year_from",
+          "year_to",
+          "available_years"
+        ],
+        "title": "StatsPeriod"
+      },
+      "StatsRow": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "reference",
+              "group",
+              "subgroup",
+              "total"
+            ],
+            "title": "Kind"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "cells": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/StatsCell"
+            },
+            "type": "object",
+            "title": "Cells"
+          },
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/StatsRow"
+            },
+            "type": "array",
+            "title": "Children",
+            "description": "drill-down: operating surgeons of a department"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "kind",
+          "n",
+          "cells",
+          "children"
+        ],
+        "title": "StatsRow"
       },
       "TimelineDay": {
         "properties": {
@@ -3320,6 +4279,18 @@
             },
             "type": "array",
             "title": "Days"
+          },
+          "op_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Op Date",
+            "description": "calendar date of D+0 (operation day), ISO YYYY-MM-DD"
           }
         },
         "type": "object",
@@ -3330,7 +4301,8 @@
           "discharge_day",
           "period_start",
           "period_end",
-          "days"
+          "days",
+          "op_date"
         ],
         "title": "TimelineResponse"
       },

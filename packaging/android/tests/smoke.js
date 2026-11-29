@@ -108,6 +108,12 @@ const day5 = {
       relative_time: "D+5 05:43", day: 5, text: DAY5_TEXT, note: null,
       highlights: [{ start: QSTART, end: QEND, kind: "complication", tone: "certain", citation_id: "c1", complication_id: "a.C1" }],
     },
+    {
+      id: "d2", encounter_id: "enc-1", document_type: "INP.HospZprava", document_type_label: "Hospitalizační zpráva",
+      relative_time: "D-3 08:10", day: -3, text: "", note: "metadata only - no document attachment",
+      metadata: { DTPrijeti: "D-3 08:41:00", DTPropusteni: "D+11 11:00:00", DTOperace: "D+0 08:00:00", DGZakladni: "C250" },
+      highlights: [],
+    },
   ],
   complications: complications.complications,
 };
@@ -414,6 +420,9 @@ async function main() {
   await waitFor(() => doc.querySelector('.tl-day[data-timeline-day="5"]').open, 5000, "cited day opened");
   await waitFor(() => doc.querySelector('#tlBody-5 mark[data-citation-ids~="c1"]'), 5000, "cited text highlighted");
   assert(doc.querySelector('#tlBody-5 .doc-text').textContent.includes("Od noci nauzea"), "day document text");
+  assert(doc.querySelector('#tlBody-5').textContent.includes("Přijetí: D-3 08:41:00"), "metadata shown for text-less document");
+  assert(doc.querySelector('#tlBody-5').textContent.includes("Operace: D+0 08:00:00"), "metadata DTOperace shown");
+  assert(!doc.querySelector(".tl-marker"), "no operation/complication tags in the timeline");
   assert(doc.querySelector('#tlBody-5 .doc-time').textContent === "17. 3. 2025 05:43", "document time as date");
 
   // confirm a suspected complication (multiple grades -> chooser)

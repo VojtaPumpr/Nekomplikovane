@@ -51,6 +51,7 @@ class CaseDocument:
     content: str  # exact original text ("" when the document has no text)
     note: str | None = None  # retrieval note for documents without text
     period_start: RelTime | None = None
+    metadata: list[tuple[str, str]] = field(default_factory=list)  # source Metadata Items (Key -> value, source order)
 
     @property
     def has_text(self) -> bool:
@@ -283,6 +284,7 @@ def case_from_bundle(bundle: dict) -> CaseInput:
                     content=_decode((r.get("content") or [{}])[0].get("attachment")),
                     note=_source_note(r),
                     period_start=parse_rel(rel.get("DateStart")),
+                    metadata=_source_items(r),
                 )
             )
         elif rt == "DiagnosticReport":
@@ -296,6 +298,7 @@ def case_from_bundle(bundle: dict) -> CaseInput:
                     content=_decode(form),
                     note=_source_note(r),
                     period_start=parse_rel(rel.get("DateStart")),
+                    metadata=_source_items(r),
                 )
             )
         elif rt == "AllergyIntolerance":

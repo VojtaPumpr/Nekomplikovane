@@ -340,7 +340,8 @@ class ResultsService:
         return s.DocumentView(
             id=did, encounter_id=eid, document_type=doc.doc_type, document_type_label=doc_type_label(doc.doc_type),
             relative_time=doc.rel_time.display() if doc.rel_time else None, day=doc.day, text=doc.content,
-            note=None if doc.has_text else doc.note, highlights=highlights.get(did, []),
+            note=None if doc.has_text else doc.note, metadata=dict(doc.metadata),
+            highlights=highlights.get(did, []),
         )
 
     def day_detail(self, eid: str, day: int, role: str) -> s.DayDetail | None:

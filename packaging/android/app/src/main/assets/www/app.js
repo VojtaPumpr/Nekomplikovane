@@ -1196,16 +1196,46 @@
       .join("");
   }
 
+  // Compact summary of source metadata for documents without an attachment.
+  var DOC_META_KEYS = {
+    "INP.HospZprava": [["DTPrijeti", "Přijetí"], ["DTPropusteni", "Propuštění"], ["DTOperace", "Operace"],
+      ["DGPrijeti", "Dg. příjmu"], ["DGOperace", "Dg. operace"], ["DGZakladni", "Zákl. dg."]],
+    "RIS.Vysetreni": [["NazevVysetreni", "Vyšetření"], ["DatumVysetreni", "Datum"], ["KodVysetreni", "Kód"], ["CisloZadanky", "Žádanka"]],
+    "RIS.Zadanka": [["NazevVysetreni", "Vyšetření"], ["CisloZadanky", "Žádanka"]],
+    "LAB.Zadanka": [["DTOdberu", "Odběr"], ["DGH", "Dg."]],
+    "AMB.Karta": [["DTPrvni", "Od"], ["DTPosledni", "Do"]],
+    "RCP.Hlavicka": [["DG", "Dg."], ["Typ", "Typ"]],
+    "RCP.Lek": [["LekNazev", "Lék"], ["Davkovani", "Dávkování"], ["ATC", "ATC"], ["PocetBaleni", "Balení"], ["Uhrada", "Úhrada"]],
+  };
+
+  function metadataLine(d) {
+    var meta = d.metadata || {};
+    var keys = DOC_META_KEYS[d.document_type];
+    if (!keys) {
+      var all = Object.keys(meta).filter(function (k) { return meta[k]; });
+      if (!all.length) return "";
+      return all.map(function (k) { return "<strong>" + esc(k) + ":</strong> " + esc(meta[k]); }).join(" · ");
+    }
+    var parts = [];
+    keys.forEach(function (pair) {
+      if (meta[pair[0]]) parts.push("<strong>" + pair[1] + ":</strong> " + esc(meta[pair[0]]));
+    });
+    return parts.join(" · ");
+  }
+
   function dayDocsHtml(docs) {
     return docs
       .map(function (d) {
+        var meta = d.text ? "" : metadataLine(d);
         return (
           '<div class="doc">' +
           '<div class="doc-head"><span>' + esc(d.document_type_label || d.document_type) + "</span>" +
           '<span class="doc-time">' + esc(relText(d.relative_time)) + "</span></div>" +
           (d.text
             ? '<div class="doc-text">' + documentTextHtml(d, null) + "</div>"
-            : '<p class="doc-note">' + esc(d.note || "Dokument nemá text.") + "</p>") +
+            : meta
+              ? '<p class="doc-meta">' + meta + "</p>"
+              : '<p class="doc-note">' + esc(d.note || "Dokument nemá text.") + "</p>") +
           "</div>"
         );
       })
@@ -1349,16 +1379,13 @@
   function timelineDayHtml(d) {
     var tone = d.complication_tone ? ' data-tone="' + d.complication_tone + '"' : "";
     var info = timelineDayTitle(d);
-    var extra = "";
-    if (d.is_operation && !d.complication_tone) extra = '<span class="tl-marker">operace</span>';
-    if (d.complication_tone) extra = '<span class="tl-marker">' + (d.complication_tone === "certain" ? "komplikace" : "suspektní") + "</span>";
     return (
       '<details class="tl-day"' + tone + (state.openDays[d.day] ? " open" : "") + ' data-timeline-day="' + esc(d.day) + '">' +
       '<summary class="tl-row">' +
       '<span class="tl-label">' + esc(dayLabel(d.day)) + "</span>" +
       '<span class="tl-icon">' + timelineDayIcon(d) + "</span>" +
       '<span class="tl-main"><strong>' + esc(info.title) + "</strong>" +
-      (info.text ? ' <span class="tl-sub">– ' + esc(info.text) + "</span>" : "") + extra + "</span>" +
+      (info.text ? ' <span class="tl-sub">– ' + esc(info.text) + "</span>" : "") + "</span>" +
       '<span class="tl-chev">' + icon("chevron", 16) + "</span>" +
       "</summary>" +
       '<div class="tl-body" id="tlBody-' + esc(d.day) + '">' + renderDayBody(d.day) + "</div>" +
@@ -1623,9 +1650,12 @@
       "</div></div>";
     try {
       var doc = await api("/encounters/" + encodeURIComponent(state.currentEncounter) + "/documents/" + encodeURIComponent(docId));
+      var meta = doc.text ? "" : metadataLine(doc);
       var content = doc.text
         ? '<div class="doc-text">' + documentTextHtml(doc, citationId, start, end) + "</div>"
-        : "";
+        : meta
+          ? '<p class="doc-meta">' + meta + "</p>"
+          : "";
       var modal = body.querySelector(".modal");
       if (modal) {
         modal.innerHTML =

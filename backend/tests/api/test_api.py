@@ -254,6 +254,16 @@ def test_timeline_and_day_highlights(client, doctor, container):
     assert one["text"] == doc["text"]
 
 
+def test_document_metadata_for_textless_docs(client, doctor):
+    """Documents without an attachment expose their source <Metadata> items."""
+    eid = enc_of(client, doctor, "pat-01")
+    detail = client.get(f"{API}/encounters/{eid}/days/D-3", headers=doctor).json()
+    metas = [d["metadata"] for d in detail["documents"] if not d["text"] and d["metadata"]]
+    assert metas, "text-less documents must carry metadata"
+    keys = set().union(*(m.keys() for m in metas))
+    assert "DTOperace" in keys and "DTPrijeti" in keys
+
+
 def test_operation_and_medication(client, doctor):
     eid = enc_of(client, doctor, "pat-01")
     op = client.get(f"{API}/encounters/{eid}/operation", headers=doctor).json()

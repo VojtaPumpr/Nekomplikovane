@@ -353,6 +353,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/complications/{complication_id}/citations/{citation_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove Citation
+         * @description Physician marks an AI citation as not relevant. Stored as a review action (+ FHIR Provenance);
+         *     it also hides the same text span in later re-analyses of the hospitalization.
+         */
+        post: operations["remove_citation_api_v1_complications__complication_id__citations__citation_id__remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/complications/{complication_id}/citations/{citation_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore Citation */
+        post: operations["restore_citation_api_v1_complications__complication_id__citations__citation_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/complications/{complication_id}/undo": {
         parameters: {
             query?: never;
@@ -544,18 +582,6 @@ export interface components {
             /** Warning Details */
             warning_details: components["schemas"]["AnalysisWarningInfo"][];
         };
-        /** AnalysisWarningInfo */
-        AnalysisWarningInfo: {
-            /** Code */
-            code: string;
-            /**
-             * Severity
-             * @enum {string}
-             */
-            severity: "info" | "warning" | "critical";
-            /** Message */
-            message: string;
-        };
         /** AnalysisJob */
         AnalysisJob: {
             /** Id */
@@ -583,10 +609,45 @@ export interface components {
             /** Mode */
             mode?: ("full" | "fast") | null;
         };
+        /** AnalysisWarningInfo */
+        AnalysisWarningInfo: {
+            /** Code */
+            code: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "info" | "warning" | "critical";
+            /** Message */
+            message: string;
+        };
         /** Body_upload_api_v1_imports_post */
         Body_upload_api_v1_imports_post: {
             /** Files */
             files: string[];
+        };
+        /** CdcDistribution */
+        CdcDistribution: {
+            /** Label */
+            label: string;
+            /** N */
+            n: number;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Pending Review */
+            pending_review: number;
+            /** Not Analysed */
+            not_analysed: number;
+        };
+        /** CitationReviewRequest */
+        CitationReviewRequest: {
+            /**
+             * Reason Text
+             * @description optional note why the citation is not relevant
+             */
+            reason_text?: string | null;
         };
         /** Complication */
         Complication: {
@@ -666,6 +727,65 @@ export interface components {
             /** Status */
             status: string;
         };
+        /**
+         * DailyRecord
+         * @description Today's record (epikríza) of a hospitalization: draft, saved document and yesterday's record.
+         */
+        DailyRecord: {
+            /** Encounter Id */
+            encounter_id: string;
+            /**
+             * Date
+             * @description day of the record, ISO YYYY-MM-DD
+             */
+            date: string;
+            /**
+             * Day
+             * @description day relative to the operation (D+N)
+             */
+            day: number;
+            /**
+             * Simulated
+             * @description finished hospitalization (demo data): 'today' = day after the last epicrisis
+             * @default false
+             */
+            simulated: boolean;
+            /**
+             * Text
+             * @description latest draft, otherwise the saved record
+             * @default
+             */
+            text: string;
+            /** Draft Updated At */
+            draft_updated_at: string | null;
+            /** Draft Updated By */
+            draft_updated_by: string | null;
+            saved: components["schemas"]["SavedRecord"] | null;
+            /**
+             * Saved Differs
+             * @description the draft was edited after saving into the documentation
+             * @default false
+             */
+            saved_differs: boolean;
+            /** @description yesterday's record: the latest epicrisis before this day */
+            previous: components["schemas"]["PreviousRecord"] | null;
+            /**
+             * Analysis Outdated
+             * @description the record was saved after the last complication analysis
+             * @default false
+             */
+            analysis_outdated: boolean;
+        };
+        /** DailyRecordRequest */
+        DailyRecordRequest: {
+            /**
+             * Date
+             * @description YYYY-MM-DD; default = clinical today of the hospitalization
+             */
+            date?: string | null;
+            /** Text */
+            text: string;
+        };
         /** DayDetail */
         DayDetail: {
             /** Encounter Id */
@@ -695,6 +815,10 @@ export interface components {
             text: string;
             /** Note */
             note: string | null;
+            /** Metadata */
+            metadata: {
+                [key: string]: string;
+            };
             /** Highlights */
             highlights: components["schemas"]["Highlight"][];
         };
@@ -800,6 +924,36 @@ export interface components {
         ImportResponse: {
             /** Imports */
             imports: components["schemas"]["ImportRecord"][];
+        };
+        /** IndicatorTable */
+        IndicatorTable: {
+            /** Indicator Code */
+            indicator_code: string;
+            /** Indicator Title */
+            indicator_title: string;
+            /** Source Url */
+            source_url: string;
+            /** Title */
+            title: string;
+            /**
+             * Group By
+             * @enum {string}
+             */
+            group_by: "department" | "operation" | "operator";
+            period: components["schemas"]["StatsPeriod"];
+            /** Columns */
+            columns: components["schemas"]["StatsColumn"][];
+            reference: components["schemas"]["StatsRow"];
+            /** Rows */
+            rows: components["schemas"]["StatsRow"][];
+            total: components["schemas"]["StatsRow"];
+            /** Notes */
+            notes: string[];
+            /** Legend */
+            legend: components["schemas"]["StatsLegendItem"][];
+            /** Cdc Distribution */
+            cdc_distribution: components["schemas"]["CdcDistribution"][];
+            model: components["schemas"]["StatsModelInfo"];
         };
         /** IntraoperativeEvent */
         IntraoperativeEvent: {
@@ -1017,6 +1171,22 @@ export interface components {
              */
             room_number: string | null;
         };
+        /** PreviousRecord */
+        PreviousRecord: {
+            /** Text */
+            text: string;
+            /** Day */
+            day: number;
+            /** Date */
+            date: string | null;
+            /** Document Id */
+            document_id: string;
+            /**
+             * Written In App
+             * @default false
+             */
+            written_in_app: boolean;
+        };
         /** Quote */
         Quote: {
             /** Citation Id */
@@ -1037,14 +1207,6 @@ export interface components {
             end: number;
         };
         /** RegradeRequest */
-        /** CitationReviewRequest */
-        CitationReviewRequest: {
-            /**
-             * Reason Text
-             * @description optional note why the citation is not relevant
-             */
-            reason_text?: string | null;
-        };
         RegradeRequest: {
             /**
              * Grade
@@ -1068,6 +1230,97 @@ export interface components {
             reason_code: "not_a_complication" | "planned_care" | "wrong_day" | "wrong_severity" | "missed_information" | "other";
             /** Reason Text */
             reason_text?: string | null;
+        };
+        /** SavedRecord */
+        SavedRecord: {
+            /** Document Id */
+            document_id: string;
+            /** Text */
+            text: string;
+            /**
+             * Saved At
+             * @description real time of saving (UTC); the document date is the record day
+             */
+            saved_at: string | null;
+            /** Saved By */
+            saved_by: string | null;
+            /** Version */
+            version: string | null;
+        };
+        /** StatsCell */
+        StatsCell: {
+            /**
+             * Text
+             * @description formatted exactly like the KZP portal (Czech decimal comma)
+             */
+            text: string;
+            /** Value */
+            value: number | null;
+            /** Count */
+            count: number | null;
+            /** Signal */
+            signal: ("red" | "orange" | "green") | null;
+            /** Note */
+            note: string | null;
+        };
+        /** StatsColumn */
+        StatsColumn: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Group */
+            group: string;
+        };
+        /** StatsLegendItem */
+        StatsLegendItem: {
+            /** Abbr */
+            abbr: string;
+            /** Text */
+            text: string;
+        };
+        /** StatsModelInfo */
+        StatsModelInfo: {
+            /** Fitted */
+            fitted: boolean;
+            /** Deaths 90 */
+            deaths_90: number;
+            /** Deaths Hospital */
+            deaths_hospital: number;
+            /** Alpha 90 */
+            alpha_90: number;
+            /** Alpha Hospital */
+            alpha_hospital: number;
+        };
+        /** StatsPeriod */
+        StatsPeriod: {
+            /** Year From */
+            year_from: number | null;
+            /** Year To */
+            year_to: number | null;
+            /** Available Years */
+            available_years: number[];
+        };
+        /** StatsRow */
+        StatsRow: {
+            /** Label */
+            label: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "reference" | "group" | "subgroup" | "total";
+            /** N */
+            n: number;
+            /** Cells */
+            cells: {
+                [key: string]: components["schemas"]["StatsCell"];
+            };
+            /**
+             * Children
+             * @description drill-down: operating surgeons of a department
+             */
+            children: components["schemas"]["StatsRow"][];
         };
         /** TimelineDay */
         TimelineDay: {
@@ -1173,216 +1426,12 @@ export interface components {
             /** Updated By */
             updated_by: string | null;
         };
-        /**
-         * DailyRecord
-         * @description Today's record (epikríza) of a hospitalization: draft, saved document and yesterday's record.
-         */
-        DailyRecord: {
-            /** Encounter Id */
-            encounter_id: string;
-            /**
-             * Date
-             * @description day of the record, ISO YYYY-MM-DD
-             */
-            date: string;
-            /**
-             * Day
-             * @description day relative to the operation (D+N)
-             */
-            day: number;
-            /**
-             * Simulated
-             * @description finished hospitalization (demo data): 'today' = day after the last epicrisis
-             */
-            simulated: boolean;
-            /**
-             * Text
-             * @description latest draft, otherwise the saved record
-             */
-            text: string;
-            /** Draft Updated At */
-            draft_updated_at: string | null;
-            /** Draft Updated By */
-            draft_updated_by: string | null;
-            saved: components["schemas"]["SavedRecord"] | null;
-            /**
-             * Saved Differs
-             * @description the draft was edited after saving into the documentation
-             */
-            saved_differs: boolean;
-            /** @description yesterday's record: the latest epicrisis before this day */
-            previous: components["schemas"]["PreviousRecord"] | null;
-            /**
-             * Analysis Outdated
-             * @description the record was saved after the last complication analysis
-             */
-            analysis_outdated: boolean;
-        };
-        /** DailyRecordRequest */
-        DailyRecordRequest: {
-            /**
-             * Date
-             * @description YYYY-MM-DD; default = clinical today of the hospitalization
-             */
-            date?: string | null;
-            /** Text */
-            text: string;
-        };
-        /** PreviousRecord */
-        PreviousRecord: {
-            /** Text */
-            text: string;
-            /** Day */
-            day: number;
-            /** Date */
-            date: string | null;
-            /** Document Id */
-            document_id: string;
-            /** Written In App */
-            written_in_app: boolean;
-        };
-        /** SavedRecord */
-        SavedRecord: {
-            /** Document Id */
-            document_id: string;
-            /** Text */
-            text: string;
-            /**
-             * Saved At
-             * @description real time of saving (UTC); the document date is the record day
-             */
-            saved_at: string | null;
-            /** Saved By */
-            saved_by: string | null;
-            /** Version */
-            version: string | null;
-        };
         /** VisitNoteRequest */
         VisitNoteRequest: {
             /** Date */
             date: string;
             /** Text */
             text: string;
-        };
-        /** CdcDistribution */
-        CdcDistribution: {
-            /** Label */
-            label: string;
-            /** N */
-            n: number;
-            /** Counts */
-            counts: {
-                [key: string]: number;
-            };
-            /** Pending Review */
-            pending_review: number;
-            /** Not Analysed */
-            not_analysed: number;
-        };
-        /** IndicatorTable */
-        IndicatorTable: {
-            /** Indicator Code */
-            indicator_code: string;
-            /** Indicator Title */
-            indicator_title: string;
-            /** Source Url */
-            source_url: string;
-            /** Title */
-            title: string;
-            /**
-             * Group By
-             * @enum {string}
-             */
-            group_by: "department" | "operation" | "operator";
-            period: components["schemas"]["StatsPeriod"];
-            /** Columns */
-            columns: components["schemas"]["StatsColumn"][];
-            reference: components["schemas"]["StatsRow"];
-            /** Rows */
-            rows: components["schemas"]["StatsRow"][];
-            total: components["schemas"]["StatsRow"];
-            /** Notes */
-            notes: string[];
-            /** Legend */
-            legend: components["schemas"]["StatsLegendItem"][];
-            /** Cdc Distribution */
-            cdc_distribution: components["schemas"]["CdcDistribution"][];
-            model: components["schemas"]["StatsModelInfo"];
-        };
-        /** StatsCell */
-        StatsCell: {
-            /**
-             * Text
-             * @description formatted exactly like the KZP portal (Czech decimal comma)
-             */
-            text: string;
-            /** Value */
-            value: number | null;
-            /** Count */
-            count: number | null;
-            /** Signal */
-            signal: ("red" | "orange" | "green") | null;
-            /** Note */
-            note: string | null;
-        };
-        /** StatsColumn */
-        StatsColumn: {
-            /** Key */
-            key: string;
-            /** Label */
-            label: string;
-            /** Group */
-            group: string;
-        };
-        /** StatsLegendItem */
-        StatsLegendItem: {
-            /** Abbr */
-            abbr: string;
-            /** Text */
-            text: string;
-        };
-        /** StatsModelInfo */
-        StatsModelInfo: {
-            /** Fitted */
-            fitted: boolean;
-            /** Deaths 90 */
-            deaths_90: number;
-            /** Deaths Hospital */
-            deaths_hospital: number;
-            /** Alpha 90 */
-            alpha_90: number;
-            /** Alpha Hospital */
-            alpha_hospital: number;
-        };
-        /** StatsPeriod */
-        StatsPeriod: {
-            /** Year From */
-            year_from: number | null;
-            /** Year To */
-            year_to: number | null;
-            /** Available Years */
-            available_years: number[];
-        };
-        /** StatsRow */
-        StatsRow: {
-            /** Label */
-            label: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "reference" | "group" | "subgroup" | "total";
-            /** N */
-            n: number;
-            /** Cells */
-            cells: {
-                [key: string]: components["schemas"]["StatsCell"];
-            };
-            /**
-             * Children
-             * @description drill-down: operating surgeons of a department
-             */
-            children: components["schemas"]["StatsRow"][];
         };
     };
     responses: never;
@@ -1951,6 +2000,75 @@ export interface operations {
             };
         };
     };
+    daily_record_api_v1_encounters__encounter_id__daily_record_get: {
+        parameters: {
+            query?: {
+                /** @description YYYY-MM-DD; default = clinical today of the hospitalization */
+                date?: string | null;
+            };
+            header?: never;
+            path: {
+                encounter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyRecord"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_daily_record_api_v1_encounters__encounter_id__daily_record_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DailyRecordRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyRecord"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     confirm_api_v1_complications__complication_id__confirm_post: {
         parameters: {
             query?: never;
@@ -2035,6 +2153,74 @@ export interface operations {
                 "application/json": components["schemas"]["RegradeRequest"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complication"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_citation_api_v1_complications__complication_id__citations__citation_id__remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                complication_id: string;
+                citation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CitationReviewRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complication"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_citation_api_v1_complications__complication_id__citations__citation_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                complication_id: string;
+                citation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -2217,30 +2403,10 @@ export interface operations {
             };
         };
     };
-    health_api_health_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
     pancreas_resections_api_v1_stats_pancreas_resections_get: {
         parameters: {
             query?: {
-                /** @description řádky podle oddělení nebo typu výkonu */
+                /** @description řádky podle oddělení (s rozpadem na operatéry), typu výkonu nebo lékaře */
                 group_by?: string;
                 year_from?: number | null;
                 year_to?: number | null;
@@ -2271,16 +2437,11 @@ export interface operations {
             };
         };
     };
-    daily_record_api_v1_encounters__encounter_id__daily_record_get: {
+    health_api_health_get: {
         parameters: {
-            query?: {
-                /** @description YYYY-MM-DD; default = clinical today of the hospitalization */
-                date?: string | null;
-            };
+            query?: never;
             header?: never;
-            path: {
-                encounter_id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -2291,51 +2452,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DailyRecord"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    save_daily_record_api_v1_encounters__encounter_id__daily_record_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                encounter_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DailyRecordRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DailyRecord"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": unknown;
                 };
             };
         };
