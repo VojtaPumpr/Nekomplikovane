@@ -230,6 +230,8 @@ code=$(http_code "$pw" "$probe")
 until [ "$code" = "200" ] || [ "$code" = "401" ]; do   # FHIR answers (right or wrong password)
   [ $((SECONDS - start)) -lt "$FHIR_READY_TIMEOUT" ] || die "FHIR ($FHIR_LOCAL) neodpovídá po ${FHIR_READY_TIMEOUT}s (HTTP $code; docker logs iris-fhir)"
   echo "čekám na FHIR… $((SECONDS - start))s (HTTP $code)"
+  # 404 = endpoint /fhir/r4 not installed yet (setup_fhir.py failed or IRIS was still busy): install again
+  if [ "$code" = "404" ] && [ $(( (SECONDS - start) % 60 )) -lt 5 ]; then setup_fhir || true; fi
   sleep 5
   code=$(http_code "$pw" "$probe")
 done
