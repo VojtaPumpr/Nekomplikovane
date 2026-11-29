@@ -370,6 +370,120 @@
     }, actionLabel ? 5000 : 2800);
   }
 
+  // ---------------------------------------------------------------- demo mode
+
+  var DEMO_BASE = "http://demo.local";
+
+  var DEMO_PATIENTS = [
+    { id: "syn-0015", name: "Valentová Simona",  birth_date: "1955-08-16", rc: "555816/8044", case_ids: ["enc-syn-0015"], room: "HPB 215", ward: null,  room_number: "215" },
+    { id: "syn-0063", name: "Čermák David",      birth_date: "1940-01-16", rc: "400116/605",  case_ids: ["enc-syn-0063"], room: "HPB 207", ward: null,  room_number: "207" },
+    { id: "syn-0073", name: "Křížová Gabriela",  birth_date: "1966-01-04", rc: "665104/9141", case_ids: ["enc-syn-0073"], room: "HPB 203", ward: null,  room_number: "203" },
+    { id: "syn-0376", name: "Marešová Jarmila",  birth_date: "1948-12-04", rc: "486204/482",  case_ids: ["enc-syn-0376"], room: "HPB 210", ward: null,  room_number: "210" },
+    { id: "syn-0047", name: "Kopecký Rudolf",    birth_date: "1957-06-08", rc: "570608/9675", case_ids: ["enc-syn-0047"], room: "ORIM 1",  ward: "JIP", room_number: "1"   },
+  ];
+
+  var DEMO_ENCOUNTERS = {
+    "enc-syn-0015": { id: "enc-syn-0015", case_id: "enc-syn-0015", period_start: "2024-03-31", period_end: "2024-04-17", reason: "Chronická pankreatitida",      operation_name: "Pylorus šetřící pankreatoduodenektomie", is_current: false, op_date: "2024-04-02", analysis_state: "done", overall_grade: { grade: "none", status: "preliminary" } },
+    "enc-syn-0063": { id: "enc-syn-0063", case_id: "enc-syn-0063", period_start: "2024-10-01", period_end: "2024-10-15", reason: "Karcinom hlavy pankreatu",      operation_name: "Pylorus šetřící pankreatoduodenektomie", is_current: false, op_date: "2024-10-02", analysis_state: "done", overall_grade: { grade: "II",   status: "preliminary" } },
+    "enc-syn-0073": { id: "enc-syn-0073", case_id: "enc-syn-0073", period_start: "2024-03-28", period_end: "2024-04-06", reason: "Karcinom těla pankreatu",       operation_name: "Distální pankreatektomie se splenektomií", is_current: false, op_date: "2024-03-29", analysis_state: "done", overall_grade: { grade: "none", status: "preliminary" } },
+    "enc-syn-0376": { id: "enc-syn-0376", case_id: "enc-syn-0376", period_start: "2023-12-28", period_end: "2024-01-12", reason: "Karcinom hlavy pankreatu",      operation_name: "Pylorus šetřící pankreatoduodenektomie", is_current: false, op_date: "2024-01-03", analysis_state: "done", overall_grade: { grade: "none", status: "preliminary" } },
+    "enc-syn-0047": { id: "enc-syn-0047", case_id: "enc-syn-0047", period_start: "2023-01-09", period_end: null,          reason: "Karcinom hlavy pankreatu",      operation_name: "Pylorus šetřící pankreatoduodenektomie", is_current: true,  op_date: "2023-01-11", analysis_state: "done", overall_grade: { grade: "IVa",  status: "preliminary" } },
+  };
+
+  var DEMO_COMPLICATIONS = {
+    "enc-syn-0015": { encounter_id: "enc-syn-0015", analysis: { id: "an-syn-0015", model: "gpt-oss-120b-local", created_at: "2026-11-29T00:43:58Z", status: "preliminary" }, overall_grade: { grade: "none", status: "preliminary" }, complications: [], rejected: [] },
+    "enc-syn-0063": { encounter_id: "enc-syn-0063", analysis: { id: "an-syn-0063", model: "gpt-oss-120b-local", created_at: "2026-11-29T01:12:34Z", status: "preliminary" }, overall_grade: { grade: "II", status: "preliminary" }, complications: [
+      { id: "C1", encounter_id: "enc-syn-0063", description: "postoperační anémie vyžadující transfuzi", grade: "II", ai_grade_candidates: ["II"], grade_candidates: ["II"], status: "ai_certain", certainty: "certain", support: 0.8, day: 2, complication_quotes: [
+        { citation_id: "cit-1", text: "Po transfuzi Hb 71 g/l, stabilní, bez známek krvácení.", document_id: "DocumentReference/doc-9373ae5c-764f-5263-a7f2-7b72bf26509b", document_type: "INP.Epikriza", day: 2, relative_time: "D+2 05:29", start: 383, end: 437 }
+      ], intervention_quotes: [], removed_quotes: [], history: [], can_undo: false, confirmation_revoked: false },
+      { id: "C2", encounter_id: "enc-syn-0063", description: "hypokalémie a hypomagnezémie, substituce elektrolytů", grade: "I", ai_grade_candidates: ["I"], grade_candidates: ["I"], status: "ai_certain", certainty: "certain", support: 1.0, day: 3, complication_quotes: [
+        { citation_id: "cit-2", text: "Laboratorně hypokalémie 2,9 mmol/l a hypomagnezémie, zahájena substituce KCl i.v. a Mg.", document_id: "DocumentReference/doc-f14041c5-1c1d-5cf5-8bb9-cc4ee76643fe", document_type: "INP.Epikriza", day: 3, relative_time: "D+3 05:05", start: 459, end: 546 },
+        { citation_id: "cit-3", text: "Ionty se upravují, K 2,9 mmol/l, pokračuje substituce p.o.", document_id: "DocumentReference/doc-18efcfa0-1597-55ab-90d3-e36bf66bc920", document_type: "INP.Epikriza", day: 4, relative_time: "D+4 05:23", start: 405, end: 463 }
+      ], intervention_quotes: [], removed_quotes: [], history: [], can_undo: false, confirmation_revoked: false }
+    ], rejected: [] },
+    "enc-syn-0073": { encounter_id: "enc-syn-0073", analysis: { id: "an-syn-0073", model: "gpt-oss-120b-local", created_at: "2026-11-29T01:35:11Z", status: "preliminary" }, overall_grade: { grade: "none", status: "preliminary" }, complications: [], rejected: [] },
+    "enc-syn-0376": { encounter_id: "enc-syn-0376", analysis: { id: "an-syn-0376", model: "gpt-oss-120b-local", created_at: "2026-11-29T01:58:42Z", status: "preliminary" }, overall_grade: { grade: "none", status: "preliminary" }, complications: [], rejected: [] },
+    "enc-syn-0047": { encounter_id: "enc-syn-0047", analysis: { id: "an-syn-0047", model: "gpt-oss-120b-local", created_at: "2026-11-29T02:21:07Z", status: "preliminary" }, overall_grade: { grade: "IVa", status: "preliminary" }, complications: [
+      { id: "C1", encounter_id: "enc-syn-0047", description: "pneumonie a respirační selhání vyžadující intubaci a ventilaci", grade: "IVa", ai_grade_candidates: ["IVa"], grade_candidates: ["IVa"], status: "ai_certain", certainty: "certain", support: 1.0, day: 5, complication_quotes: [
+        { citation_id: "cit-1", text: "Příjem na ORIM 16. 1. 2023: Progrese dušnosti, SpO2 90 % i přes HFNO, RTG oboustranné infiltráty. Překlad na ORIM, intubace a UPV, ATB eskalace (Meronem + Vancomycin).", document_id: "DocumentReference/doc-38c989aa-7332-5ec4-9830-840dc3cb5fb5", document_type: "INP.PrijmaciZprava", day: 5, relative_time: "D+5 14:20", start: 0, end: 167 },
+        { citation_id: "cit-4", text: "SpO2 90 % i přes HFNO", document_id: "DocumentReference/doc-38c989aa-7332-5ec4-9830-840dc3cb5fb5", document_type: "INP.PrijmaciZprava", day: 5, relative_time: "D+5 14:20", start: 47, end: 68 }
+      ], intervention_quotes: [
+        { citation_id: "cit-2", text: "intubace a UPV", document_id: "DocumentReference/doc-38c989aa-7332-5ec4-9830-840dc3cb5fb5", document_type: "INP.PrijmaciZprava", day: 5, relative_time: "D+5 14:20", start: 115, end: 129 },
+        { citation_id: "cit-3", text: "ATB eskalace (Meronem + Vancomycin)", document_id: "DocumentReference/doc-38c989aa-7332-5ec4-9830-840dc3cb5fb5", document_type: "INP.PrijmaciZprava", day: 5, relative_time: "D+5 14:20", start: 131, end: 166 }
+      ], removed_quotes: [], history: [], can_undo: false, confirmation_revoked: false },
+      { id: "C2", encounter_id: "enc-syn-0047", description: "infekce rány s hnisavým výtokem", grade: "II", ai_grade_candidates: ["II"], grade_candidates: ["II"], status: "ai_suspected", certainty: "suspected", support: 0.6, day: 8, complication_quotes: [
+        { citation_id: "cit-5", text: "Rána v okolí zarudlá, z horního pólu hnisavá sekrece, rozpuštěna kožní sutura, stěr na kultivaci, zahájena ATB (Unasyn 3 g i.v. á 8 h).", document_id: "DocumentReference/doc-f11457fb-4824-5984-8b10-fc2d4202ba12", document_type: "INP.Epikriza", day: 8, relative_time: "D+8 06:09", start: 530, end: 665 },
+        { citation_id: "cit-8", text: "Rána otevřená, převazy, spodina se čistí, kultivačně S. aureus, ATB dle citlivosti.", document_id: "DocumentReference/doc-3156bf87-dc2f-5680-b1fb-fd12e9335788", document_type: "INP.Epikriza", day: 9, relative_time: "D+9 05:58", start: 539, end: 622 }
+      ], intervention_quotes: [], removed_quotes: [], history: [], can_undo: false, confirmation_revoked: false }
+    ], rejected: [] },
+  };
+
+  var DEMO_TIMELINES = {
+    "enc-syn-0015": { encounter_id: "enc-syn-0015", admission_day: -2, operation_day: 0, discharge_day: 15, period_start: "2024-03-31", period_end: "2024-04-17", op_date: "2024-04-02", days: [] },
+    "enc-syn-0063": { encounter_id: "enc-syn-0063", admission_day: -1, operation_day: 0, discharge_day: 13, period_start: "2024-10-01", period_end: "2024-10-15", op_date: "2024-10-02", days: [] },
+    "enc-syn-0073": { encounter_id: "enc-syn-0073", admission_day: -1, operation_day: 0, discharge_day:  8, period_start: "2024-03-28", period_end: "2024-04-06", op_date: "2024-03-29", days: [] },
+    "enc-syn-0376": { encounter_id: "enc-syn-0376", admission_day: -6, operation_day: 0, discharge_day:  9, period_start: "2023-12-28", period_end: "2024-01-12", op_date: "2024-01-03", days: [] },
+    "enc-syn-0047": { encounter_id: "enc-syn-0047", admission_day: -2, operation_day: 0, discharge_day: null, period_start: "2023-01-09", period_end: null,         op_date: "2023-01-11", days: [] },
+  };
+
+  function demoApi(path, options) {
+    var method = (options && options.method) || "GET";
+    // login
+    if (method === "POST" && path === "/auth/login") {
+      var body = options && options.body;
+      if (!body || body.login !== "lekar" || body.password !== "demo")
+        return Promise.reject(Object.assign(new Error("Nesprávné jméno nebo heslo."), { status: 401 }));
+      return Promise.resolve({ access_token: "demo-token", token_type: "bearer", user: { id: "demo-lekar", login: "lekar", display_name: "MUDr. Demo Lékař", role: "doctor", patient_id: null } });
+    }
+    if (path === "/me") return Promise.resolve({ id: "demo-lekar", login: "lekar", display_name: "MUDr. Demo Lékař", role: "doctor", patient_id: null });
+    if (/^\/me\/favorites(\?|$)/.test(path)) return Promise.resolve([]);
+    // patients list / search (/patients?with_room=true, /patients?with_room=true&q=…, /patients?q=…)
+    if (/^\/patients(\?|$)/.test(path)) {
+      var qs = path.indexOf("?") !== -1 ? path.slice(path.indexOf("?") + 1) : "";
+      var qParam = new URLSearchParams(qs).get("q") || "";
+      var q = fold(qParam);
+      var hits = DEMO_PATIENTS.filter(function (p) { return !q || fold(p.name).indexOf(q) !== -1; });
+      return Promise.resolve(hits.map(function (p) { return Object.assign({ is_favorite: false }, p); }));
+    }
+    // patient detail
+    var pDetail = /^\/patients\/([^/]+)$/.exec(path);
+    if (pDetail) {
+      var pid = decodeURIComponent(pDetail[1]);
+      var pat = DEMO_PATIENTS.find(function (p) { return p.id === pid; });
+      if (!pat) return Promise.reject(Object.assign(new Error("Pacient nenalezen."), { status: 404 }));
+      return Promise.resolve(Object.assign({ allergies: [], latest_epikriza_day: null, overall_grade: { grade: "none", status: "preliminary" } }, pat));
+    }
+    // encounters
+    var pEnc = /^\/patients\/([^/]+)\/encounters$/.exec(path);
+    if (pEnc) {
+      var epid = decodeURIComponent(pEnc[1]);
+      var epat = DEMO_PATIENTS.find(function (p) { return p.id === epid; });
+      if (!epat) return Promise.resolve([]);
+      return Promise.resolve(epat.case_ids.map(function (eid) { return DEMO_ENCOUNTERS[eid]; }).filter(Boolean));
+    }
+    // complications
+    var pComp = /^\/encounters\/([^/]+)\/complications$/.exec(path);
+    if (pComp) {
+      var ceid = decodeURIComponent(pComp[1]);
+      return Promise.resolve(DEMO_COMPLICATIONS[ceid] || { encounter_id: ceid, analysis: null, overall_grade: { grade: "none", status: "preliminary" }, complications: [], rejected: [] });
+    }
+    // timeline
+    var pTL = /^\/encounters\/([^/]+)\/timeline$/.exec(path);
+    if (pTL) {
+      var tleid = decodeURIComponent(pTL[1]);
+      return Promise.resolve(DEMO_TIMELINES[tleid] || { encounter_id: tleid, admission_day: null, operation_day: 0, discharge_day: null, period_start: null, period_end: null, op_date: null, days: [] });
+    }
+    // consents, medication, daily-record, days, documents — return safe empty responses
+    if (/\/consents$/.test(path)) return Promise.resolve([]);
+    if (/\/medication$/.test(path)) return Promise.resolve({ encounter_id: "", items: [], allergies: [], adverse_effects: [] });
+    if (/\/daily-record/.test(path)) return Promise.resolve({ encounter_id: "", date: "", day: 0, simulated: false, text: "", draft_updated_at: null, draft_updated_by: null, saved: null, saved_differs: false, previous: null, analysis_outdated: false });
+    if (/\/days\//.test(path)) return Promise.resolve({ encounter_id: "", day: 0, documents: [], complications: [] });
+    if (/\/documents\//.test(path)) return Promise.resolve({ id: "", encounter_id: "", document_type: "", document_type_label: "", relative_time: null, day: null, text: "(demo – text dokumentu není dostupný)", note: null, metadata: {}, highlights: [] });
+    // ignore write operations silently
+    if (method !== "GET") return Promise.resolve(null);
+    return Promise.reject(Object.assign(new Error("Demo: endpoint nenalezen: " + path), { status: 404 }));
+  }
+
   // ---------------------------------------------------------------- API
 
   function ApiError(status, message) {
@@ -379,6 +493,7 @@
   ApiError.prototype = Object.create(Error.prototype);
 
   async function api(path, options) {
+    if (state.apiBase === DEMO_BASE) return demoApi(path, options);
     var opts = options || {};
     var url = state.apiBase + "/api/v1" + path;
     var headers = Object.assign({ Accept: "application/json" }, opts.headers || {});
@@ -2170,9 +2285,9 @@
       '<p class="auth-subtitle">Přihlášení do režimu vizity</p>' +
       '<form id="loginForm" class="stack" autocomplete="on">' +
       '<label class="field"><span>Uživatel</span>' +
-      '<input class="input" id="loginName" name="login" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>' +
+      '<input class="input" id="loginName" name="login" autocomplete="username" autocapitalize="none" spellcheck="false" required' + (state.apiBase === DEMO_BASE ? ' value="lekar"' : '') + '></label>' +
       '<label class="field"><span>Heslo</span>' +
-      '<input class="input" id="loginPassword" name="password" type="password" autocomplete="current-password" required></label>' +
+      '<input class="input" id="loginPassword" name="password" type="password" autocomplete="current-password" required' + (state.apiBase === DEMO_BASE ? ' value="demo"' : '') + '></label>' +
       (state.authError ? '<div class="error" role="alert">' + esc(state.authError) + "</div>" : "") +
       '<button class="btn btn-primary btn-block" type="submit"' + (state.busy ? " disabled" : "") + ">" +
       (state.busy ? "Přihlašuji…" : "Přihlásit") +

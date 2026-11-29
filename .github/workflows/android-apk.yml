@@ -12,8 +12,9 @@ permissions:
   contents: read
 
 env:
-  # Production backend (deployed on the VPS). The user can change it in the app (⚙).
-  ANDROID_API_BASE_URL: "https://mezi-radky.duckdns.org"
+  # Default points to the built-in demo (5 test cases, no server needed).
+  # The user can change it in the app (⚙) to point to a real backend.
+  ANDROID_API_BASE_URL: "demo.local"
 
 jobs:
   build:
