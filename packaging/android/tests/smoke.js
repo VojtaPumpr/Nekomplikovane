@@ -65,8 +65,10 @@ const timeline = {
     { day: 5, section: "hospital", document_types: ["Epikríza"], is_admission: false, is_operation: false, is_discharge: false, complication_tone: "certain", complication_ids: ["a.C1"], complication_quote: "Od noci nauzea, 2x zvracela", summary: "Epikríza", summary_source: "documents" },
     { day: 11, section: "hospital", document_types: ["Závěrečná zpráva"], is_admission: false, is_operation: false, is_discharge: true, complication_tone: null, complication_ids: [], complication_quote: null, summary: "Závěrečná zpráva", summary_source: "documents" },
     { day: 12, section: "after_discharge", document_types: ["Kontrola"], is_admission: false, is_operation: false, is_discharge: false, complication_tone: null, complication_ids: [], complication_quote: null, summary: "Kontrola po propuštění", summary_source: "documents" },
+    // D+8: a later day of the D+5 complication (one of its citations is from that day)
+    { day: 8, section: "hospital", document_types: ["Epikríza"], is_admission: false, is_operation: false, is_discharge: false, complication_tone: "certain", complication_ids: ["a.C1"], complication_quote: "opětovně zavedena NGS", complication_course: true, summary: "Epikríza", summary_source: "documents" },
   ].concat(
-    [-2, -1, 1, 2, 3, 4, 6, 7, 8, 9, 10].map((d) => ({
+    [-2, -1, 1, 2, 3, 4, 6, 7, 9, 10].map((d) => ({
       day: d, section: "hospital", document_types: ["Epikríza"], is_admission: false, is_operation: false, is_discharge: false,
       complication_tone: null, complication_ids: [], complication_quote: null, summary: "Epikríza", summary_source: "documents",
     }))
@@ -86,7 +88,9 @@ const complications = {
     {
       id: "a.C1", analysis_id: "a", day: 5, description: "pooperační nauzea a zvracení",
       complication_quotes: [{ citation_id: "c1", text: QUOTE5, document_id: "d1", document_type: "INP.Epikriza", day: 5, relative_time: "D+5 05:43", start: QSTART, end: QEND }],
-      intervention_quotes: [], ai_grade_candidates: ["I"], grade: "I", grade_candidates: ["I"],
+      // the same sentence cited also as the intervention -> shown once
+      intervention_quotes: [{ citation_id: "c1b", text: QUOTE5, document_id: "d1", document_type: "INP.Epikriza", day: 5, relative_time: "D+5 05:43", start: QSTART, end: QEND }],
+      ai_grade_candidates: ["I"], grade: "I", grade_candidates: ["I"],
       certainty: "certain", status: "confirmed", support: 1, can_undo: false, history: [],
     },
     {
@@ -371,13 +375,14 @@ async function main() {
   doc.querySelector(".patient-title-row .star-btn").click();
   await waitFor(() => doc.querySelector(".patient-title-row .star-btn").classList.contains("on"), 5000, "detail star re-added");
   assert(doc.querySelector(".grade-badge").textContent.includes("Clavien–Dindo: I"), "grade badge");
-  assert(doc.querySelectorAll(".tl-day").length === 6, "six visible days (events + complication neighbours)");
+  assert(doc.querySelectorAll(".tl-day").length === 9, "nine visible days (events, complication course D+8 + neighbours), got " + doc.querySelectorAll(".tl-day").length);
+  assert(doc.querySelector('.tl-day[data-timeline-day="8"]').textContent.includes("Průběh komplikace"), "later complication day shown as its course");
   assert(!doc.body.textContent.includes("Po propuštění"), "no after-discharge block");
   assert(!doc.body.textContent.includes("Před přijetím"), "no before-admission block");
   assert(!doc.querySelector('.tl-day[data-timeline-day="12"]'), "non-Epikríza days are not listed");
   assert(!doc.querySelector('.tl-day[data-timeline-day="10"]'), "quiet Epikríza day hidden in a group");
   const groups = doc.querySelectorAll(".tl-group");
-  assert(groups.length >= 1 && doc.body.textContent.includes("bez komplikací"), "quiet Epikríza days collapsed into 'bez komplikací' groups");
+  assert(groups.length >= 1 && /… \d+ (den|dny|dní) \(/.test(groups[0].textContent) && !groups[0].textContent.includes("bez komplikací"), "quiet days collapsed into neutral '… N dní' groups, got " + groups[0].textContent);
   // expand a group -> the hidden Epikríza days appear
   doc.querySelector(".tl-group-btn").click();
   await waitFor(() => doc.querySelector('.tl-day[data-timeline-day="10"]'), 3000, "group expanded");
@@ -399,8 +404,13 @@ async function main() {
   assert(clexaneItem.textContent.trim().startsWith("CLEXANE"), "eRecept is after the drug name");
   assert(clexaneItem.textContent.trim().endsWith("eRecept"), "eRecept is at the end of the row");
   assert(doc.querySelectorAll(".comp-mini").length === 2, "two complication cards");
+  const c1Card = doc.querySelector('.comp-mini[data-comp-id="a.C1"]');
+  assert(c1Card.querySelector(".comp-quote-label").textContent === "Komplikace a jejich intervence", "one group: complications and their interventions");
+  assert(c1Card.querySelectorAll(".comp-quote-line").length === 1, "a citation used for both is shown once");
+  assert(!doc.body.textContent.includes("Intervence"), "no separate Intervence group");
   assert(doc.querySelectorAll(".citation-link").length >= 2, "citations are links");
   assert(!!doc.querySelector('[data-action="comp-reject"]'), "doctor can reject");
+  assert(doc.querySelector('input[type="checkbox"][data-action="comp-reject"]') && doc.querySelector('input[type="checkbox"][data-action="comp-confirm"]'), "confirm and reject are checkboxes");
   assert(!!doc.querySelector('[data-action="comp-regrade"]'), "doctor can regrade");
 
   // consents (answer to open question 5)

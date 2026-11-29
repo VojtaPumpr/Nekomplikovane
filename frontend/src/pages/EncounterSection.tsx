@@ -82,7 +82,7 @@ export function EncounterSection({ encounterId, title, between }: {
           <IconClipboard width="1.4em" height="1.4em" /> {title}
           {timeline.data && (
             <span className="text-sm font-normal text-ink-muted">
-              (od {formatDate(timeline.data.period_start)} do {timeline.data.period_end ? formatDate(timeline.data.period_end) : "dosud"})
+              ({formatDate(timeline.data.period_start)} – {timeline.data.period_end ? formatDate(timeline.data.period_end) : "dosud"})
             </span>
           )}
         </h2>

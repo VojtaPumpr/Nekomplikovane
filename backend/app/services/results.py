@@ -192,10 +192,16 @@ class ResultsService:
 
         complication_quotes = kept(comp.complication_quotes)
         intervention_quotes = kept(comp.intervention_quotes)
+        # "Den" = the day of the documents the complication is cited from (its earliest citation),
+        # not the model's onset_day, which may differ from where the quotes are (e.g. "od včera"
+        # written the next day, or quotes merged from several runs). onset_day only without citations.
+        quote_days = [q.day for q in complication_quotes if q.day is not None] or [
+            q.day for q in intervention_quotes if q.day is not None
+        ]
         return s.Complication(
             id=key,
             analysis_id=res.analysis_id,
-            day=comp.onset_day,
+            day=min(quote_days) if quote_days else comp.onset_day,
             description=comp.description,
             complication_quotes=complication_quotes,
             intervention_quotes=intervention_quotes,
@@ -275,18 +281,31 @@ class ResultsService:
             if marker is not None:
                 days.setdefault(marker, [])
         by_day: dict[int, list[s.Complication]] = {}
+        # later days of a complication: every day with one of its citations (evidence or treatment)
+        course: dict[int, list[tuple[s.Complication, str]]] = {}
         for c in active:
             by_day.setdefault(c.day, []).append(c)
             days.setdefault(c.day, [])
+            for q in [*c.complication_quotes, *c.intervention_quotes]:
+                if q.day is not None and q.day > c.day:
+                    course.setdefault(q.day, []).append((c, q.text))
+                    days.setdefault(q.day, [])
         out = []
         for day in sorted(days):
             comps = by_day.get(day, [])
             tone = None
             quote = None
+            in_course = False
             if comps:
                 tone = "certain" if any(c.certainty == "certain" for c in comps) else "suspected"
                 worst = max(comps, key=lambda c: GRADE_ORDER.get(max_grade(c.grade_candidates) or "I", 0))
                 quote = worst.complication_quotes[0].text if worst.complication_quotes else worst.description
+            elif day in course:
+                ongoing = course[day]
+                comps = list({c.id: c for c, _ in ongoing}.values())  # pydantic models are not hashable
+                tone = "certain" if any(c.certainty == "certain" for c in comps) else "suspected"
+                quote = ongoing[0][1]
+                in_course = True
             section = "hospital"
             if adm is not None and day < adm:
                 section = "before_admission"
@@ -297,14 +316,14 @@ class ResultsService:
                 s.TimelineDay(
                     day=day, section=section, document_types=days[day], is_admission=day == adm, is_operation=day == op,
                     is_discharge=day == dis, complication_tone=tone, complication_ids=[c.id for c in comps],
-                    complication_quote=quote, summary=ai_summary or (" · ".join(days[day]) or None),
+                    complication_quote=quote, complication_course=in_course, summary=ai_summary or (" · ".join(days[day]) or None),
                     summary_source="ai" if ai_summary else "documents",
                 )
             )
         period = enc.get("period") or {}
         return s.TimelineResponse(
             encounter_id=eid, admission_day=adm, operation_day=op, discharge_day=dis,
-            period_start=period.get("start"), period_end=period.get("end"), days=out,
+            period_start=period.get("start"), period_end=self.clinical.period_end(eid), days=out,
             op_date=self.clinical.op_date(eid),
         )
 

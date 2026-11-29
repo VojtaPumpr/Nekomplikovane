@@ -67,7 +67,7 @@ describe("Režim vizity on the web", () => {
     );
 
     const visitButton = await screen.findByRole("button", { name: /Režim vizity/ });
-    expect(await screen.findByText(/od .* do dosud/)).toBeInTheDocument();
+    expect(await screen.findByText(/\(6\. 1\. 2020 – dosud\)/)).toBeInTheDocument();
     const teaser = screen.getByTestId("medication-teaser");
     expect(teaser.compareDocumentPosition(visitButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(visitButton).toHaveAttribute("aria-expanded", "false");

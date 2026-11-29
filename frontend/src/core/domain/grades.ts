@@ -1,4 +1,4 @@
-import type { Complication, OverallGrade } from "../api/types";
+import type { Complication, OverallGrade, Quote } from "../api/types";
 
 export const GRADES = ["I", "II", "IIIa", "IIIb", "IVa", "IVb", "V"] as const;
 const ORDER: Record<string, number> = Object.fromEntries(GRADES.map((g, i) => [g, i]));
@@ -47,4 +47,26 @@ export function overallGradeLabel(o: OverallGrade): string {
     default:
       return "Analýza nedostupná";
   }
+}
+
+/**
+ * All citations of a complication – what happened and how it was treated – in one list:
+ * the model often cites the same sentence as evidence and as the intervention. Duplicates
+ * (same citation, or the same span of the same document) are shown once; order by day,
+ * then by position in the source text.
+ */
+export function complicationQuotes(c: Pick<Complication, "complication_quotes" | "intervention_quotes">): Quote[] {
+  const seen = new Set<string>();
+  const out: Quote[] = [];
+  for (const q of [...(c.complication_quotes ?? []), ...(c.intervention_quotes ?? [])]) {
+    const span = `${q.document_id}:${q.start}:${q.end}`;
+    if (seen.has(q.citation_id) || seen.has(span)) continue;
+    seen.add(q.citation_id);
+    seen.add(span);
+    out.push(q);
+  }
+  return out
+    .map((q, i) => ({ q, i }))
+    .sort((a, b) => (a.q.day ?? Infinity) - (b.q.day ?? Infinity) || (a.q.document_id === b.q.document_id ? a.q.start - b.q.start : a.i - b.i))
+    .map(({ q }) => q);
 }

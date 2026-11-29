@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from datetime import date as date_type
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
@@ -12,6 +13,7 @@ from ..auth.deps import container, current_user, ensure_patient_access, require_
 from ..auth.security import create_token, verify_password
 from ..services.clinical import (
     age_on,
+    fold,
     patient_death_date,
     patient_name,
     patient_phone,
@@ -97,6 +99,11 @@ def remove_favorite(patient_id: str, user=Depends(require_roles(*DOCTOR)), c=Dep
     c.app.remove_favorite(user["id"], patient_id)
 
 
+def _allergy_key(text: str) -> str:
+    """Allergy text for comparison: folded, dashes/punctuation/spaces unified ("jód - kopřivka" == "Jód – kopřivka")."""
+    return " ".join(re.sub(r"[^\w]+", " ", fold(text)).split())
+
+
 @router.get("/patients/{patient_id}", response_model=s.PatientDetail, tags=["patients"])
 def patient_detail(patient_id: str, user=Depends(current_user), c=Depends(container)):
     ensure_patient_access(user, patient_id)
@@ -112,7 +119,10 @@ def patient_detail(patient_id: str, user=Depends(current_user), c=Depends(contai
         if res and res.medication:
             for a in res.medication.allergies:
                 text = f"{a.substance} – {a.reaction}" if a.reaction else a.substance
-                if not any(text.lower() in x.text.lower() or x.text.lower() in text.lower() for x in allergies):
+                key, substance = _allergy_key(text), _allergy_key(a.substance)
+                # the record says "jód - kopřivka", the analysis "jód – kopřivka": same allergy
+                if not any(key in _allergy_key(x.text) or _allergy_key(x.text) in key or substance in _allergy_key(x.text)
+                           for x in allergies):
                     allergies.append(s.Allergy(text=text, source="analysis"))
     favs = set(c.app.list_favorites(user["id"])) if user["role"] == "doctor" else set()
     visit = c.clinical.visit_info(patient_id)
@@ -149,7 +159,7 @@ def encounters(patient_id: str, user=Depends(current_user), c=Depends(container)
         case = c.clinical.case(e["id"])
         period = e.get("period") or {}
         out.append(s.EncounterSummary(
-            id=e["id"], case_id=case.case_id if case else e["id"], period_start=period.get("start"), period_end=period.get("end"),
+            id=e["id"], case_id=case.case_id if case else e["id"], period_start=period.get("start"), period_end=c.clinical.period_end(e["id"]),
             reason=c.clinical.admission_reason(case) if case else None, operation_name=case.operation_name if case else None,
             is_current=i == 0, overall_grade=c.results.overall_grade(e["id"], user["role"]),
             analysis_state=c.results.analysis_info(e["id"]).state, op_date=c.clinical.op_date(e["id"]),

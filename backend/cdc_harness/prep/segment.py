@@ -171,10 +171,27 @@ def render_document(pdoc: PreparedDocument) -> str:
     return "\n".join(lines)
 
 
-def render_documents(prepared: PreparedCase, phases: set[str] | None = None) -> str:
+def render_documents(
+    prepared: PreparedCase, phases: set[str] | None = None, keys: set[str] | None = None
+) -> str:
+    """Documents for a prompt; ``keys`` (D01, D02 …) limits them (segment IDs stay those of the full case)."""
     return "\n\n".join(
-        render_document(d) for d in prepared.documents if phases is None or d.phase in phases
+        render_document(d)
+        for d in prepared.documents
+        if (phases is None or d.phase in phases) and (keys is None or d.key in keys)
     )
+
+
+def source_keys(prepared: PreparedCase, types: set[str] | None, postoperative_types: set[str] | None = None) -> set[str] | None:
+    """Keys of documents usable as a source: of ``types``, or of ``postoperative_types`` written after
+    the operation (e.g. the admission report of a transfer to ICU). ``None`` = no limit."""
+    if types is None and postoperative_types is None:
+        return None
+    types, post = types or set(), postoperative_types or set()
+    return {
+        d.key for d in prepared.documents
+        if d.doc.doc_type in types or (d.doc.doc_type in post and d.phase == PHASE_POST)
+    }
 
 
 def render_case_header(case: CaseInput) -> str:
