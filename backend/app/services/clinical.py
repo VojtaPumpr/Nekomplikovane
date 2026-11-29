@@ -327,6 +327,27 @@ class ClinicalService:
             return None
         return (admitted - timedelta(days=case.admission.day)).isoformat()
 
+    def period_end(self, eid: str) -> str | None:
+        """End of the whole hospitalization (``case.discharge``) as an ISO date/time.
+
+        ``Encounter.period.end`` comes from the operation header and ends only the operating
+        ward's segment (e.g. the day of a transfer to ICU), see ``hospital_discharge``.
+        """
+        enc = self.encounter(eid) or {}
+        end = (enc.get("period") or {}).get("end")
+        case = self.case(eid)
+        op = self.op_date(eid)
+        if case is None or case.discharge is None or op is None:
+            return end
+        day = date.fromisoformat(op) + timedelta(days=case.discharge.day)
+        if end and end[:10] == day.isoformat():
+            return end
+        if case.discharge.minutes is None:
+            return day.isoformat()
+        hh, mm = divmod(case.discharge.minutes, 60)
+        tz = end[19:] if end and len(end) > 19 and end[19] in "+-Z" else ""
+        return f"{day.isoformat()}T{hh:02d}:{mm:02d}:00{tz}"
+
     def invalidate(self, eid: str | None = None) -> None:
         with self._lock:
             if eid is None:

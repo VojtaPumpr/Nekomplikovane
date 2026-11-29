@@ -236,6 +236,8 @@ class TimelineDay(BaseModel):
     complication_tone: Literal["certain", "suspected"] | None = None
     complication_ids: list[str] = Field(default_factory=list)
     complication_quote: str | None = None
+    #: a later day of a complication that started earlier (a citation of it on this day)
+    complication_course: bool = False
     summary: str | None = None
     summary_source: Literal["ai", "documents"] = "documents"
 

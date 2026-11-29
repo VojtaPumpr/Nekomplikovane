@@ -37,8 +37,20 @@ describe("ComplicationsTable", () => {
     // confirmation checkbox in the last column, for every complication
     expect(within(rows[0]).getByRole("checkbox", { name: "Potvrdit komplikaci" })).not.toBeChecked();
     expect(within(rows[1]).getByRole("checkbox", { name: "Potvrdit komplikaci" })).not.toBeChecked();
-    expect(within(rows[0]).queryByText("Zamítnout")).toBeNull(); // reject button only on yellow rows
-    expect(within(rows[1]).getByText("Zamítnout")).toBeInTheDocument();
+    // rejecting is a checkbox next to confirming, for every complication – not a button nor in the ⋯ menu
+    expect(within(rows[0]).getByRole("checkbox", { name: "Zamítnout komplikaci" })).not.toBeChecked();
+    expect(within(rows[1]).getByRole("checkbox", { name: "Zamítnout komplikaci" })).not.toBeChecked();
+    expect(within(table).queryByRole("button", { name: "Zamítnout" })).toBeNull();
+  });
+
+  it("reject checkbox calls the reject handler; the ⋯ menu has no Zamítnout", async () => {
+    const h = handlers(true);
+    render(<ComplicationsTable data={response({ complications: [comp()] })} {...h} onQuoteClick={() => {}} />);
+    const row = within(screen.getByTestId("complications-table")).getByTestId("complication-row");
+    await userEvent.click(within(row).getByRole("button", { name: "Další akce" }));
+    expect(screen.queryByRole("menuitem", { name: "Zamítnout" })).toBeNull();
+    await userEvent.click(within(row).getByRole("checkbox", { name: "Zamítnout komplikaci" }));
+    expect(h.calls).toEqual(["reject:an-1.C1"]);
   });
 
   it("calls handlers and hides review actions for non-doctors", async () => {
@@ -56,8 +68,18 @@ describe("ComplicationsTable", () => {
   it("quote click opens the day", async () => {
     const clicked: string[] = [];
     render(<ComplicationsTable data={response()} {...handlers(true)} onQuoteClick={(q) => clicked.push(q.citation_id)} />);
-    await userEvent.click(within(screen.getByTestId("complications-table")).getAllByTestId("quote-intervention")[0]);
+    await userEvent.click(within(screen.getByTestId("complications-table")).getAllByTestId("quote-complication")[1]);
     expect(clicked).toEqual(["cit-2"]);
+  });
+
+  it("complications and interventions are one column, each citation once", () => {
+    const dup = { citation_id: "cit-3", text: "Od noci nauzea, 2x zvracela", document_id: "doc-1", document_type: "INP.Epikriza", day: 5, relative_time: "D+5 05:43", start: 10, end: 37 };
+    const c = comp();
+    render(<ComplicationsTable data={response({ complications: [{ ...c, intervention_quotes: [...c.intervention_quotes, dup] }] })} {...handlers(true)} onQuoteClick={() => {}} />);
+    const table = screen.getByTestId("complications-table");
+    expect(within(table).getByText("Komplikace a jejich intervence")).toBeInTheDocument();
+    expect(within(table).queryByText("Intervence")).toBeNull();
+    expect(within(table).getAllByTestId("quote-complication").map((b) => b.textContent)).toEqual(["Od noci nauzea, 2x zvracela", "opětovně zavedena NGS"]);
   });
 
   it("empty states: green only when the analysis is done", () => {
@@ -91,7 +113,7 @@ describe("Timeline", () => {
     expect(shown).toEqual([13, 11, 10, 9, 0, -2]); // D+12 is not a neighbour -> collapsed
     expect(screen.getAllByTestId("timeline-day").find((e) => e.dataset.day === "10")).toHaveAttribute("data-tone", "certain");
     expect(screen.getByText("Komplikace")).toBeInTheDocument();
-    await userEvent.click(screen.getByText("… 8 dní bez komplikací (D+1 až D+8)"));
+    await userEvent.click(screen.getByText("… 8 dní (D+1 až D+8)"));
     expect(toggled).toEqual(["gap:1:8"]);
   });
 

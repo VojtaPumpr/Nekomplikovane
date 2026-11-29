@@ -35,6 +35,6 @@ export function response(over: Partial<ComplicationsResponse> = {}): Complicatio
 export function day(d: number, over: Partial<TimelineDay> = {}): TimelineDay {
   return {
     day: d, section: "hospital", document_types: ["Epikríza"], is_admission: false, is_operation: false, is_discharge: false,
-    complication_tone: null, complication_ids: [], complication_quote: null, summary: "Epikríza", summary_source: "documents", ...over,
+    complication_tone: null, complication_ids: [], complication_quote: null, complication_course: false, summary: "Epikríza", summary_source: "documents", ...over,
   };
 }

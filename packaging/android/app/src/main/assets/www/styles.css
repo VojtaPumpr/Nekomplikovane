@@ -1392,3 +1392,25 @@ mark.hl-focus { box-shadow: 0 0 0 3px var(--primary-light); }
   margin: 8px 0 4px;
 }
 .note-actions .btn { flex: 1 1 auto; }
+
+/* confirm / reject a complication (checkboxes, like the web) */
+.comp-decision {
+  display: flex;
+  gap: 16px;
+  margin: 8px 0 4px;
+}
+.comp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  min-height: 36px;
+}
+.comp-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary, #1f4e79);
+}
+.comp-check-reject input {
+  accent-color: #b42318;
+}

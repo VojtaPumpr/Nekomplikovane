@@ -4175,6 +4175,11 @@
             ],
             "title": "Complication Quote"
           },
+          "complication_course": {
+            "type": "boolean",
+            "title": "Complication Course",
+            "default": false
+          },
           "summary": {
             "anyOf": [
               {
@@ -4207,6 +4212,7 @@
           "complication_tone",
           "complication_ids",
           "complication_quote",
+          "complication_course",
           "summary",
           "summary_source"
         ],

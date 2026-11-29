@@ -15,10 +15,12 @@ function isEvent(d: TimelineDay): boolean {
 
 /**
  * Rows of the vertical timeline, newest day on top (spec 9.5):
- * - admission/operation/discharge/complication days always visible, neighbours (±1)
- *   of complication days too,
+ * - admission/operation/discharge/complication days always visible – a complication's
+ *   later days with its citations too (``complication_course``) – plus the nearest
+ *   recorded day before and after each complication day (not the calendar ±1: a day
+ *   without documents does not exist in the list),
  * - with more than 10 hospital days the remaining days collapse into
- *   "… N dní bez komplikací (D+a až D+b)" rows,
+ *   "… N dní (D+a až D+b)" rows (neutral: a complication may still be ongoing there),
  * - records before admission / after discharge are collapsed blocks at the bottom / top.
  */
 export function buildTimelineRows(days: TimelineDay[], expanded: ReadonlySet<string>, opDate?: string | null): TimelineRow[] {
@@ -27,9 +29,13 @@ export function buildTimelineRows(days: TimelineDay[], expanded: ReadonlySet<str
   const before = sorted.filter((d) => d.section === "before_admission");
   const after = sorted.filter((d) => d.section === "after_discharge");
 
-  const complicationDays = new Set(hospital.filter((d) => d.complication_tone != null).map((d) => d.day));
-  const alwaysVisible = (d: TimelineDay) =>
-    isEvent(d) || complicationDays.has(d.day - 1) || complicationDays.has(d.day + 1);
+  const neighbours = new Set<number>();
+  hospital.forEach((d, i) => {
+    if (d.complication_tone == null) return;
+    if (i > 0) neighbours.add(hospital[i - 1].day);
+    if (i < hospital.length - 1) neighbours.add(hospital[i + 1].day);
+  });
+  const alwaysVisible = (d: TimelineDay) => isEvent(d) || neighbours.has(d.day);
   const collapse = hospital.length > COLLAPSE_THRESHOLD;
 
   // ascending list of items, then reversed (newest on top)
@@ -49,7 +55,7 @@ export function buildTimelineRows(days: TimelineDay[], expanded: ReadonlySet<str
       to,
       count: run.length,
       expanded: isOpen,
-      label: `… ${pluralDays(run.length)} bez komplikací (${from === to ? dayText(from, opDate) : `${dayText(from, opDate)} až ${dayText(to, opDate)}`})`,
+      label: `… ${pluralDays(run.length)} (${from === to ? dayText(from, opDate) : `${dayText(from, opDate)} až ${dayText(to, opDate)}`})`,
     });
     run = [];
   };
@@ -84,6 +90,7 @@ export function buildTimelineRows(days: TimelineDay[], expanded: ReadonlySet<str
 
 /** Title of a day row: "Den operace", "Komplikace – <quote>", "Epikríza · RTG nález"… */
 export function dayTitle(d: TimelineDay): { title: string; text: string | null } {
+  if (d.complication_course) return { title: "Průběh komplikace", text: d.complication_quote ?? null };
   if (d.complication_tone === "certain") return { title: "Komplikace", text: d.complication_quote ?? null };
   if (d.complication_tone === "suspected") return { title: "Suspektní komplikace", text: d.complication_quote ?? null };
   if (d.is_operation) return { title: "Den operace", text: d.summary ?? null };

@@ -2,7 +2,7 @@ import { dayLabel } from "@/core/domain/days";
 import { complicationTone, gradeCellText, maxGrade, overallGradeLabel } from "@/core/domain/grades";
 import { splitByHighlights } from "@/core/domain/highlight";
 import { groupMedication } from "@/core/domain/medication";
-import { buildTimelineRows } from "@/core/domain/timeline";
+import { buildTimelineRows, dayTitle } from "@/core/domain/timeline";
 import { formatDate } from "@/core/domain/format";
 import { comp, day } from "./fixtures";
 
@@ -39,7 +39,22 @@ describe("timeline", () => {
     const labels = rows.map((r) => (r.kind === "day" ? `d${r.day.day}` : r.kind === "gap" ? `gap${r.from}..${r.to}` : r.label));
     expect(labels).toEqual(["Po propuštění", "d12", "gap7..11", "d6", "d5", "d4", "gap1..3", "d0", "gap-1..-1", "d-2", "Před přijetím"]);
     const gap = rows.find((r) => r.kind === "gap" && r.from === 7);
-    expect(gap && gap.kind === "gap" && gap.label).toBe("… 5 dní bez komplikací (D+7 až D+11)");
+    expect(gap && gap.kind === "gap" && gap.label).toBe("… 5 dní (D+7 až D+11)");
+  });
+
+  it("shows the later days of a complication and the nearest recorded neighbours", () => {
+    // days 3, 4 and 6 have no documents; complication starts D+5, drainage cited on D+8
+    const days = [
+      day(-2, { is_admission: true }), day(-1), day(0, { is_operation: true }), day(1), day(2),
+      day(5, { complication_tone: "certain", complication_quote: "absces" }), day(7),
+      day(8, { complication_tone: "certain", complication_course: true, complication_quote: "CT drenáž" }),
+      day(9), day(10), day(11), day(12), day(13, { is_discharge: true }),
+    ];
+    const rows = buildTimelineRows(days, new Set());
+    const visible = rows.filter((r) => r.kind === "day").map((r) => (r.kind === "day" ? r.day.day : null));
+    expect(visible).toEqual([13, 9, 8, 7, 5, 2, 0, -2]); // 2 = nearest day before D+5, 7 and 9 around D+8
+    const course = days.find((d) => d.day === 8)!;
+    expect(dayTitle(course)).toEqual({ title: "Průběh komplikace", text: "CT drenáž" });
   });
 
   it("expands a gap in place", () => {

@@ -16,7 +16,7 @@ llm:
   log_dir: "../runs/llm_logs"
 runs: { n: 5, fast_mode_n: 1, fast_temperature: 0.0, workers: 4 }   # n: env ANALYSIS_RUNS overrides
 prompt:
-  extract: "prompts/extract_v1.md"
+  extract: "prompts/extract_v2.md"
   medication: "prompts/medication_v1.md"
   baseline: "prompts/baseline_v1.md"
   day_summary: "prompts/day_summary_v1.md"
@@ -34,7 +34,18 @@ embedding:
   chunk_tokens: 480
 # Document types that are always empty in the source data (metadata-only records):
 # their emptiness is reported as info, not as a warning that lowers confidence.
-documents: { always_empty_types: [INP.HospZprava, RCP.Hlavicka, AMB.Karta] }
+documents:
+  always_empty_types: [INP.HospZprava, RCP.Hlavicka, AMB.Karta]
+  # Complications are looked for only in the daily course (epikrízy, postoperative admission
+  # reports of a transfer) – not in the final/discharge
+  # report nor in radiology findings (team decision 2026-11-29). The extraction prompt shows only
+  # these types; the operation protocol is there for perioperative events only.
+  extraction_types: [INP.Epikriza, OPE.Protokol]
+  # citations allowed as evidence / treatment / organ dysfunction of a complication
+  complication_evidence_types: [INP.Epikriza]
+  # also usable when written after the operation: the admission report of a transfer to
+  # ORIM/ICU often is the only place describing the complication (IVa/IVb/V cases)
+  postoperative_source_types: [INP.PrijmaciZprava]
 citations: { fuzzy_threshold: 90, neighbor_lines: 1 }
 complications:
   match_day_tolerance: 1

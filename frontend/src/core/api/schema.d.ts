@@ -1354,6 +1354,11 @@ export interface components {
             complication_ids: string[];
             /** Complication Quote */
             complication_quote: string | null;
+            /**
+             * Complication Course
+             * @default false
+             */
+            complication_course: boolean;
             /** Summary */
             summary: string | null;
             /**

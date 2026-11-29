@@ -1277,6 +1277,26 @@
     );
   }
 
+  // Complication evidence and its treatment in one list; a citation used for both is shown once
+  // (same rule as frontend/src/core/domain/grades.ts complicationQuotes).
+  function compQuotes(c) {
+    var seen = {};
+    var out = [];
+    (c.complication_quotes || []).concat(c.intervention_quotes || []).forEach(function (q, i) {
+      var span = q.document_id + ":" + q.start + ":" + q.end;
+      if (seen["c" + q.citation_id] || seen["s" + span]) return;
+      seen["c" + q.citation_id] = seen["s" + span] = true;
+      out.push({ q: q, i: i });
+    });
+    out.sort(function (a, b) {
+      var da = a.q.day == null ? Infinity : a.q.day;
+      var db = b.q.day == null ? Infinity : b.q.day;
+      if (da !== db) return da - db;
+      return a.q.document_id === b.q.document_id ? a.q.start - b.q.start : a.i - b.i;
+    });
+    return out.map(function (x) { return x.q; });
+  }
+
   function quoteGroupHtml(label, quotes, c) {
     if (!quotes || !quotes.length) return "";
     var lines = quotes
@@ -1297,10 +1317,15 @@
     var gradeClass = tone === "certain" ? "chip-grade-certain" : "chip-grade-suspected";
     var confirmed = isPhysicianConfirmed(c);
     var actions = [];
+    var decision = "";
     if (isDoctor() && c.status !== "rejected") {
       if (!confirmed) {
-        actions.push('<button class="btn btn-primary btn-sm" type="button" data-action="comp-confirm" data-id="' + esc(c.id) + '">Potvrdit</button>');
-        actions.push('<button class="btn btn-danger btn-sm" type="button" data-action="comp-reject" data-id="' + esc(c.id) + '">Zamítnout</button>');
+        // confirm / reject as checkboxes (same as the web); the dialog does the rest
+        decision =
+          '<div class="comp-decision">' +
+          '<label class="comp-check"><input type="checkbox" data-action="comp-confirm" data-id="' + esc(c.id) + '" aria-label="Potvrdit komplikaci"> Potvrdit</label>' +
+          '<label class="comp-check comp-check-reject"><input type="checkbox" data-action="comp-reject" data-id="' + esc(c.id) + '" aria-label="Zamítnout komplikaci"> Zamítnout</label>' +
+          "</div>";
         actions.push('<button class="btn btn-secondary btn-sm" type="button" data-action="comp-regrade" data-id="' + esc(c.id) + '">Změnit stupeň</button>');
       }
     }
@@ -1333,10 +1358,10 @@
       '<div class="comp-mini-head"><span class="chip ' + gradeClass + '">' + esc(compGradeText(c)) + "</span>" +
       "<span>" + esc(dayLabel(c.day)) + "</span><span>" + esc(compStatusText(c)) + "</span></div>" +
       '<p class="comp-mini-text">' + esc(c.description) + "</p>" +
-      quoteGroupHtml("Komplikace", c.complication_quotes, c) +
-      quoteGroupHtml("Intervence", c.intervention_quotes, c) +
+      quoteGroupHtml("Komplikace a jejich intervence", compQuotes(c), c) +
       removed +
       (confirmed ? '<p class="comp-confirmed">' + icon("check", 14) + " Potvrzeno lékařem</p>" : "") +
+      decision +
       (actions.length ? '<div class="comp-actions">' + actions.join("") + "</div>" : "") +
       "</div>"
     );
@@ -1358,6 +1383,7 @@
   }
 
   function timelineDayTitle(d) {
+    if (d.complication_course) return { title: "Průběh komplikace", text: d.complication_quote || null };
     if (d.complication_tone === "certain") return { title: "Komplikace", text: d.complication_quote || null };
     if (d.complication_tone === "suspected") return { title: "Suspektní komplikace", text: d.complication_quote || null };
     if (d.is_operation) return { title: "Den operace", text: d.summary || null };
@@ -1398,7 +1424,8 @@
 
   // Mobile timeline: only Epikríza days and event days (admission, operation,
   // discharge, complication) are considered. Runs of quiet Epikríza days then
-  // collapse into "… N dní bez komplikací" groups, exactly like the web app.
+  // collapse into "… N dní" groups, exactly like the web app (a complication may
+  // still be ongoing there, so the label does not claim "bez komplikací").
   function timelineDays(days) {
     return days.filter(function (d) {
       if (d.is_admission || d.is_operation || d.is_discharge || d.complication_tone != null) return true;
@@ -1413,15 +1440,19 @@
       return a.day - b.day;
     });
 
-    var complicationDays = {};
-    hospital.forEach(function (d) {
-      if (d.complication_tone != null) complicationDays[d.day] = true;
+    // neighbours = the nearest listed day before / after a complication day (as on the web),
+    // not the calendar ±1 – a day without an Epikríza is not in the list
+    var neighbours = {};
+    hospital.forEach(function (d, i) {
+      if (d.complication_tone == null) return;
+      if (i > 0) neighbours[hospital[i - 1].day] = true;
+      if (i < hospital.length - 1) neighbours[hospital[i + 1].day] = true;
     });
     function isEvent(d) {
       return d.is_admission || d.is_operation || d.is_discharge || d.complication_tone != null;
     }
     function alwaysVisible(d) {
-      return isEvent(d) || complicationDays[d.day - 1] || complicationDays[d.day + 1];
+      return isEvent(d) || !!neighbours[d.day];
     }
     var collapse = hospital.length > COLLAPSE_THRESHOLD;
 
@@ -1443,7 +1474,7 @@
         key: key,
         count: run.length,
         open: open,
-        label: "… " + pluralDays(run.length) + " bez komplikací (" + (from === to ? dayLabel(from) : dayLabel(from) + " až " + dayLabel(to)) + ")",
+        label: "… " + pluralDays(run.length) + " (" + (from === to ? dayLabel(from) : dayLabel(from) + " až " + dayLabel(to)) + ")",
       });
       run = [];
     }
@@ -2433,6 +2464,8 @@
     var target = event.target.closest("[data-action]");
     if (!target) return;
     var action = target.getAttribute("data-action");
+    // confirm / reject checkboxes only open the dialog; the card shows the real state after it
+    if (target.type === "checkbox" && (action === "comp-confirm" || action === "comp-reject")) target.checked = false;
     if (action === "paste-yesterday") {
       pasteYesterday();
     } else if (action === "save-daily") {
