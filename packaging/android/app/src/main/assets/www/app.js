@@ -427,6 +427,13 @@
     "enc-syn-0047": { encounter_id: "enc-syn-0047", admission_day: -2, operation_day: 0, discharge_day: null, period_start: "2023-01-09", period_end: null,         op_date: "2023-01-11", days: [] },
   };
 
+  // in-memory favorites for the demo session; pre-seed the two interesting cases
+  var demoFavorites = { "syn-0047": true, "syn-0063": true };
+
+  function demoPatient(p) {
+    return Object.assign({ is_favorite: !!demoFavorites[p.id] }, p);
+  }
+
   function demoApi(path, options) {
     var method = (options && options.method) || "GET";
     // login
@@ -437,14 +444,25 @@
       return Promise.resolve({ access_token: "demo-token", token_type: "bearer", user: { id: "demo-lekar", login: "lekar", display_name: "MUDr. Demo Lékař", role: "doctor", patient_id: null } });
     }
     if (path === "/me") return Promise.resolve({ id: "demo-lekar", login: "lekar", display_name: "MUDr. Demo Lékař", role: "doctor", patient_id: null });
-    if (/^\/me\/favorites(\?|$)/.test(path)) return Promise.resolve([]);
+    // favorites list
+    if (/^\/me\/favorites(\?|$)/.test(path)) {
+      return Promise.resolve(DEMO_PATIENTS.filter(function (p) { return demoFavorites[p.id]; }).map(demoPatient));
+    }
+    // add / remove favorite
+    var pFav = /^\/me\/favorites\/([^/?]+)/.exec(path);
+    if (pFav) {
+      var fid = decodeURIComponent(pFav[1]);
+      if (method === "PUT") demoFavorites[fid] = true;
+      else if (method === "DELETE") delete demoFavorites[fid];
+      return Promise.resolve(null);
+    }
     // patients list / search (/patients?with_room=true, /patients?with_room=true&q=…, /patients?q=…)
     if (/^\/patients(\?|$)/.test(path)) {
       var qs = path.indexOf("?") !== -1 ? path.slice(path.indexOf("?") + 1) : "";
       var qParam = new URLSearchParams(qs).get("q") || "";
       var q = fold(qParam);
       var hits = DEMO_PATIENTS.filter(function (p) { return !q || fold(p.name).indexOf(q) !== -1; });
-      return Promise.resolve(hits.map(function (p) { return Object.assign({ is_favorite: false }, p); }));
+      return Promise.resolve(hits.map(demoPatient));
     }
     // patient detail
     var pDetail = /^\/patients\/([^/]+)$/.exec(path);
@@ -452,7 +470,7 @@
       var pid = decodeURIComponent(pDetail[1]);
       var pat = DEMO_PATIENTS.find(function (p) { return p.id === pid; });
       if (!pat) return Promise.reject(Object.assign(new Error("Pacient nenalezen."), { status: 404 }));
-      return Promise.resolve(Object.assign({ allergies: [], latest_epikriza_day: null, overall_grade: { grade: "none", status: "preliminary" } }, pat));
+      return Promise.resolve(Object.assign({ allergies: [], latest_epikriza_day: null, overall_grade: { grade: "none", status: "preliminary" } }, demoPatient(pat)));
     }
     // encounters
     var pEnc = /^\/patients\/([^/]+)\/encounters$/.exec(path);
@@ -474,13 +492,43 @@
       var tleid = decodeURIComponent(pTL[1]);
       return Promise.resolve(DEMO_TIMELINES[tleid] || { encounter_id: tleid, admission_day: null, operation_day: 0, discharge_day: null, period_start: null, period_end: null, op_date: null, days: [] });
     }
+    // review actions: confirm / reject / regrade / undo — mutate in-memory state
+    var pReview = /^\/complications\/([^/]+)\/(confirm|reject|regrade|undo)$/.exec(path);
+    if (pReview && method === "POST") {
+      var compId = decodeURIComponent(pReview[1]), action = pReview[2];
+      var body = (options && options.body) || {};
+      Object.keys(DEMO_COMPLICATIONS).forEach(function (eid) {
+        var bucket = DEMO_COMPLICATIONS[eid];
+        var idx = bucket.complications.findIndex(function (c) { return c.id === compId; });
+        if (idx === -1) return;
+        var comp = Object.assign({}, bucket.complications[idx]);
+        if (action === "confirm") { comp.status = "confirmed"; comp.can_undo = true; }
+        else if (action === "reject") {
+          bucket.complications = bucket.complications.filter(function (c) { return c.id !== compId; });
+          bucket.rejected = bucket.rejected.concat([Object.assign({}, comp, { status: "rejected" })]);
+          bucket.overall_grade = bucket.complications.length ? bucket.overall_grade : { grade: "none", status: "confirmed" };
+          return;
+        }
+        else if (action === "regrade" && body.grade) { comp.grade = body.grade; comp.grade_candidates = [body.grade]; comp.status = "regraded"; comp.can_undo = true; }
+        else if (action === "undo") { comp.status = "ai_certain"; comp.can_undo = false; }
+        comp.history = (comp.history || []).concat([{ at: new Date().toISOString(), actor: "MUDr. Demo Lékař", action: action, grade: comp.grade }]);
+        bucket.complications[idx] = comp;
+      });
+      return Promise.resolve(null);
+    }
+    // citation remove / restore
+    var pCite = /^\/complications\/([^/]+)\/citations\/([^/]+)\/(remove|restore)$/.exec(path);
+    if (pCite && method === "POST") return Promise.resolve(null);
     // consents, medication, daily-record, days, documents — return safe empty responses
     if (/\/consents$/.test(path)) return Promise.resolve([]);
-    if (/\/medication$/.test(path)) return Promise.resolve({ encounter_id: "", items: [], allergies: [], adverse_effects: [] });
-    if (/\/daily-record/.test(path)) return Promise.resolve({ encounter_id: "", date: "", day: 0, simulated: false, text: "", draft_updated_at: null, draft_updated_by: null, saved: null, saved_differs: false, previous: null, analysis_outdated: false });
+    if (/\/medication$/.test(path)) return Promise.resolve({ encounter_id: "", analysis_state: "done", items: [], allergies: [], adverse_effects: [] });
+    if (/\/daily-record/.test(path)) {
+      if (method === "PUT") return Promise.resolve({ encounter_id: "", date: "", day: 0, simulated: false, text: (options && options.body && options.body.text) || "", draft_updated_at: null, draft_updated_by: null, saved: null, saved_differs: false, previous: null, analysis_outdated: false });
+      return Promise.resolve({ encounter_id: "", date: "", day: 0, simulated: false, text: "", draft_updated_at: null, draft_updated_by: null, saved: null, saved_differs: false, previous: null, analysis_outdated: false });
+    }
     if (/\/days\//.test(path)) return Promise.resolve({ encounter_id: "", day: 0, documents: [], complications: [] });
     if (/\/documents\//.test(path)) return Promise.resolve({ id: "", encounter_id: "", document_type: "", document_type_label: "", relative_time: null, day: null, text: "(demo – text dokumentu není dostupný)", note: null, metadata: {}, highlights: [] });
-    // ignore write operations silently
+    // ignore remaining write operations silently
     if (method !== "GET") return Promise.resolve(null);
     return Promise.reject(Object.assign(new Error("Demo: endpoint nenalezen: " + path), { status: 404 }));
   }
