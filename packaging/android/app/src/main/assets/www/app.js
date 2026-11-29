@@ -64,6 +64,8 @@
     // timeline UI state (kept across re-renders)
     openDays: {},
     expandedGroups: {},
+    compsOpen: false,
+    medicationFrom: "patient",
     // visit mode ("Dnešek")
     visit: {
       loading: false,
@@ -1350,19 +1352,13 @@
     var decision = "";
     if (isDoctor() && c.status !== "rejected") {
       if (!confirmed) {
-        // confirm / reject as checkboxes (same as the web); the dialog does the rest
-        decision =
-          (c.confirmation_revoked ? '<p class="comp-revoked">Citace změněny – potvrďte znovu</p>' : "") +
-          '<div class="comp-decision">' +
-          '<label class="comp-check"><input type="checkbox" data-action="comp-confirm" data-id="' + esc(c.id) + '" aria-label="Potvrdit komplikaci"> Potvrdit</label>' +
-          '<label class="comp-check comp-check-reject"><input type="checkbox" data-action="comp-reject" data-id="' + esc(c.id) + '" aria-label="Zamítnout komplikaci"> Zamítnout</label>' +
-          "</div>";
-        actions.push('<button class="btn btn-secondary btn-sm" type="button" data-action="comp-regrade" data-id="' + esc(c.id) + '">Změnit stupeň</button>');
+        if (c.confirmation_revoked) decision = '<p class="comp-revoked">Citace změněny – potvrďte znovu</p>';
+        actions.push('<button class="btn btn-primary btn-sm" type="button" data-action="comp-confirm" data-id="' + esc(c.id) + '">Potvrdit</button>');
+        actions.push('<button class="btn btn-danger btn-sm" type="button" data-action="comp-reject" data-id="' + esc(c.id) + '">Zamítnout</button>');
+        actions.push('<button class="btn btn-ghost btn-sm" type="button" data-action="comp-regrade" data-id="' + esc(c.id) + '">Upravit stupeň</button>');
+      } else if (c.can_undo) {
+        actions.push('<button class="btn btn-ghost btn-sm" type="button" data-action="comp-undo" data-id="' + esc(c.id) + '">Odvolat</button>');
       }
-    }
-    if (isDoctor() && c.can_undo) {
-      var undoLabel = confirmed ? "Odvolat potvrzení" : "Vrátit poslední akci";
-      actions.push('<button class="btn ' + (confirmed ? "btn-danger" : "btn-secondary") + ' btn-sm" type="button" data-action="comp-undo" data-id="' + esc(c.id) + '">' + undoLabel + "</button>");
     }
     if (isDoctor() && c.history && c.history.length) {
       actions.push('<button class="btn btn-ghost btn-sm" type="button" data-action="comp-history" data-id="' + esc(c.id) + '">Historie</button>');
@@ -1696,6 +1692,49 @@
     );
   }
 
+  function medicationTeaserHtml() {
+    return (
+      '<section class="card card-pad">' +
+      '<button class="section-head-btn" type="button" data-action="open-medication">' +
+      icon("lab", 17) + " Farmakoterapie" +
+      '<span class="section-head-chev">' + icon("chevron", 14) + "</span>" +
+      "</button>" +
+      "</section>"
+    );
+  }
+
+  function medicationScreenHtml() {
+    var p = state.patient;
+    var title = "Farmakoterapie" + (p ? " – " + p.name : "");
+    return (
+      '<div class="patient-nav">' +
+      '<button class="back-btn" type="button" data-action="back-medication">' + icon("back", 17) + " Zpět</button>" +
+      "</div>" +
+      '<div class="stack">' +
+      '<section class="card card-pad">' +
+      '<div class="section-head">' + icon("lab", 17) + " " + esc(title) + "</div>" +
+      '<div id="medCardBody">' + medicationHtml() + "</div>" +
+      "</section>" +
+      "</div>"
+    );
+  }
+
+  function complicationsSectionHtml() {
+    var inVisit = state.screen === "visit";
+    var head = inVisit
+      ? '<button class="section-head-btn" type="button" data-action="toggle-comps" aria-expanded="' + (state.compsOpen ? "true" : "false") + '">' +
+        icon("warning", 17) + " Komplikace" +
+        '<span class="section-head-chev' + (state.compsOpen ? " open" : "") + '">' + icon("chevron", 14) + "</span>" +
+        "</button>"
+      : '<div class="section-head">' + icon("warning", 17) + " Komplikace</div>";
+    return (
+      '<section class="card card-pad">' +
+      head +
+      (!inVisit || state.compsOpen ? complicationsSummaryHtml() : "") +
+      "</section>"
+    );
+  }
+
   function attrValue(value) {
     return String(value == null ? "" : value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
   }
@@ -1820,11 +1859,8 @@
       '<div class="stack">' +
       patientHeaderHtml(p, false) +
       '<section class="card card-pad"><strong class="primary">Důvod hospitalizace: </strong>' + esc(p.admission_reason || "neuvedeno") + "</section>" +
-      '<section class="card card-pad">' +
-      '<div class="section-head">' + icon("warning", 17) + " Komplikace</div>" +
-      complicationsSummaryHtml() +
-      "</section>" +
-      medicationSectionHtml() +
+      complicationsSectionHtml() +
+      medicationTeaserHtml() +
       '<section class="card card-pad">' +
       '<div class="section-head">' + icon("clipboard", 17) + " Časová osa" + "</div>" +
       (days.length
@@ -2103,11 +2139,8 @@
       '<div class="patient-facts">' + patientFacts(p) + "</div>" +
       "</section>" +
       '<section class="card card-pad"><strong class="primary">Důvod hospitalizace: </strong>' + esc(p.admission_reason || "neuvedeno") + "</section>" +
-      '<section class="card card-pad">' +
-      '<div class="section-head">' + icon("warning", 17) + " Komplikace</div>" +
-      complicationsSummaryHtml() +
-      "</section>" +
-      medicationSectionHtml() +
+      complicationsSectionHtml() +
+      medicationTeaserHtml() +
       '<section class="card card-pad note-card">' +
       '<div class="section-head">' + icon("note", 17) + "<span>Dnešek: " + esc(formatDate(state.visit.date)) + "</span></div>" +
       '<div class="note-plan"><strong>Naplánováno' + esc(planDayText) + ":</strong>" +
@@ -2435,6 +2468,8 @@
       view.innerHTML = patientHtml();
     } else if (state.screen === "visit") {
       view.innerHTML = visitHtml();
+    } else if (state.screen === "medication") {
+      view.innerHTML = medicationScreenHtml();
     }
     renderTopbar();
   }
@@ -2459,6 +2494,10 @@
       closeModal();
       return true;
     }
+    if (state.screen === "medication") {
+      backFromMedication();
+      return true;
+    }
     if (state.screen === "visit") {
       backFromVisit();
       return true;
@@ -2469,6 +2508,19 @@
     }
     return false;
   };
+
+  function openMedication() {
+    state.medicationFrom = state.screen;
+    state.screen = "medication";
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function backFromMedication() {
+    state.screen = state.medicationFrom || "patient";
+    render();
+    window.scrollTo(0, 0);
+  }
 
   function backFromVisit() {
     var v = state.visit;
@@ -2495,8 +2547,6 @@
     var target = event.target.closest("[data-action]");
     if (!target) return;
     var action = target.getAttribute("data-action");
-    // confirm / reject checkboxes only open the dialog; the card shows the real state after it
-    if (target.type === "checkbox" && (action === "comp-confirm" || action === "comp-reject")) target.checked = false;
     if (action === "paste-yesterday") {
       pasteYesterday();
     } else if (action === "save-daily") {
@@ -2517,6 +2567,13 @@
       showRooms();
     } else if (action === "open-visit") {
       openVisit();
+    } else if (action === "open-medication") {
+      openMedication();
+    } else if (action === "back-medication") {
+      backFromMedication();
+    } else if (action === "toggle-comps") {
+      state.compsOpen = !state.compsOpen;
+      render();
     } else if (action === "open-consents") {
       openConsents();
     } else if (action === "paste-yesterday-confirm") {

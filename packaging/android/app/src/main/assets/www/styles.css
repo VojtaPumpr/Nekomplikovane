@@ -1163,6 +1163,11 @@ details.section[open] > summary { border-bottom: 1px solid var(--border); }
 .comp-mini-text { margin: 0; font-size: 13px; line-height: 1.4; }
 .comp-mini-quote { margin: 5px 0 0; font-size: 11px; color: var(--ink-muted); font-style: italic; }
 
+/* ---------------------------------------------------------------- section toggle button */
+.section-head-btn { display: flex; align-items: center; gap: 7px; width: 100%; background: none; border: none; padding: 0; font: inherit; font-weight: 850; font-size: 14px; color: var(--primary); cursor: pointer; text-align: left; }
+.section-head-chev { display: inline-flex; color: var(--ink-muted); flex: none; margin-left: auto; }
+.section-head-chev.open { transform: rotate(90deg); }
+
 /* ---------------------------------------------------------------- visit note */
 .note-card .section-head { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; color: var(--primary); font-size: 14px; font-weight: 850; }
 
