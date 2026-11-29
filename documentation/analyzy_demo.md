@@ -117,10 +117,12 @@ make import-analyses DRY=1     # jen kontrola
 make import-analyses
 ```
 
-`make import-analyses` předpokládá aplikaci nad IRIS ve tvaru `docker-compose.iris.yml`; pokud
-server používá jiné compose soubory, nastav `IRIS_COMPOSE="-f … -f …"`, nebo spusť skript
-v běžícím backendu: `docker compose cp analyzy.json backend:/app/data/` a
-`docker compose exec backend python /app/scripts/import_analyses.py /app/data/analyzy.json`.
+`make import-analyses` po úspěšném importu restartuje backend (běžící aplikace drží `app.Store`
+v paměti od startu – bez restartu by importované výsledky nebyly vidět). Používá compose layout
+z `IRIS_COMPOSE` (env > `.env` > default `-f docker-compose.yml -f docker-compose.iris.yml`);
+na VPS ho `deploy-iris.sh` zapíše jako `--profile iris`. Jiný compose: nastav `IRIS_COMPOSE="-f … -f …"`,
+nebo spusť skript v běžícím backendu: `docker compose cp analyzy.json backend:/app/data/` a
+`docker compose exec backend python /app/scripts/import_analyses.py /app/data/analyzy.json` + restart.
 
 Import (`scripts/import_analyses.py`):
 
@@ -135,8 +137,9 @@ Import (`scripts/import_analyses.py`):
 Zobrazení naimportovaných výsledků few-shot nepotřebuje. Pro **nové** analýzy na serveru se few-shot
 zapne a naplní sám, ručně se nic nespouští:
 
-1. **Deploy** (`packaging/vps/fewshot-env.sh`, volá ho `deploy.sh`): když serverový `.env` ještě nemá
-   `FEWSHOT`, úložiště je IRIS a server má ≥ 8 GB RAM, zapíše `FEWSHOT=1`, jinak `FEWSHOT=0`.
+1. **Deploy** (`packaging/vps/fewshot-env.sh`, volá ho `deploy-iris.sh`/`deploy.sh`): když serverový `.env`
+   ještě nemá `FEWSHOT`, úložiště je IRIS a server má ≥ 8 GB RAM, zapíše `FEWSHOT=1` (málo RAM → `FEWSHOT=0`;
+   úložiště není IRIS → nic nezapisuje, aby FEWSHOT=0 po přepnutí na IRIS nezůstal navždy).
    Existující řádek `FEWSHOT` v `.env` nemění (ruční přepnutí).
 2. **Build image** s `FEWSHOT=1` přidá CPU torch + `sentence-transformers` (~1 GB, bez CUDA).
 3. **Start backendu** (`scripts/ensure_fewshot_index.py` na pozadí): když je few-shot index v IRIS
