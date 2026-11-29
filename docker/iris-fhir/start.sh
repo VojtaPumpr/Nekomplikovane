@@ -6,6 +6,12 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 TIMEOUT_SECONDS=500
 FHIR_READY_TIMEOUT=300
 FHIR_URL="http://localhost:52773/fhir/r4"
+# Root .env: tento compose projekt má project-dir docker/iris-fhir a root .env
+# sám nečte – IRIS_BIND=127.0.0.1: by jinak na serveru nefungoval.
+if [ -f "$ROOT_DIR/.env" ]; then
+  set -a; . "$ROOT_DIR/.env"; set +a
+fi
+
 FHIR_USER="${IRIS_USER:-SuperUser}"
 FHIR_PASSWORD="${IRIS_PASSWORD:-SYS}"
 
@@ -34,8 +40,14 @@ fhir_ready() {
 }
 
 setup_fhir() {
-  # /opt copy is in the image (Dockerfile); the bind-mounted one may be unreadable for irisowner
-  docker exec iris-fhir sh -c 'f=/opt/setup_fhir.py; [ -r "$f" ] || f=/home/irisowner/dev/setup_fhir.py; irispython "$f"'
+  # /opt kopie je v image (Dockerfile) – bind-mount ./docker/iris-fhir ji nepřekrývá
+  # a na "Permission denied" nesahá. Starší image bez /opt: skript streamem do /tmp.
+  if docker exec iris-fhir test -r /opt/setup_fhir.py; then
+    docker exec iris-fhir irispython /opt/setup_fhir.py
+  else
+    docker exec -i iris-fhir sh -c 'cat > /tmp/setup_fhir.py' < "$SCRIPT_DIR/setup_fhir.py"
+    docker exec iris-fhir irispython /tmp/setup_fhir.py
+  fi
 }
 
 # Instalace FHIR serveru může skončit nenulovým kódem, i když IRIS na pozadí

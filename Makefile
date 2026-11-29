@@ -6,12 +6,15 @@ CDC := $(PYTHON) -m cdc_harness
 DATASET ?= dataset
 # Paralelní upload do IRIS; přenačtení existujících případů: make load FORCE=1
 LOAD_WORKERS ?= 8
+# Credentials pro FHIR load; na serveru je přepiš v .env (nasourcované env má přednost)
+IRIS_USER ?= SuperUser
+IRIS_PASSWORD ?= SYS
 # Dataset pro kompletní obnovu: make renew_all
 RENEW_DATASET ?= dataset/synthetic
 
 .PHONY: all parse build validate load stats spec test test-parser test-backend test-frontend test-iris test-e2e \
         install install-backend install-frontend up up-iris down seed seed-users seed-doctor dev-backend dev-frontend openapi feedback-export demo-fixtures \
-        demo-dataset build-demo load-demo select-demo index-train-iris index-train-docker few-shot-check analyze-demo app-reload export-analyses import-analyses splits labels-stats index-train eval baseline ablation dev-set eval-dev-smoke baseline-dev eval-dev eval-dev-replay ablation-dev guard-final iris-check clean docker-up docker-down reset-iris reset-patients renew_all jdbc-driver \
+        demo-dataset build-demo load-demo select-demo index-train-iris index-train-docker few-shot-check analyze-demo app-reload export-analyses import-analyses setup-fhir splits labels-stats index-train eval baseline ablation dev-set eval-dev-smoke baseline-dev eval-dev eval-dev-replay ablation-dev guard-final iris-check clean docker-up docker-down reset-iris reset-patients renew_all jdbc-driver \
         test-cases fixtures-test build-test seed-test-analyses renew_test \
         split-cases fixtures-split build-split seed-split-analyses renew_split renew_demo \
         fixtures-split-force build-split-force ensure-iris load-split seed-split-analyses-run guard-split
@@ -35,7 +38,8 @@ validate:
 	$(PYTHON) -m xml_parser validate --input out/fhir
 
 load:
-	$(PYTHON) -m xml_parser load --input out/fhir --base-url http://localhost:52773/fhir/r4 --workers $(LOAD_WORKERS) $(if $(FORCE),--force,)
+	$(PYTHON) -m xml_parser load --input out/fhir --base-url http://localhost:52773/fhir/r4 --workers $(LOAD_WORKERS) \
+		--user "$(IRIS_USER)" --password "$(IRIS_PASSWORD)" $(if $(FORCE),--force,)
 
 # ---------------------------------------------------------------- demo dataset (smyšlené identity)
 # documentation/demo_dataset.md – dataset_demo/ = dataset/synthetic + smyšlená jména, RČ, data 2022–2025, oddělení, lékaři.
@@ -51,8 +55,10 @@ build-demo:  ## dataset_demo/ → FHIR Bundly v out-demo/fhir (parser + smyšlen
 	$(PYTHON) scripts/enrich_demo_fhir.py --fhir out-demo/fhir --identities dataset_demo/identities.csv
 
 load-demo:  ## nahraje out-demo do IRIS (nejdřív lékaře); přes už nahraná původní data: make load-demo FORCE=1
-	$(PYTHON) -m xml_parser load --input out-demo/practitioners --base-url http://localhost:52773/fhir/r4 --workers 1
-	$(PYTHON) -m xml_parser load --input out-demo/fhir --base-url http://localhost:52773/fhir/r4 --workers $(LOAD_WORKERS) $(if $(FORCE),--force,)
+	$(PYTHON) -m xml_parser load --input out-demo/practitioners --base-url http://localhost:52773/fhir/r4 --workers 1 \
+		--user "$(IRIS_USER)" --password "$(IRIS_PASSWORD)"
+	$(PYTHON) -m xml_parser load --input out-demo/fhir --base-url http://localhost:52773/fhir/r4 --workers $(LOAD_WORKERS) \
+		--user "$(IRIS_USER)" --password "$(IRIS_PASSWORD)" $(if $(FORCE),--force,)
 
 # ---------------------------------------------------------------- analýzy demo dat skutečným modelem
 # documentation/analyzy_demo.md – lokálně s vlastním klíčem (.env), výsledky se exportují do souboru
@@ -60,7 +66,9 @@ load-demo:  ## nahraje out-demo do IRIS (nejdřív lékaře); přes už nahraná
 CASES ?= dataset_demo/vyber_analyzy.csv
 ANALYZE_WORKERS ?= 2
 EXPORT_FILE ?= runs/export/analyzy.json
-IRIS_COMPOSE ?= -f docker-compose.yml -f docker-compose.iris.yml
+# Compose layout pro host-side cíle (import-analyses, index-train-docker, app-reload …).
+# Pořadí: příkazová řádka/env > .env > default (samostatný IRIS z `make docker-up`).
+IRIS_COMPOSE := $(or $(IRIS_COMPOSE),$(shell sed -n 's/^IRIS_COMPOSE=//p' .env | tr -d "\"'"),-f docker-compose.yml -f docker-compose.iris.yml)
 # Analýza a export běží na hostiteli v .venv (jako evaluace, documentation/testovani.md): klíč je jen
 # v proměnné terminálu, few-shot embedding model (sentence-transformers) je jen v .venv, logy volání
 # zůstávají v runs/llm_logs. Import běží v kontejneru backendu (na serveru není .venv).
@@ -101,6 +109,7 @@ export-analyses:  ## hotové analýzy z IRIS → $(EXPORT_FILE) (bez klíče); j
 
 import-analyses:  ## naimportuje $(EXPORT_FILE) do IRIS v kontejneru backendu (klíč není potřeba); DRY=1 jen kontrola
 	$(BACKEND_RUN) backend python /app/scripts/import_analyses.py - $(if $(DRY),--dry-run,) < "$(EXPORT_FILE)"
+	$(if $(DRY),,$(MAKE) --no-print-directory app-reload)  # běžící backend drží app.Store v paměti od startu
 
 #stats:
 #	$(PYTHON) -m xml_parser stats --dataset $(DATASET)
@@ -149,7 +158,7 @@ up:  ## backend + frontend (http://localhost:8080); IRIS needs --profile iris
 	@docker compose ps
 
 up-iris:  ## backend + frontend against a separate IRIS (`make docker-up`)
-	docker compose -f docker-compose.yml -f docker-compose.iris.yml up --build -d
+	docker compose $(IRIS_COMPOSE) up --build -d
 	@echo ""
 	@echo "Aplikace     http://localhost:8080"
 	@echo "Backend API  http://localhost:8000/api/health   (OpenAPI: http://localhost:8000/docs)"
@@ -161,11 +170,11 @@ up-iris:  ## backend + frontend against a separate IRIS (`make docker-up`)
 		echo "Pozor: kontejner iris-fhir neběží – spusť 'make docker-up'"
 	@echo ""
 	@echo "Stav:"
-	@docker compose -f docker-compose.yml -f docker-compose.iris.yml ps
+	@docker compose $(IRIS_COMPOSE) ps
 
 
 down:
-	docker compose down
+	docker compose $(IRIS_COMPOSE) down
 
 seed:  ## demo data (in-memory store with JSON persistence in data/store)
 	$(PYTHON) scripts/seed_demo.py
@@ -174,7 +183,7 @@ seed-users:  ## demo accounts only (real patients come from IRIS FHIR)
 	$(PYTHON) scripts/seed_demo.py --users-only
 
 seed-doctor:  ## test doctor + management account in IRIS (lekar / demo, vedeni / demo), no demo patients
-	docker compose -f docker-compose.yml -f docker-compose.iris.yml run --rm --no-deps backend \
+	docker compose $(IRIS_COMPOSE) run --rm --no-deps backend \
 		python /app/scripts/seed_demo.py --users-only --only-user lekar --only-user vedeni
 
 dev-backend:
@@ -268,12 +277,15 @@ docker-up:
 docker-down:
 	docker/iris-fhir/stop.sh
 
+setup-fhir:  ## nainstaluje FHIR server v běžícím kontejneru iris-fhir (idempotentní; /opt kopie z image)
+	docker exec iris-fhir irispython /opt/setup_fhir.py
+
 reset-iris:  ## !!! smaže všechna data IRIS (volume) a spustí čistý FHIR server (YES=1 bez dotazu)
 	@if [ "$(YES)" != "1" ]; then \
 		printf "Smaže se volume iris-fhir_iris-data (pacienti, uživatelé, reviews). Pokračovat? [y/N] "; \
 		read ans; [ "$$ans" = "y" ] || { echo "Zrušeno."; exit 1; }; \
 	fi
-	docker compose down
+	docker compose $(IRIS_COMPOSE) down
 	docker compose -f docker/iris-fhir/docker-compose.yml down
 	docker volume rm -f iris-fhir_iris-data
 	$(MAKE) docker-up
@@ -293,7 +305,7 @@ reset-patients:  ## !!! smaže pacienty a jejich klinická data; účty zůstano
 	fi
 	@docker compose stop backend frontend >/dev/null 2>&1 || true
 	@if [ "$(RESET_BACKEND)" = "iris" ]; then $(MAKE) docker-up; fi
-	docker compose $(if $(filter iris,$(RESET_BACKEND)),-f docker-compose.yml -f docker-compose.iris.yml,) run --build --rm --no-deps backend \
+	docker compose $(if $(filter iris,$(RESET_BACKEND)),$(IRIS_COMPOSE),) run --build --rm --no-deps backend \
 		python /app/scripts/reset_patients.py --yes $(if $(DRY_RUN),--dry-run,)
 	@if [ "$(RESET_BACKEND)" = "iris" ]; then $(MAKE) up-iris; else $(MAKE) up; fi
 
@@ -340,7 +352,7 @@ fixtures-split: split-cases  ## fixtures pro SPLIT; přegeneruje jen při změn�
 	fi
 
 fixtures-split-force:
-	docker compose -f docker-compose.yml -f docker-compose.iris.yml run --build --rm --no-deps \
+	docker compose $(IRIS_COMPOSE) run --build --rm --no-deps \
 		--user "$$(id -u):$$(id -g)" \
 		backend python /app/scripts/make_test_fixtures.py \
 			--split $(SPLIT) --out /app/backend/tests/fixtures/llm_$(SPLIT)
@@ -391,7 +403,7 @@ seed-split-analyses:  ## analýzy s citacemi; při nezměněných fixtures jen d
 	echo "$$combo" > "$(ANALYSES_FP)"
 
 seed-split-analyses-run:
-	docker compose -f docker-compose.yml -f docker-compose.iris.yml run --rm --no-deps \
+	docker compose $(IRIS_COMPOSE) run --rm --no-deps \
 		-e LLM_MODE=fake -e ANALYSIS_MODE=$(SEED_ANALYSIS_MODE) \
 		-e LLM_FIXTURES=/app/backend/tests/fixtures/llm_$(SPLIT) \
 		-e ANALYSIS_WORKERS=$(SEED_ANALYSIS_WORKERS) \

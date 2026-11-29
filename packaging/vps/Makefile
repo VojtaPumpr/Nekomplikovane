@@ -25,7 +25,7 @@ RSYNC_EXCLUDES := --exclude .env --exclude .git --exclude node_modules --exclude
 # Export analýz (gitignored runs/ se rsyncem neposílá – jde zvlášť)
 VPS_EXPORT := $(VPS_ROOT)/runs/export/analyzy.json
 
-deploy-vps:  ## rsync + Docker build + nginx + certbot + DuckDNS na VPS
+deploy-vps:  ## rsync + Docker build + nginx + certbot + DuckDNS na VPS (memory storage)
 	rsync -az --delete $(RSYNC_EXCLUDES) "$(VPS_ROOT)/" "$(VPS_HOST):$(VPS_PATH)/"
 	ssh $(VPS_HOST) 'cd $(VPS_PATH) && ./packaging/vps/deploy.sh'
 
@@ -42,10 +42,10 @@ vps-iris-status:  ## pacienti v IRIS, naimportované analýzy, backend, porty IR
 	ssh $(VPS_HOST) 'cd $(VPS_PATH) && bash ./packaging/vps/deploy-iris.sh --status'
 
 vps-status:
-	ssh $(VPS_HOST) 'cd $(VPS_PATH) && docker compose ps'
+	ssh $(VPS_HOST) 'cd $(VPS_PATH) && docker compose --profile iris ps'
 
 vps-logs:
-	ssh $(VPS_HOST) 'cd $(VPS_PATH) && docker compose logs -f backend frontend'
+	ssh $(VPS_HOST) 'cd $(VPS_PATH) && docker compose --profile iris logs -f backend frontend'
 
-vps-down:
-	ssh $(VPS_HOST) 'cd $(VPS_PATH) && docker compose down'
+vps-down:  ## zastaví aplikaci i IRIS na VPS (data ve volume iris-fhir_iris-data zůstávají)
+	ssh $(VPS_HOST) 'cd $(VPS_PATH) && docker compose --profile iris down'

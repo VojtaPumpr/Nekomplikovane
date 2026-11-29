@@ -8,6 +8,7 @@ cd "$HOME/mezi-radky"
 
 grep -q '^FEWSHOT=' .env && { echo "few-shot: $(grep '^FEWSHOT=' .env) (z .env)"; exit 0; }
 if ! grep -q '^STORAGE_BACKEND=iris' .env; then
+  # FEWSHOT=0 se nezapisuje: po pozdějším přepnutí na IRIS by navždy zůstal vypnutý.
   echo "few-shot: úložiště není IRIS – FEWSHOT se nenastavuje"
   exit 0
 fi

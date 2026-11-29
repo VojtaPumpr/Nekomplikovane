@@ -1,4 +1,6 @@
-FROM intersystems/irishealth-community:latest-cd
+# Pinnutá verze = latest-cd k 2026-11-18. Plovoucí tag by při rebuildu na serveru
+# mohl stáhnout novější CD build s jiným chováním; záměrně měnit jen vědomě.
+FROM intersystems/irishealth-community:2026.3
 
 ENV IRISINSTALLDIR=/usr/irissys
 ENV PATH="${PATH}:${IRISINSTALLDIR}/bin"

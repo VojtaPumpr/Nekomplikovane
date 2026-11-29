@@ -145,6 +145,7 @@ fi
 chmod 600 .env
 env_set STORAGE_BACKEND iris
 env_set COMPOSE_PROFILES iris
+env_set IRIS_COMPOSE "--profile iris"   # host-side make cíle (import-analyses, app-reload, …)
 env_set IRIS_BIND 127.0.0.1:
 env_set BACKEND_BIND 127.0.0.1:
 env_set BACKEND_PORT 8000
@@ -202,7 +203,16 @@ echo "IRIS běží"
 
 # FHIR server (idempotent: an existing endpoint is skipped). /opt copy: the bind-mounted
 # /home/irisowner/dev may be unreadable for irisowner (docker/iris-fhir/Dockerfile).
-setup_fhir() { docker exec iris-fhir sh -c 'f=/opt/setup_fhir.py; [ -r "$f" ] || f=/home/irisowner/dev/setup_fhir.py; irispython "$f"'; }
+# Older image without the /opt copy: stream the script into /tmp in the container
+# (the bind-mounted /home/irisowner/dev file may be unreadable for irisowner).
+setup_fhir() {
+  if docker exec iris-fhir test -r /opt/setup_fhir.py; then
+    docker exec iris-fhir irispython /opt/setup_fhir.py
+  else
+    docker exec -i iris-fhir sh -c 'cat > /tmp/setup_fhir.py' < docker/iris-fhir/setup_fhir.py
+    docker exec iris-fhir irispython /tmp/setup_fhir.py
+  fi
+}
 if ! setup_fhir; then
   echo "setup_fhir.py neskončil čistě (IRIS může dobíhat instalaci) – zkouším znovu za 10 s"
   sleep 10
