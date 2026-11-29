@@ -5,7 +5,9 @@ services:
     build: { context: docker/iris-fhir }
     image: mezi-radky-iris-fhir:latest
     container_name: iris-fhir
-    # VPS: IRIS_BIND=127.0.0.1: (in the server .env) – IRIS reachable only from the server itself
+    # IRIS_BIND=127.0.0.1: (v serverovém .env) naváže porty jen na loopback – veřejný
+    # server. Prázdné = všechna rozhraní (backend přes IRIS_HOST=iris je interně,
+    # porty slouží jen pro make load / kontroly z hostitele).
     ports: ["${IRIS_BIND:-}1972:1972", "${IRIS_BIND:-}52773:52773"]
     environment: { ISC_DATA_DIRECTORY: /durable }
     volumes:
@@ -33,4 +35,7 @@ services:
 
 volumes:
   iris-data:
+    # Sdílený pojmenovaný volume: `--profile iris` i `make docker-up`
+    # (docker/iris-fhir) používají jednu a tu samou IRIS databázi.
+    name: iris-fhir_iris-data
   app-data:

@@ -28,6 +28,7 @@ class Container:
         self.fhir = fhir if fhir is not None else make_fhir_repository()
         self.app = app_repo if app_repo is not None else make_app_repository()
         self._vector = vector
+        self._vector_lock = threading.Lock()  # lazily one IRIS connection per process
         self._embedder = None  # loaded once (e5-large ~2 GB), shared by all analysis jobs
         self._embedder_lock = threading.Lock()
         self.clinical = ClinicalService(self.fhir)
@@ -52,7 +53,11 @@ class Container:
         if not self.cfg.section("few_shot").get("enabled"):
             return None
         try:
-            index = self._vector if self._vector is not None else make_vector_index()
+            if self._vector is None:
+                with self._vector_lock:
+                    if self._vector is None:
+                        self._vector = make_vector_index()
+            index = self._vector
             if index.count() == 0:
                 return None
             from cdc_harness.fewshot.embedder import make_embedder

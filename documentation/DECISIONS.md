@@ -137,6 +137,18 @@ Popis: `documentation/analyzy_demo.md`.
 - **2026-11-28 – Čtení FHIR přijímá i starý kanonický base `https://mezi-radky.cz/fhir` (`cdc_harness.case.canonical_url`, `identifier_value`).** – Data nahraná do IRIS před přechodem na `mezi-radky.duckdns.org` (demo dataset, hotové analýzy, server) zůstávají čitelná bez přenahrání; zapisuje se už jen nový base. Při dalším `make build-demo && make load-demo FORCE=1` se data převedou.
 - **2026-11-28 – `Observation.derivedFrom` jen na povolené typy (DocumentReference, Observation, …); citace alergií a laboratorních zpráv zůstávají v extenzi citace.** – IRIS odmítal celý bundle výsledku (InvalidReferenceTarget).
 
+## Nasazení na VPS s IRIS
+
+Popis: `documentation/ukol_iris_na_vps.md` a `packaging/vps/README.md`.
+
+- **2026-11-29 – Na serveru běží IRIS jako služba `iris` ve stejném compose projektu jako backend (`docker compose --profile iris`), ne samostatně z `make docker-up` + `docker-compose.iris.yml`.** – Backend mluví interně `IRIS_HOST=iris` (bez `host.docker.internal`), jeden compose file stačí a `make up-iris`/`down`/`import-analyses` používají layout z `IRIS_COMPOSE` v `.env` (na VPS ho zapíše `deploy-iris.sh`, lokálně default = dvousouborový layout pro kolegův `make docker-up`).
+- **2026-11-29 – IRIS porty 1972/52773 se vážou přes `IRIS_BIND` (na VPS `127.0.0.1:`, jinak všechna rozhraní).** – Databáze s default heslem nesmí být vidět z internetu; host-side `make load` a kontroly jdou i tak přes loopback.
+- **2026-11-29 – Jeden pojmenovaný volume `iris-fhir_iris-data` sdílí `make docker-up` (docker/iris-fhir) i compose profil `iris`.** – Jedna databáze na stroj bez ohledu na to, kterou cestou se IRIS spustí.
+- **2026-11-29 – `setup_fhir.py` se kopíruje do image jako `/opt/setup_fhir.py` a spouští odtud (`make setup-fhir`, `deploy-iris.sh`).** – Spouštění z bind-mountu `/home/irisowner/dev` končilo na VPS „Permission denied“ (práva souboru vývojáře).
+- **2026-11-29 – Deploy `deploy-iris.sh` je idempotentní: `.env` se jen doplňuje/opravuje, build demo dat podle fingerprintu vstupů (`.deploy-state/demo-build`), nahrání jen když `Patient?_summary=count` < počtu vybuilděných bundlů.** – Redeploy nesmí mazat data ani nahrávat znovu; `make reset-iris` a `down -v` jsou na serveru zakázané (README).
+- **2026-11-29 – `make import-analyses` po importu restartuje backend; `container.retriever()` drží jedno IRIS spojení na proces.** – Běžící backend drží `app.Store` v paměti od startu, jinak by importované analýzy nebyly vidět; spojení se dřív otevíralo pro každou analýzu znovu a nezavíralo.
+- **2026-11-29 – `fewshot-env.sh` nezapisuje `FEWSHOT=0` při `STORAGE_BACKEND != iris`; nginx má `proxy_read_timeout 300s`.** – Auto-zapsaná nula by po přepnutí na IRIS navždy nechala few-shot vypnutý; statistiky nad stovkami případů překračují defaultních 60 s (504).
+
 ## Farmakoterapie
 
 - **2026-11-28 – Filtr „Jen sledované kategorie“ odstraněn a seznam léků se nezobrazuje po kategoriích (Antibiotika, Antikoagulancia, …), ale jen po fázích.** – Zpětná vazba týmu: má být vidět všechno; nadpisy kategorií seznam zbytečně prodlužují a nejsou potřeba. Týká se webu i mobilu.
