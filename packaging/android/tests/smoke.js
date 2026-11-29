@@ -474,6 +474,13 @@ async function main() {
   ta.dispatchEvent(new window.Event("input", { bubbles: true }));
   await waitFor(() => doc.getElementById("visitNoteStatus").textContent.includes("Uloženo"), 5000, "auto-save");
   assert(noteStore[new Date().toISOString().slice(0, 10)] === undefined || Object.values(noteStore).some((n) => n.text === "Dnes kontrola rány."), "note saved via PUT");
+
+  // paste yesterday's record -> in-app confirmation modal (never window.confirm)
+  doc.querySelector('[data-action="paste-yesterday"]').click();
+  await waitFor(() => doc.querySelector('[data-action="paste-yesterday-confirm"]'), 3000, "paste confirm modal");
+  assert(doc.querySelector(".modal").textContent.includes("Nahradit ho včerejším záznamem"), "modal asks before replacing");
+  doc.querySelector('[data-action="paste-yesterday-confirm"]').click();
+  await waitFor(() => doc.getElementById("visitNoteInput").value.includes("EPIKRÍZA: 23. 3. 2025"), 3000, "note replaced with yesterday's record");
   // the note belongs to the day of the hospitalization from the server (not the phone's calendar)
   assert(noteStore[DAILY_DATE] && noteStore[DAILY_DATE].text === "Dnes kontrola rány.", "draft saved for the record day");
 

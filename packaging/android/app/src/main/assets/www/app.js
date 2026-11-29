@@ -79,6 +79,7 @@
 
   var searchTimer = null;
   var toastTimer = null;
+  var confirmPasteAction = null;
 
   // ---------------------------------------------------------------- helpers
 
@@ -1947,18 +1948,34 @@
         (v.saved.saved_by ? " – " + esc(v.saved.saved_by) : "") +
         (v.saved.version && v.saved.version !== "1" ? " (verze " + esc(v.saved.version) + ")" : "") + "</p>";
     }
-    if (v.simulated) out += '<p class="muted small">Ukončená hospitalizace (demo) – „dnešek“ je den po poslední epikríze.</p>';
     return out;
   }
 
   function pasteYesterday() {
     var v = state.visit;
     if (!v.previous) return;
-    if (v.noteText && v.noteText.trim() && !window.confirm("Nahradit text poznámky včerejším záznamem?")) return;
-    v.noteText = v.previous.text || "";
-    var input = $("visitNoteInput");
-    if (input) input.value = v.noteText;
-    scheduleVisitNoteSave();
+    var doPaste = function () {
+      v.noteText = v.previous.text || "";
+      var input = $("visitNoteInput");
+      if (input) input.value = v.noteText;
+      scheduleVisitNoteSave();
+    };
+    if (!v.noteText || !v.noteText.trim()) {
+      doPaste();
+      return;
+    }
+    // In-app confirmation instead of window.confirm – the WebView would show the
+    // ugly native "The page at file:// says" dialog.
+    var body = $("modal-root");
+    if (!body) return;
+    confirmPasteAction = doPaste;
+    body.innerHTML = modalShell(
+      "Vložit včerejší záznam",
+      "Poznámka už obsahuje text. Nahradit ho včerejším záznamem?",
+      "",
+      '<button class="btn btn-secondary" type="button" data-action="close-modal">Zrušit</button>' +
+        '<button class="btn btn-primary" type="button" data-action="paste-yesterday-confirm">Nahradit</button>'
+    );
   }
 
   async function saveDailyRecord() {
@@ -2105,6 +2122,7 @@
   function closeModal() {
     var root = $("modal-root");
     if (root) root.innerHTML = "";
+    confirmPasteAction = null;
   }
 
   function saveSettings(value) {
@@ -2437,6 +2455,11 @@
       openVisit();
     } else if (action === "open-consents") {
       openConsents();
+    } else if (action === "paste-yesterday-confirm") {
+      var pasteFn = confirmPasteAction;
+      confirmPasteAction = null;
+      closeModal();
+      if (pasteFn) pasteFn();
     } else if (action === "back-patient") {
       backFromVisit();
     } else if (action === "med-quote") {
