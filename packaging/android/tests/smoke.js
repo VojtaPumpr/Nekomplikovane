@@ -96,8 +96,11 @@ const complications = {
     {
       id: "a.C2", analysis_id: "a", day: 5, description: "suspektní pooperační infekce",
       complication_quotes: [{ citation_id: "c2", text: "Dnes lepší", document_id: "d1", document_type: "INP.Epikriza", day: 5, relative_time: "D+5 05:43", start: DAY5_TEXT.indexOf("Dnes lepší"), end: DAY5_TEXT.indexOf("Dnes lepší") + 10 }],
-      intervention_quotes: [], ai_grade_candidates: ["I", "II"], grade: null, grade_candidates: ["I", "II"],
+      // treatment cited two days later -> a second day line in the card
+      intervention_quotes: [{ citation_id: "c2b", text: "ATB dle kultivace", document_id: "d7", document_type: "INP.Epikriza", day: 7, relative_time: "D+7 08:00", start: 0, end: 17 }],
+      ai_grade_candidates: ["I", "II"], grade: null, grade_candidates: ["I", "II"],
       certainty: "suspected", status: "ai_suspected", support: 1, can_undo: false, history: [],
+      confirmation_revoked: true, // confirmed earlier, then a citation was removed
     },
   ],
   rejected: [],
@@ -414,6 +417,9 @@ async function main() {
   assert(c1Card.querySelector(".comp-quote-label").textContent === "Komplikace a jejich intervence", "one group: complications and their interventions");
   assert(c1Card.querySelectorAll(".comp-quote-line").length === 1, "a citation used for both is shown once");
   assert(!doc.body.textContent.includes("Intervence"), "no separate Intervence group");
+  assert(doc.querySelector('.comp-mini[data-comp-id="a.C2"] .comp-revoked'), "revoked confirmation is announced on the card");
+  const c2Days = [...doc.querySelectorAll('.comp-mini[data-comp-id="a.C2"] .comp-quote-day')].map((d) => d.getAttribute("data-day"));
+  assert(c2Days.join(",") === "5,7", "citations grouped by day (5, 7), got " + c2Days.join(","));
   assert(doc.querySelectorAll(".citation-link").length >= 2, "citations are links");
   assert(!!doc.querySelector('[data-action="comp-reject"]'), "doctor can reject");
   assert(doc.querySelector('input[type="checkbox"][data-action="comp-reject"]') && doc.querySelector('input[type="checkbox"][data-action="comp-confirm"]'), "confirm and reject are checkboxes");

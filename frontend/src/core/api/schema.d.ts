@@ -696,6 +696,11 @@ export interface components {
             can_undo: boolean;
             /** History */
             history: components["schemas"]["HistoryEntry"][];
+            /**
+             * Confirmation Revoked
+             * @default false
+             */
+            confirmation_revoked: boolean;
         };
         /** ComplicationsResponse */
         ComplicationsResponse: {

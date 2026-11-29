@@ -142,7 +142,13 @@ class ResultsService:
         candidates = list(comp.grade_candidates)
         certainty = comp.certainty
         grade_stack = [a for a in stack if a["action"] not in CITATION_ACTIONS]
-        if grade_stack:
+        revoked = False
+        if grade_stack and grade_stack[-1]["action"] in ("confirm", "regrade"):
+            # citations changed after the physician's confirmation -> the confirmation no longer
+            # covers what is shown: back to the AI proposal until confirmed again
+            decided_at = stack.index(grade_stack[-1])
+            revoked = any(a["action"] in CITATION_ACTIONS for a in stack[decided_at + 1:])
+        if grade_stack and not revoked:
             last = grade_stack[-1]
             if last["action"] == "confirm":
                 status, grade = "confirmed", last.get("grade") or max_grade(comp.grade_candidates)
@@ -214,6 +220,7 @@ class ResultsService:
             support=comp.support,
             can_undo=can_undo,
             history=history,
+            confirmation_revoked=revoked,
         )
 
     def complications(self, eid: str, role: str) -> tuple[list[s.Complication], list[s.Complication]]:

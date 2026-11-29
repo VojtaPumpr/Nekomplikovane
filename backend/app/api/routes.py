@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 from datetime import date as date_type
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
@@ -13,7 +12,7 @@ from ..auth.deps import container, current_user, ensure_patient_access, require_
 from ..auth.security import create_token, verify_password
 from ..services.clinical import (
     age_on,
-    fold,
+    allergy_key,
     patient_death_date,
     patient_name,
     patient_phone,
@@ -99,9 +98,7 @@ def remove_favorite(patient_id: str, user=Depends(require_roles(*DOCTOR)), c=Dep
     c.app.remove_favorite(user["id"], patient_id)
 
 
-def _allergy_key(text: str) -> str:
-    """Allergy text for comparison: folded, dashes/punctuation/spaces unified ("jód - kopřivka" == "Jód – kopřivka")."""
-    return " ".join(re.sub(r"[^\w]+", " ", fold(text)).split())
+_allergy_key = allergy_key
 
 
 @router.get("/patients/{patient_id}", response_model=s.PatientDetail, tags=["patients"])

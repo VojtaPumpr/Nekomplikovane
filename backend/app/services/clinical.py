@@ -43,6 +43,20 @@ def fold(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if unicodedata.category(c) != "Mn")
 
 
+def allergy_key(text: str) -> str:
+    """Allergy text for comparison: folded, dashes/punctuation/spaces unified ("jód - kopřivka" == "Jód – kopřivka")."""
+    return " ".join(re.sub(r"[^\w]+", " ", fold(text)).split())
+
+
+_AI_RESOURCE_ID = re.compile(r"^an-[0-9a-f]+-")
+
+
+def is_ai_generated(resource: dict) -> bool:
+    """Resource written by the analysis' FHIR mirror (tag, or an id of the form ``an-<hex>-…``)."""
+    tags = (resource.get("meta") or {}).get("tag", [])
+    return any(t.get("code") == "ai-generated" for t in tags) or bool(_AI_RESOURCE_ID.match(resource.get("id", "")))
+
+
 def patient_name(p: dict) -> str:
     for n in p.get("name", []):
         if n.get("text"):
@@ -364,13 +378,16 @@ class ClinicalService:
             self._encounters_at = 0.0
 
     def record_allergies(self, pid: str) -> list[str]:
-        out = []
+        """Allergies from the patient's record – without the AI copies of the analysis (FHIR mirror)."""
+        out: list[str] = []
         for a in self.fhir.search("AllergyIntolerance", patient=f"Patient/{pid}"):
+            if is_ai_generated(a):
+                continue
             codes = {c.get("code") for c in (a.get("code") or {}).get("coding", [])}
             text = (a.get("code") or {}).get("text", "").strip()
             if SNOMED_NO_ALLERGY in codes or not text or fold(text) in ("neguje", "nema", "bez alergii"):
                 continue
-            if text not in out:
+            if all(allergy_key(text) != allergy_key(x) for x in out):
                 out.append(text)
         return out
 

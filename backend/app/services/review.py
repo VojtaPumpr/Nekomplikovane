@@ -65,6 +65,9 @@ class ReviewService:
         view = self.results.complication_view(res, comp, self.results.clinical.case(eid))
         if action in CITATION_ACTIONS:
             self._write_citation_provenance(res, comp, user, action, extra, reason_text)
+            if view.confirmation_revoked:
+                # the FHIR Observation goes back to "preliminary" like after an undo
+                self._write_fhir(res, comp, view, user, "revoke_confirmation", None, "citace změněny po potvrzení")
         else:
             self._write_fhir(res, comp, view, user, action, reason_code, reason_text)
         return eid, view

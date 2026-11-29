@@ -1414,3 +1414,32 @@ mark.hl-focus { box-shadow: 0 0 0 3px var(--primary-light); }
 .comp-check-reject input {
   accent-color: #b42318;
 }
+
+/* citations of a complication, one line per day */
+.comp-quote-day {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 4px;
+}
+.comp-quote-daylabel {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  background: #fff;
+  border-radius: 6px;
+  padding: 1px 6px;
+  margin-top: 2px;
+}
+.comp-quote-daylines {
+  flex: 1;
+  min-width: 0;
+}
+
+/* the physician changed citations after confirming -> confirm again */
+.comp-revoked {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #8a5a00;
+}

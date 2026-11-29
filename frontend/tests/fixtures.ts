@@ -16,6 +16,7 @@ export function comp(over: Partial<Complication> = {}): Complication {
     status: "ai_certain",
     support: 1,
     can_undo: false,
+    confirmation_revoked: false,
     history: [],
     ...over,
   };

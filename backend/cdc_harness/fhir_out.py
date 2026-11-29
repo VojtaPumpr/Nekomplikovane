@@ -18,6 +18,7 @@ BASE = "https://mezi-radky.duckdns.org/fhir"
 SD = BASE + "/StructureDefinition/"
 CS_GRADE = BASE + "/CodeSystem/clavien-dindo"
 CS_TEAM = BASE + "/CodeSystem/cdc-analysis"
+AI_TAG = "ai-generated"
 
 
 def _now() -> str:
@@ -203,6 +204,13 @@ def result_to_fhir(result: AnalysisResult, procedure_ref: str | None = None) -> 
             resources.append({
                 "resourceType": "AllergyIntolerance",
                 "id": f"{aid}-allergy-{i}",
+                # found by the AI in the text – not the patient's allergy record (the app must not
+                # list it as such; ClinicalService.record_allergies skips it)
+                "meta": {"tag": [{"system": CS_TEAM, "code": AI_TAG}]},
+                "verificationStatus": {"coding": [{
+                    "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+                    "code": "unconfirmed",
+                }]},
                 "patient": {"reference": result.patient_id},
                 "code": {"text": a.substance},
                 "reaction": [{"manifestation": [{"text": a.reaction or "neuvedeno"}]}],

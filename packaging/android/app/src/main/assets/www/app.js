@@ -1297,9 +1297,40 @@
     return out.map(function (x) { return x.q; });
   }
 
+  // citations of a complication grouped by day (as the web table: one line per day)
+  function compQuotesByDay(c) {
+    var groups = [];
+    compQuotes(c).forEach(function (q) {
+      var day = q.day == null ? c.day : q.day;
+      var g = groups.filter(function (x) { return x.day === day; })[0];
+      if (g) g.quotes.push(q);
+      else groups.push({ day: day, quotes: [q] });
+    });
+    groups.sort(function (a, b) { return a.day - b.day; });
+    return groups;
+  }
+
+  function quoteDaysHtml(label, c) {
+    var groups = compQuotesByDay(c);
+    if (!groups.length) return "";
+    var body = groups
+      .map(function (g) {
+        return (
+          '<div class="comp-quote-day" data-day="' + esc(g.day) + '"><span class="comp-quote-daylabel">' + esc(dayLabel(g.day)) + "</span>" +
+          '<div class="comp-quote-daylines">' + quoteLinesHtml(g.quotes, c) + "</div></div>"
+        );
+      })
+      .join("");
+    return '<div class="comp-quote-group"><div class="comp-quote-label">' + esc(label) + "</div>" + body + "</div>";
+  }
+
   function quoteGroupHtml(label, quotes, c) {
     if (!quotes || !quotes.length) return "";
-    var lines = quotes
+    return '<div class="comp-quote-group"><div class="comp-quote-label">' + esc(label) + "</div>" + quoteLinesHtml(quotes, c) + "</div>";
+  }
+
+  function quoteLinesHtml(quotes, c) {
+    return quotes
       .map(function (q) {
         var remove =
           isDoctor() && c.status !== "rejected"
@@ -1309,7 +1340,6 @@
         return '<div class="comp-quote-line">' + citationButton(q) + remove + "</div>";
       })
       .join("");
-    return '<div class="comp-quote-group"><div class="comp-quote-label">' + esc(label) + "</div>" + lines + "</div>";
   }
 
   function compCardHtml(c) {
@@ -1322,6 +1352,7 @@
       if (!confirmed) {
         // confirm / reject as checkboxes (same as the web); the dialog does the rest
         decision =
+          (c.confirmation_revoked ? '<p class="comp-revoked">Citace změněny – potvrďte znovu</p>' : "") +
           '<div class="comp-decision">' +
           '<label class="comp-check"><input type="checkbox" data-action="comp-confirm" data-id="' + esc(c.id) + '" aria-label="Potvrdit komplikaci"> Potvrdit</label>' +
           '<label class="comp-check comp-check-reject"><input type="checkbox" data-action="comp-reject" data-id="' + esc(c.id) + '" aria-label="Zamítnout komplikaci"> Zamítnout</label>' +
@@ -1358,7 +1389,7 @@
       '<div class="comp-mini-head"><span class="chip ' + gradeClass + '">' + esc(compGradeText(c)) + "</span>" +
       "<span>" + esc(dayLabel(c.day)) + "</span><span>" + esc(compStatusText(c)) + "</span></div>" +
       '<p class="comp-mini-text">' + esc(c.description) + "</p>" +
-      quoteGroupHtml("Komplikace a jejich intervence", compQuotes(c), c) +
+      quoteDaysHtml("Komplikace a jejich intervence", c) +
       removed +
       (confirmed ? '<p class="comp-confirmed">' + icon("check", 14) + " Potvrzeno lékařem</p>" : "") +
       decision +

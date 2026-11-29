@@ -2,7 +2,7 @@ import { useState } from "react";
 import { AnalysisNotes } from "./AnalysisNotes";
 import type { Complication, ComplicationsResponse, Quote } from "@/core/api/types";
 import { useDayFormat } from "@/hooks/dates";
-import { complicationQuotes, complicationTone, gradeCellText, isPhysicianConfirmed } from "@/core/domain/grades";
+import { complicationQuotesByDay, complicationTone, gradeCellText, isPhysicianConfirmed } from "@/core/domain/grades";
 import { IconCheck, IconChevron, IconMore, IconVerified, IconWarning } from "./Icons";
 import { Button, Card, Spinner } from "./ui";
 
@@ -108,6 +108,11 @@ export function ConfirmCell({ c, h }: { c: Complication; h: ReviewHandlers }) {
     // the doctor decides here: confirm or reject (rejecting opens the dialog with the reason)
     return (
       <span className="flex flex-col gap-1" data-testid="confirm-cell">
+        {c.confirmation_revoked && (
+          <span className="text-xs font-semibold text-complication-suspected" data-testid="confirmation-revoked">
+            Citace změněny – potvrďte znovu
+          </span>
+        )}
         <label className="inline-flex cursor-pointer items-center gap-1.5 text-sm" title="Potvrdit komplikaci">
           <input type="checkbox" className="h-4 w-4 accent-primary" checked={false}
             aria-label="Potvrdit komplikaci" onChange={() => h.onConfirm(c)} />
@@ -168,7 +173,15 @@ export function ComplicationCard({ c, h, onQuoteClick }: { c: Complication; h: R
       </header>
       <div className="mb-2"><ConfirmCell c={c} h={h} /></div>
       <div className="space-y-2 text-sm">
-        <div><span className="text-xs font-bold uppercase text-ink-muted">Komplikace a jejich intervence</span><Quotes quotes={complicationQuotes(c)} c={c} onClick={onQuoteClick} kind="complication" h={h} /></div>
+        <div>
+          <span className="text-xs font-bold uppercase text-ink-muted">Komplikace a jejich intervence</span>
+          {complicationQuotesByDay(c).map((g) => (
+            <div key={g.day} className="mt-1 flex items-start gap-2" data-testid="complication-day">
+              <span className="mt-0.5 shrink-0 whitespace-nowrap rounded-md bg-surface px-1.5 text-xs font-bold" title={fmt.hint(g.day)}>{fmt.day(g.day)}</span>
+              <Quotes quotes={g.quotes} c={c} onClick={onQuoteClick} kind="complication" h={h} />
+            </div>
+          ))}
+        </div>
         <RemovedQuotes c={c} h={h} />
       </div>
     </article>
@@ -218,7 +231,7 @@ export function ComplicationsTable(props: ComplicationsTableProps) {
   } else {
     body = (
       <>
-        <table className="hidden w-full border-separate border-spacing-y-1 text-sm md:table" data-testid="complications-table">
+        <table className="hidden w-full border-separate border-spacing-0 text-sm md:table" data-testid="complications-table">
           <thead>
             <tr className="bg-surface-muted text-left">
               <th className="rounded-l-md px-3 py-2">Den</th>
@@ -230,19 +243,34 @@ export function ComplicationsTable(props: ComplicationsTableProps) {
           <tbody>
             {data.complications.map((c) => {
               const tone = complicationTone(c);
-              return (
-                <tr key={c.id} className={ROW_BG[tone]} data-testid="complication-row" data-status={c.status} data-tone={tone}>
-                  <td className="rounded-l-md px-3 py-2 align-top"><span className="whitespace-nowrap rounded-md bg-surface px-2 py-0.5 font-bold" title={fmt.hint(c.day)}>{fmt.day(c.day)}</span></td>
-                  <td className="px-3 py-2 align-top">
-                    <Quotes quotes={complicationQuotes(c)} c={c} onClick={onQuoteClick} kind="complication" h={h} />
-                    <RemovedQuotes c={c} h={h} />
-                  </td>
-                  <td className="px-3 py-2 align-top">
-                    <div className="flex flex-wrap items-center gap-2"><GradeCell c={c} /><RowMenu c={c} h={h} /></div>
-                  </td>
-                  <td className="rounded-r-md px-3 py-2 align-top"><ConfirmCell c={c} h={h} /></td>
-                </tr>
-              );
+              const days = complicationQuotesByDay(c);
+              const span = days.length;
+              // one row per day of the complication's citations; grade and confirmation span them all.
+              // Rows of one complication touch (no gap/line); a spacer row separates complications.
+              const last = span - 1;
+              return [
+                <tr key={`${c.id}:gap`} aria-hidden="true"><td colSpan={4} className="h-1 p-0" /></tr>,
+                ...days.map((g, i) => (
+                  <tr key={`${c.id}:${g.day}`} className={ROW_BG[tone]} data-testid={i === 0 ? "complication-row" : "complication-day-row"}
+                    data-status={c.status} data-tone={tone} data-day={g.day}>
+                    <td className={`px-3 py-2 align-top ${i === 0 ? "rounded-tl-md" : ""} ${i === last ? "rounded-bl-md" : ""}`}>
+                      <span className="whitespace-nowrap rounded-md bg-surface px-2 py-0.5 font-bold" title={fmt.hint(g.day)}>{fmt.day(g.day)}</span>
+                    </td>
+                    <td className="px-3 py-2 align-top">
+                      <Quotes quotes={g.quotes} c={c} onClick={onQuoteClick} kind="complication" h={h} />
+                      {i === last && <RemovedQuotes c={c} h={h} />}
+                    </td>
+                    {i === 0 && (
+                      <>
+                        <td className="px-3 py-2 align-top" rowSpan={span}>
+                          <div className="flex flex-wrap items-center gap-2"><GradeCell c={c} /><RowMenu c={c} h={h} /></div>
+                        </td>
+                        <td className="rounded-r-md px-3 py-2 align-top" rowSpan={span}><ConfirmCell c={c} h={h} /></td>
+                      </>
+                    )}
+                  </tr>
+                )),
+              ];
             })}
           </tbody>
         </table>

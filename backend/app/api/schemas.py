@@ -193,6 +193,9 @@ class Complication(BaseModel):
     support: float
     can_undo: bool = False
     history: list[HistoryEntry] = Field(default_factory=list)
+    #: the physician confirmed it, then citations were removed/restored -> must be confirmed again
+    confirmation_revoked: bool = False
+
 
 
 class AnalysisWarningInfo(BaseModel):

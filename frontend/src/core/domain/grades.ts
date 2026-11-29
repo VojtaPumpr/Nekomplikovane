@@ -70,3 +70,18 @@ export function complicationQuotes(c: Pick<Complication, "complication_quotes" |
     .sort((a, b) => (a.q.day ?? Infinity) - (b.q.day ?? Infinity) || (a.q.document_id === b.q.document_id ? a.q.start - b.q.start : a.i - b.i))
     .map(({ q }) => q);
 }
+
+/** Citations of a complication grouped by day (oldest first) – one table row per day. */
+export function complicationQuotesByDay(
+  c: Pick<Complication, "day" | "complication_quotes" | "intervention_quotes">,
+): { day: number; quotes: Quote[] }[] {
+  const groups: { day: number; quotes: Quote[] }[] = [];
+  for (const q of complicationQuotes(c)) {
+    const day = q.day ?? c.day;
+    const g = groups.find((x) => x.day === day);
+    if (g) g.quotes.push(q);
+    else groups.push({ day, quotes: [q] });
+  }
+  groups.sort((a, b) => a.day - b.day);
+  return groups.length ? groups : [{ day: c.day, quotes: [] }];
+}

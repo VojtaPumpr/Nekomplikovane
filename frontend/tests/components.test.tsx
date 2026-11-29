@@ -43,6 +43,28 @@ describe("ComplicationsTable", () => {
     expect(within(table).queryByRole("button", { name: "Zamítnout" })).toBeNull();
   });
 
+  it("a complication cited on several days has one row per day with that day's citations", () => {
+    const later = { citation_id: "cit-9", text: "CT drenáž abscesu", document_id: "doc-2", document_type: "INP.Epikriza", day: 8, relative_time: "D+8 09:00", start: 0, end: 17 };
+    const c = comp();
+    render(<ComplicationsTable data={response({ complications: [{ ...c, intervention_quotes: [...c.intervention_quotes, later] }] })} {...handlers(true)} onQuoteClick={() => {}} />);
+    const table = screen.getByTestId("complications-table");
+    const first = within(table).getByTestId("complication-row");
+    const second = within(table).getByTestId("complication-day-row");
+    expect([first.dataset.day, second.dataset.day]).toEqual(["5", "8"]);
+    expect(within(first).getAllByTestId("quote-complication").map((b) => b.textContent)).toEqual(["Od noci nauzea, 2x zvracela", "opětovně zavedena NGS"]);
+    expect(within(second).getAllByTestId("quote-complication").map((b) => b.textContent)).toEqual(["CT drenáž abscesu"]);
+    // grade and confirmation once for the whole complication
+    expect(within(table).getAllByTestId("grade-cell")).toHaveLength(1);
+    expect(within(table).getAllByRole("checkbox", { name: "Potvrdit komplikaci" })).toHaveLength(1);
+  });
+
+  it("a confirmation revoked by a citation change asks to confirm again", () => {
+    render(<ComplicationsTable data={response({ complications: [comp({ status: "ai_certain", confirmation_revoked: true })] })} {...handlers(true)} onQuoteClick={() => {}} />);
+    const row = within(screen.getByTestId("complications-table")).getByTestId("complication-row");
+    expect(within(row).getByTestId("confirmation-revoked")).toHaveTextContent("potvrďte znovu");
+    expect(within(row).getByRole("checkbox", { name: "Potvrdit komplikaci" })).not.toBeChecked();
+  });
+
   it("reject checkbox calls the reject handler; the ⋯ menu has no Zamítnout", async () => {
     const h = handlers(true);
     render(<ComplicationsTable data={response({ complications: [comp()] })} {...h} onQuoteClick={() => {}} />);
